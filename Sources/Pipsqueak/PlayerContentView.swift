@@ -1,0 +1,45 @@
+import AppKit
+
+/// The window's content: the page, with the control bar docked above it or floating over its top edge.
+final class PlayerContentView: NSView {
+    private let pageBelowBar: NSLayoutConstraint
+
+    init(bar: NSView, page: NSView) {
+        pageBelowBar = page.topAnchor.constraint(equalTo: bar.bottomAnchor)
+        super.init(frame: .zero)
+
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.black.cgColor
+        layer?.cornerRadius = 10
+        layer?.cornerCurve = .continuous
+        layer?.masksToBounds = true
+
+        // The bar goes in last so that it floats over the page when the page is not pushed below it.
+        for subview in [page, bar] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(subview)
+        }
+        // Holds the page to the top edge whenever `pageBelowBar` is switched off.
+        let pageAtTop = page.topAnchor.constraint(equalTo: topAnchor)
+        pageAtTop.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            bar.topAnchor.constraint(equalTo: topAnchor),
+            bar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: trailingAnchor),
+            bar.heightAnchor.constraint(equalToConstant: ControlBar.height),
+            pageAtTop,
+            page.leadingAnchor.constraint(equalTo: leadingAnchor),
+            page.trailingAnchor.constraint(equalTo: trailingAnchor),
+            page.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("PlayerContentView is created in code")
+    }
+
+    func arrange(for mode: PlayerMode) {
+        pageBelowBar.isActive = mode == .browser
+    }
+}

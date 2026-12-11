@@ -1,0 +1,191 @@
+import AppKit
+import Combine
+import OSLog
+import WebKit
+
+/// Runs the player window: arranges the control bar and the page for the current mode, gives each
+/// mode its own window frame, reveals the bar under the pointer, and keeps navigation on YouTube.
+final class PlayerWindowController: NSWindowController {
+    /// How long the bar stays once the pointer rests, while it floats over the video.
+    private static let barLinger: TimeInterval = 2.5
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "player")
+
+    let webView = PlayerWebView()
+    private let bar = ControlBar()
+    private let content: PlayerContentView
+    private var subscriptions: Set<AnyCancellable> = []
+    private(set) var mode = PlayerMode.browser
+
+    init(home: URL = URL(string: "https://www.youtube.com/")!) {
+        content = PlayerContentView(bar: bar, page: webView)
+        let window = PlayerWindow()
+        window.contentView = content
+        window.initialFirstResponder = webView
+        super.init(window: window)
+        // Cascading would nudge the window away from the frame restored for the mode.
+        shouldCascadeWindows = false
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        connectBar()
+        content.addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
+            owner: self
+        ))
+        applyModeToWindow()
+        webView.load(URLRequest(url: home))
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("PlayerWindowController is created in code")
+    }
+
+    private func connectBar() {
+        connect(bar.closeButton, to: self, #selector(closePlayer(_:)))
+        connect(bar.modeButton, to: self, #selector(toggleMiniPlayer(_:)))
+        connect(bar.backButton, to: webView, #selector(WKWebView.goBack(_:)))
+        connect(bar.forwardButton, to: webView, #selector(WKWebView.goForward(_:)))
+
+        webView.publisher(for: \.title)
+            .sink { [bar] in bar.title = $0 ?? "" }
+            .store(in: &subscriptions)
+        webView.publisher(for: \.canGoBack)
+            .assign(to: \.isEnabled, on: bar.backButton)
+            .store(in: &subscriptions)
+        webView.publisher(for: \.canGoForward)
+            .assign(to: \.isEnabled, on: bar.forwardButton)
+            .store(in: &subscriptions)
+    }
+
+    private func connect(_ button: NSButton, to target: AnyObject, _ action: Selector) {
+        button.target = target
+        button.action = action
+    }
+
+    // MARK: Commands
+
+    @objc func toggleMiniPlayer(_ sender: Any?) {
+        rememberFrame()
+        mode = mode.toggled
+        applyModeToWindow()
+        applyModeToPage()
+    }
+
+    @objc func closePlayer(_ sender: Any?) {
+        close()
+    }
+
+    // MARK: Modes
+
+    private func applyModeToWindow() {
+        content.arrange(for: mode)
+        bar.showToggle(for: mode)
+        restoreFrame()
+        // Shows where the bar now is; in mini mode it fades again once the pointer rests.
+        revealBar()
+    }
+
+    private func applyModeToPage() {
+        webView.evaluateJavaScript(MiniPlayerPage.script(showing: mode)) { _, error in
+            if let error {
+                Self.log.error("Could not put the page in its mode: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    // MARK: Window frame
+
+    /// Moves the window to where the current mode last was, or to the mode's default place. AppKit
+    /// refits a frame remembered on other screens to the ones present, keeping it within reach.
+    private func restoreFrame() {
+        guard let window else { return }
+        if window.setFrameUsingName(mode.frameAutosaveName) { return }
+        guard let screen = window.screen ?? NSScreen.main else { return }
+        window.setFrame(mode.defaultFrame(in: screen.visibleFrame), display: true)
+    }
+
+    /// Saves the window's frame as the one the current mode comes back to. Called whenever a mode is
+    /// left: on switching to the other one and on quitting.
+    func rememberFrame() {
+        window?.saveFrame(usingName: mode.frameAutosaveName)
+    }
+
+    // MARK: Bar reveal
+
+    override func mouseEntered(with event: NSEvent) {
+        revealBar()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        revealBar()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        concealBar()
+    }
+
+    private func revealBar() {
+        bar.animator().alphaValue = 1
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(pointerDidRest), object: nil)
+        perform(#selector(pointerDidRest), with: nil, afterDelay: Self.barLinger)
+    }
+
+    @objc private func pointerDidRest() {
+        if !bar.isUnderPointer {
+            concealBar()
+        }
+    }
+
+    /// Fades the bar out where it floats over the video. In browser mode it is part of the layout and stays.
+    private func concealBar() {
+        guard mode == .mini else { return }
+        bar.animator().alphaValue = 0
+    }
+}
+
+extension PlayerWindowController: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard navigationAction.navigationType == .linkActivated,
+              navigationAction.targetFrame?.isMainFrame == true,
+              let url = navigationAction.request.url,
+              LinkPolicy.destination(for: url) == .browser
+        else { return .allow }
+        NSWorkspace.shared.open(url)
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        // A new document starts out without the mode's class on its root element.
+        applyModeToPage()
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+        let error = error as NSError
+        // A load replaced by a newer one is not a failure.
+        guard error.code != NSURLErrorCancelled else { return }
+        let failedURL = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL
+        webView.loadHTMLString(LoadFailurePage.html(reason: error.localizedDescription, retry: failedURL), baseURL: nil)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+}
+
+extension PlayerWindowController: WKUIDelegate {
+    /// Links that ask for a new window: there is only this one, so YouTube's open here and the rest in the browser.
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        guard let url = navigationAction.request.url else { return nil }
+        switch LinkPolicy.destination(for: url) {
+        case .player: webView.load(navigationAction.request)
+        case .browser: NSWorkspace.shared.open(url)
+        }
+        return nil
+    }
+}
