@@ -94,10 +94,10 @@ pointer rests on the video or leaves.
 | Close, which quits | the ✕ on the bar, ⌘W or ⌘Q |
 | See which version you have | About Pipsqueak, under the icon in the menu bar |
 
-The strip of bacon in the menu bar is Pipsqueak's icon. Under it, About Pipsqueak gives the version
-and, in brackets, the commit it was built from: quote both in a bug report. Settings…, or ⌘,, opens
-the settings, of which there are none yet. Quit Pipsqueak quits, from whichever app you are in.
-While About or Settings is the window in front, ⌘W closes it alone.
+The mouse in the menu bar is Pipsqueak's icon. Under it, About Pipsqueak gives the version and, in
+brackets, the commit it was built from: quote both in a bug report. Settings…, or ⌘,, opens the
+settings, of which there are none yet. Quit Pipsqueak quits, from whichever app you are in. While
+About or Settings is the window in front, ⌘W closes it alone.
 
 Where the keyboard layout types [ and ] only with Option held, macOS gives ⌘[ and ⌘] to other
 keys. On Canadian – CSA they are ⌘^ and ⌘ç, the two keys to the right of P.

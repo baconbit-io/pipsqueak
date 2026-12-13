@@ -13,8 +13,9 @@ struct MenuBarItemTests {
         let icon = try #require(MenuBarItem.icon(in: bundle))
 
         #expect(icon.isTemplate)
-        // The menu bar gives an icon 22 points of height at most, and looks best with fewer.
+        // The menu bar gives an icon 22 points of height at most, and the system's own icons there
+        // are about 18 points wide: a wider one looks too large beside them.
         #expect(icon.size.height > 0 && icon.size.height <= 18)
-        #expect(icon.size.width > 0 && icon.size.width <= 32)
+        #expect(icon.size.width > 0 && icon.size.width <= 18)
     }
 }

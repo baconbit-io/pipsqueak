@@ -82,10 +82,11 @@ Everything is in `Sources/Pipsqueak`.
 | `SettingsView.swift` | What Settings shows, which is nothing yet: the first setting goes here |
 
 `Support/Info.plist` and `scripts/bundle.sh` make the app bundle, and the `Justfile` builds it and
-opens it. `Support/AppIcon.icon` is the icon, a strip of bacon after the BaconBit logo: it is an Icon
-Composer document, so open it in Icon Composer, which comes with Xcode, to change it.
-`Support/MenuBarIcon.svg` is the same strip for the menu bar, which shows the shape of an icon in
-its own colour: the drawing needs one colour only, and carries the size it is shown at, in points.
+opens it. `Support/AppIcon.icon` is the icon, a mouse whose head is a play button, in the colours of
+the BaconBit logo: it is an Icon Composer document, so open it in Icon Composer, which comes with
+Xcode, to change it. `Support/MenuBarIcon.svg` is the same mouse for the menu bar, which shows the
+shape of an icon in its own colour: the drawing needs one colour only, and carries the size it is
+shown at, in points. Keep it within 18 points each way, the size of the icons beside it.
 `scripts/package.sh` makes the zip a release offers, and `release.config.mjs` and
 `.github/workflows` hold the rest of the pipeline. The screenshots in the README are in
 `docs/screenshots`.

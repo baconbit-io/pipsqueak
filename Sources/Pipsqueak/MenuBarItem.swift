@@ -19,7 +19,7 @@ final class MenuBarItem {
         }
     }
 
-    /// The bacon of the app icon, from Support/MenuBarIcon.svg. It is a template image: the menu bar
+    /// The mouse of the app icon, from Support/MenuBarIcon.svg. It is a template image: the menu bar
     /// draws its shape in the colour of the icons around it, light or dark.
     static func icon(in bundle: Bundle = .main) -> NSImage? {
         guard let icon = bundle.image(forResource: "MenuBarIcon") else { return nil }

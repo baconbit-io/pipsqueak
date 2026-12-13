@@ -23,12 +23,32 @@
       "layers" : [
         {
           "glass" : true,
-          "image-name" : "bits.svg",
-          "name" : "bits"
+          "image-name" : "near-ear.svg",
+          "name" : "near-ear"
         }
       ],
-      "lighting" : "individual",
-      "name" : "bits",
+      "lighting" : "combined",
+      "name" : "near ear",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "head.svg",
+          "name" : "head"
+        }
+      ],
+      "lighting" : "combined",
+      "name" : "head",
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
@@ -43,22 +63,12 @@
       "layers" : [
         {
           "glass" : true,
-          "image-name" : "fat.svg",
-          "name" : "fat"
-        },
-        {
-          "glass" : true,
-          "image-name" : "meat.svg",
-          "name" : "meat"
-        },
-        {
-          "glass" : true,
-          "image-name" : "edge.svg",
-          "name" : "edge"
+          "image-name" : "far-ear.svg",
+          "name" : "far-ear"
         }
       ],
       "lighting" : "combined",
-      "name" : "bacon",
+      "name" : "far ear",
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
