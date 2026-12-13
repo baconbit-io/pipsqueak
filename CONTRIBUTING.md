@@ -91,6 +91,10 @@ shown at, in points. Keep it within 18 points each way, the size of the icons be
 `.github/workflows` hold the rest of the pipeline. The screenshots in the README are in
 `docs/screenshots`.
 
+`CLAUDE.md` and `docs/agents` are for coding agents, and none of it goes into the app. They say
+where the issues are, which labels sort them, and where a glossary and the records of decisions go
+once there are any.
+
 ## When the mini player breaks
 
 The mini player works by hiding everything on YouTube's watch page except the video player. When
