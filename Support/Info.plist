@@ -4,12 +4,18 @@
 <dict>
 	<key>CFBundleExecutable</key>
 	<string>Pipsqueak</string>
+	<!-- Compiled from AppIcon.icon by scripts/bundle.sh. -->
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>io.baconbit.pipsqueak</string>
 	<key>CFBundleName</key>
 	<string>Pipsqueak</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<!-- The version of a build of your own. A release writes its own version into both keys: see scripts/bundle.sh. -->
 	<key>CFBundleShortVersionString</key>
 	<string>0.1.0</string>
 	<key>CFBundleVersion</key>

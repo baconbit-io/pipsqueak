@@ -47,8 +47,20 @@ Foundation, shown under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/
 
 ## Install
 
-There is no download yet: you build Pipsqueak yourself, which takes well under a minute. It needs
-macOS 26 or later and the Swift 6 toolchain that comes with Xcode.
+Download `Pipsqueak-<version>.zip` from the
+[latest release](https://github.com/baconbit-io/pipsqueak/releases/latest), open it, and move
+Pipsqueak to your Applications folder. It needs macOS 26 or later, on Apple silicon or Intel.
+
+Pipsqueak is not notarized by Apple, so the first time you open it macOS stops it, saying Apple
+could not verify it is free of malware. Click Done, open System Settings › Privacy & Security, and
+near the bottom click Open Anyway beside the line about Pipsqueak. macOS asks this once for each
+download. A new version replaces the old one in Applications and keeps your sign-in and window
+positions.
+
+### Build it yourself
+
+Building Pipsqueak takes well under a minute. It needs macOS 26 or later and the Swift 6 toolchain
+that comes with Xcode.
 
     git clone https://github.com/baconbit-io/pipsqueak.git
     cd pipsqueak

@@ -1,0 +1,34 @@
+# Builds Pipsqueak, runs its tests and packages it as a release would, on every pull request. The
+# release workflow runs it too, on every push to main, before it releases anything.
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request stops the run it replaces.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    # GitHub names its macOS images for the Xcode they carry: this one is macOS 27 with Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Show the toolchain
+        run: swift --version
+      # The tests that need no network. The live tests against YouTube stay a check to run by hand.
+      - name: Test
+        run: swift test
+      # With a stand-in version: the release gives the real one.
+      - name: Package the app as a release does
+        run: scripts/package.sh 0.0.0

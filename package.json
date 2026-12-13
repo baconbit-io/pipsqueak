@@ -1,0 +1,10 @@
+{
+  "name": "pipsqueak",
+  "private": true,
+  "description": "The tools that release Pipsqueak, run by .github/workflows/release.yml. The app itself depends on nothing.",
+  "devDependencies": {
+    "@semantic-release/exec": "7.1.0",
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "semantic-release": "25.0.9"
+  }
+}

@@ -51,6 +51,9 @@ checks the mini player and YouTube's full-screen button against the real YouTube
 connection, plays a video with the sound off and takes about ten seconds. Run it whenever you change
 `MiniPlayerPage.swift`, `FullScreenPage.swift` or anything else that acts on the page.
 
+Every pull request runs `swift test` on GitHub and packages the app the way a release does. The live
+tests are not run there: run them yourself.
+
 ## Where things are
 
 Everything is in `Sources/Pipsqueak`.
@@ -71,7 +74,11 @@ Everything is in `Sources/Pipsqueak`.
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
 
 `Support/Info.plist` and `scripts/bundle.sh` make the app bundle, and the `Justfile` builds it and
-opens it. The screenshots in the README are in `docs/screenshots`.
+opens it. `Support/AppIcon.icon` is the icon, a strip of bacon after the BaconBit logo: it is an Icon
+Composer document, so open it in Icon Composer, which comes with Xcode, to change it.
+`scripts/package.sh` makes the zip a release offers, and `release.config.mjs` and
+`.github/workflows` hold the rest of the pipeline. The screenshots in the README are in
+`docs/screenshots`.
 
 ## When the mini player breaks
 
@@ -114,7 +121,30 @@ started to use.
 - Make sure `swift test` passes, and the live tests too if you touched anything that acts on the page.
 - Say what the change does and why. For anything you can see, add a screenshot or a short recording.
 - Write commit subjects the way the history does: a type, a colon, then what the commit does, as in
-  `fix: use the bundle identifier io.baconbit.pipsqueak`.
+  `fix: use the bundle identifier io.baconbit.pipsqueak`. Title the pull request the same way: it is
+  squashed into one commit whose subject is the title, or a lone commit's own subject, and that
+  subject decides the release (see [Releases](#releases)). A check on the pull request flags a title
+  or subject that does not fit.
+
+## Releases
+
+Every push to `main` runs the tests, then [semantic-release](https://semantic-release.gitbook.io),
+which reads the subjects of the commits since the last release. When one of them calls for a
+release, it tags the commit, writes the release notes from the subjects and publishes the release on
+GitHub, with the app, built by `scripts/package.sh`, as its download.
+
+| Subject | Releases |
+| --- | --- |
+| `feat: …` | a minor version, as from 0.1.0 to 0.2.0 |
+| `fix: …` or `perf: …` | a patch, as from 0.1.0 to 0.1.1 |
+| `build:`, `chore:`, `ci:`, `docs:`, `refactor:`, `style:` or `test:` | nothing |
+
+A `!` after the type, as in `feat!: …`, or a `BREAKING CHANGE:` footer marks a breaking change.
+While the version starts with 0, a breaking change raises the minor version, the same as a feature.
+To release 1.0.0, take that rule out of `release.config.mjs`.
+
+The release tooling is the one place the repository uses Node: `package.json` pins semantic-release
+for the release workflow, and none of it goes into the app.
 
 ## License
 

@@ -1,0 +1,45 @@
+# A pull request is squashed into one commit on main, and semantic-release reads only that commit's
+# subject: the pull request's title, or, for a pull request with a single commit, that commit's
+# subject. This checks both, so that a change cannot miss its release without anyone noticing.
+name: Commit subject
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: Conventional subject
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the title, and the subject of a single commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          COMMITS: ${{ github.event.pull_request.commits }}
+        run: |
+          # A type, an optional scope, an optional ! for a breaking change, a colon and a space.
+          # GitHub's Revert button writes `Revert "…"`, which semantic-release reads as well.
+          pattern='^((build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^)]+\))?!?: [^[:space:]]|Revert ")'
+          check() {
+            if [[ $2 =~ $pattern ]]; then
+              echo "The $1 is conventional: $2"
+            else
+              echo "::error::The $1 is not conventional: \"$2\". Begin it with a type, a colon and a space, as in \"fix: keep the window on screen\". feat: releases a minor version, fix: and perf: a patch; build, chore, ci, docs, refactor, style and test release nothing."
+              return 1
+            fi
+          }
+          status=0
+          check "pull request's title" "$TITLE" || status=1
+          if [ "$COMMITS" -eq 1 ]; then
+            subject=$(gh api "repos/$REPOSITORY/pulls/$NUMBER/commits" --jq '.[0].commit.message' | head -n 1)
+            check "subject of its one commit" "$subject" || status=1
+          fi
+          exit "$status"

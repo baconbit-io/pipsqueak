@@ -1,0 +1,46 @@
+# On every push to main: run CI, then have semantic-release work out from the commit subjects
+# whether to release. When it does, it tags the commit and publishes a GitHub release with the
+# packaged app attached. How the version is worked out is in release.config.mjs.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Release
+    needs: ci
+    runs-on: xcode-27
+    timeout-minutes: 30
+    # One release at a time, so that two never take the same version. A newer push replaces a
+    # run still waiting, and releases that run's commits along with its own.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write # push the tag and publish the release
+      issues: write # comment on the issues a release includes, or open one when a release fails
+      pull-requests: write # comment on the pull requests a release includes
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every commit and tag: the version follows from the commits since the last tag.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install semantic-release
+        run: npm ci --ignore-scripts
+      - name: Release
+        run: npx semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
