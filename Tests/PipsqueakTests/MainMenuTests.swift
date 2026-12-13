@@ -19,25 +19,27 @@ struct MainMenuTests {
         (KeyPress(key: "a"), "selectAll(_:)"),
     ])
     func shortcutSendsItsAction(_ press: KeyPress, _ action: String) throws {
-        let sent = try actions(sentBy: press)
-        #expect(sent == [action])
+        for keyDown in try press.keyDowns() {
+            #expect(actions(sentBy: keyDown) == [action])
+        }
     }
 
     @Test func miniPlayerShortcutNeedsShift() throws {
-        let sent = try actions(sentBy: KeyPress(key: "m"))
-        #expect(sent.isEmpty)
+        for keyDown in try KeyPress(key: "m").keyDowns() {
+            #expect(actions(sentBy: keyDown).isEmpty)
+        }
     }
 
     /// Makes the key press against the menu, whose items are pointed at a recorder in place of the
     /// responder chain, and reports the actions that arrive.
-    private func actions(sentBy press: KeyPress) throws -> [String] {
+    private func actions(sentBy keyDown: NSEvent) -> [String] {
         _ = NSApplication.shared
         let recorder = ActionRecorder()
         let menu = MainMenu.make()
         for item in menu.items.flatMap({ $0.submenu?.items ?? [] }) {
             item.target = recorder
         }
-        _ = menu.performKeyEquivalent(with: try press.event())
+        _ = menu.performKeyEquivalent(with: keyDown)
         return recorder.actions
     }
 }
@@ -49,21 +51,47 @@ struct KeyPress: Sendable, CustomTestStringConvertible {
 
     var testDescription: String { "⌘\(shift ? "⇧" : "")\(key.uppercased())" }
 
-    /// The key-down event this press makes on the current keyboard layout. The system shapes it from
-    /// a key code, as it does a real key press: menus do not match an event assembled by hand from
-    /// characters the same way.
-    func event() throws -> NSEvent {
+    /// The key-down events that are this press on the selected keyboard layout: those answered by a
+    /// menu item made here with this press for its shortcut.
+    ///
+    /// AppKit is asked because the key is AppKit's to say, and it is not always the key that types
+    /// the character. Canadian – CSA types a bracket only with Option held, and there ⌘[ is the key
+    /// that types ^.
+    @MainActor func keyDowns() throws -> [NSEvent] {
+        _ = NSApplication.shared
+        let candidates = everyKeyDown()
+        try #require(!candidates.isEmpty, "The system made no key-down event")
+
+        let listener = Listener()
+        let item = NSMenuItem(title: testDescription, action: #selector(Listener.hear(_:)), keyEquivalent: key)
+        item.keyEquivalentModifierMask = shift ? [.command, .shift] : .command
+        item.target = listener
+        let menu = NSMenu()
+        menu.addItem(item)
+        // The item does not keep its target.
+        let keyDowns = withExtendedLifetime(listener) { candidates.filter(menu.performKeyEquivalent(with:)) }
+        try #require(!keyDowns.isEmpty, "AppKit has \(testDescription) on no key of this keyboard layout")
+        return keyDowns
+    }
+
+    /// The key-down event of every key on the selected keyboard layout, with this press's modifiers.
+    /// The system shapes each from a key code, as it does a real key press: menus do not match an
+    /// event assembled by hand from characters the same way. One made as ⌘[ is answered even on
+    /// Canadian – CSA, where no key press is ⌘[.
+    private func everyKeyDown() -> [NSEvent] {
         let flags: CGEventFlags = shift ? [.maskCommand, .maskShift] : .maskCommand
-        let keyDowns = (0..<128).lazy.compactMap { keyCode -> NSEvent? in
+        return (0..<128).compactMap { keyCode in
             let keyDown = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(keyCode), keyDown: true)
             keyDown?.flags = flags
-            return keyDown.flatMap(NSEvent.init(cgEvent:))
+            // The modifier keys make an event of another type, which has no characters to ask for.
+            return keyDown.flatMap(NSEvent.init(cgEvent:)).flatMap { $0.type == .keyDown ? $0 : nil }
         }
-        return try #require(
-            keyDowns.first { $0.type == .keyDown && $0.charactersIgnoringModifiers?.lowercased() == key },
-            "No key on this keyboard layout types \(testDescription)"
-        )
     }
+}
+
+/// Somewhere for a menu item to send its action, which it must have to answer a key press.
+private final class Listener: NSObject {
+    @objc func hear(_ sender: Any?) {}
 }
 
 /// Answers every action the menu can send, and remembers which ones it was sent.

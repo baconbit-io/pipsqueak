@@ -38,6 +38,9 @@ The window has two modes and remembers a size and a place for each.
 | Reload | ⌘R |
 | Close, which quits | the ✕ on the bar, ⌘W or ⌘Q |
 
+Where the keyboard layout types [ and ] only with Option held, macOS gives ⌘[ and ⌘] to other
+keys. On Canadian – CSA they are ⌘^ and ⌘ç, the two keys to the right of P.
+
 The shortcuts, and YouTube's own keys such as Space, act while the player is the window you last
 clicked. Links that leave YouTube open in your default browser.
 

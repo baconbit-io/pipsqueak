@@ -22,6 +22,9 @@ enum MainMenu {
         menu.addItem(submenu("Player", [
             item("Toggle Mini Player", #selector(PlayerWindowController.toggleMiniPlayer(_:)), "M"),
             .separator(),
+            // Where the keyboard layout types a bracket only with Option held, AppKit moves these two
+            // to other keys, as `allowsAutomaticKeyEquivalentLocalization` says: on Canadian – CSA,
+            // ⌘^ and ⌘ç.
             item("Back", #selector(WKWebView.goBack(_:)), "["),
             item("Forward", #selector(WKWebView.goForward(_:)), "]"),
             item("Reload", #selector(WKWebView.reload(_:)), "r"),
