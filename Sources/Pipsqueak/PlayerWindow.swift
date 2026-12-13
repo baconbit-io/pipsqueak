@@ -7,7 +7,6 @@ final class PlayerWindow: NSWindow {
         super.init(contentRect: .zero, styleMask: [.borderless, .resizable], backing: .buffered, defer: false)
         level = .floating
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        isMovableByWindowBackground = true
         isReleasedWhenClosed = false
         contentMinSize = NSSize(width: 240, height: 135)
         // Transparent, so the content view's rounded corners show.

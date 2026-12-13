@@ -3,7 +3,8 @@ import Testing
 import WebKit
 @testable import Pipsqueak
 
-/// Checks the mini player against the real YouTube, whose markup `MiniPlayerPage` depends on.
+/// Checks the mini player against the real YouTube, whose markup `MiniPlayerPage` depends on, and
+/// full screen against YouTube's player, which `FullScreenPage` has to satisfy.
 /// It needs the network, so it only runs on request:
 ///
 ///     PIPSQUEAK_LIVE=1 swift test --filter LiveYouTube
@@ -56,6 +57,39 @@ struct LiveYouTubeTests {
         }
     }
 
+    /// YouTube's full-screen button works through the Fullscreen API, which `FullScreenPage` stands in for.
+    @Test func fullScreenButtonGivesTheVideoTheWholeWindow() async throws {
+        try await withPlayingVideo { controller, page in
+            let window = try #require(controller.window)
+            let clickFullScreenButton = "document.querySelector('#movie_player .ytp-fullscreen-button').click(); true"
+
+            _ = try await page.evaluateJavaScript(clickFullScreenButton)
+            try await eventually("the player fills the window") {
+                try await page.holds(.playerFillsViewport) && page.frame.size == window.frame.size
+            }
+            try await eventually("the video is laid out to the window") { try await page.holds(.videoFillsViewport) }
+            #expect(try await page.holds(.playerIsInFullScreen))
+
+            _ = try await page.evaluateJavaScript(clickFullScreenButton)
+            try await eventually("the player is back in the page, below the bar") {
+                try await !page.holds(.playerFillsViewport) && page.frame.height == window.frame.height - ControlBar.height
+            }
+            #expect(try await !page.holds(.playerIsInFullScreen))
+            #expect(try await page.holds(.pageIsVisible))
+
+            // Esc takes it back out, as the button does.
+            _ = try await page.evaluateJavaScript(clickFullScreenButton)
+            try await eventually("the player fills the window again") {
+                try await page.holds(.playerFillsViewport) && page.frame.size == window.frame.size
+            }
+            try controller.pressEscape()
+            try await eventually("the player is back in the page, below the bar") {
+                try await !page.holds(.playerFillsViewport) && page.frame.height == window.frame.height - ControlBar.height
+            }
+            #expect(try await !page.holds(.playerIsInFullScreen))
+        }
+    }
+
     /// Opens the player on a video that is playing (silently), runs `body`, and cleans up.
     private func withPlayingVideo(
         _ body: @MainActor (PlayerWindowController, WKWebView) async throws -> Void
@@ -95,6 +129,10 @@ private enum PageFact: String {
           const box = document.querySelector('#movie_player video')?.getBoundingClientRect();
           return !!box && box.left === 0 && box.top === 0 && box.width === innerWidth && box.height === innerHeight;
         })()
+        """
+    /// What YouTube's player itself takes its state to be.
+    case playerIsInFullScreen = """
+        document.querySelector('#movie_player').isFullscreen()
         """
     /// Whatever is at the edges and the centre of the window belongs to the player.
     case onlyPlayerIsVisible = """
@@ -143,13 +181,13 @@ private extension WKUserScript {
     }
 }
 
-private struct TimedOut: Error, CustomStringConvertible {
+struct TimedOut: Error, CustomStringConvertible {
     let description: String
 }
 
-/// Waits until `condition` holds; YouTube builds its page a piece at a time.
+/// Waits until `condition` holds; a page builds itself a piece at a time, YouTube's most of all.
 @MainActor
-private func eventually(
+func eventually(
     _ outcome: String, within timeout: Duration = .seconds(30), _ condition: () async throws -> Bool
 ) async throws {
     let deadline = ContinuousClock.now.advanced(by: timeout)

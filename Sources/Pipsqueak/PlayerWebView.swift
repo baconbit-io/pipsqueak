@@ -2,6 +2,11 @@ import WebKit
 
 /// The web view that shows YouTube.
 final class PlayerWebView: WKWebView {
+    /// Hears the page enter and leave full screen. See `FullScreenPage`.
+    let fullScreen: FullScreenListener
+    /// Offered Esc before the page gets it, and answers whether it took the key from the page.
+    var takesEscape: () -> Bool = { false }
+
     init() {
         let configuration = WKWebViewConfiguration()
         // Opening a video is the request to play it.
@@ -11,6 +16,7 @@ final class PlayerWebView: WKWebView {
         let os = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Safari/605.1.15"
         configuration.userContentController.addUserScript(MiniPlayerPage.stylesheetScript)
+        fullScreen = FullScreenPage.install(in: configuration.userContentController)
         super.init(frame: .zero, configuration: configuration)
         allowsBackForwardNavigationGestures = true
         #if DEBUG
@@ -27,4 +33,18 @@ final class PlayerWebView: WKWebView {
     // The player is usually clicked while another app is active; that click should reach the page
     // (pause, pick a video) instead of only focusing the window.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    // A key pressed without Command comes through here before the page gets it, whichever of the
+    // page's frames has the keyboard. With Command it goes to the page as a key equivalent, so ⌘.
+    // does not leave full screen.
+    //
+    // Esc is taken even from an input method that is composing text, which a browser lets cancel
+    // first: `hasMarkedText()` cannot tell the two apart, as WebKit's always answers no.
+    override func keyDown(with event: NSEvent) {
+        if event.charactersIgnoringModifiers == Self.escape, takesEscape() { return }
+        super.keyDown(with: event)
+    }
+
+    /// What the Esc key types.
+    private static let escape = "\u{1B}"
 }

@@ -4,7 +4,8 @@ import OSLog
 import WebKit
 
 /// Runs the player window: arranges the control bar and the page for the current mode, gives each
-/// mode its own window frame, reveals the bar under the pointer, and keeps navigation on YouTube.
+/// mode its own window frame, gives a page in full screen the whole window until Esc, reveals the bar
+/// under the pointer, and keeps navigation on YouTube.
 final class PlayerWindowController: NSWindowController {
     /// How long the bar stays once the pointer rests, while it floats over the video.
     private static let barLinger: TimeInterval = 2.5
@@ -15,6 +16,15 @@ final class PlayerWindowController: NSWindowController {
     private let content: PlayerContentView
     private var subscriptions: Set<AnyCancellable> = []
     private(set) var mode = PlayerMode.browser
+    /// Whether the page has put an element, such as the video, in full screen. See `FullScreenPage`.
+    private(set) var pageIsFullScreen = false {
+        didSet {
+            // Only where this moves the bar: in the mini player it floats already, and would show for nothing.
+            if content.barFloats != barFloats { placeBar() }
+        }
+    }
+    /// The bar floats over the page, and fades when the pointer rests, while the video has the whole window.
+    private var barFloats: Bool { mode == .mini || pageIsFullScreen }
 
     init(home: URL = URL(string: "https://www.youtube.com/")!) {
         content = PlayerContentView(bar: bar, page: webView)
@@ -26,6 +36,8 @@ final class PlayerWindowController: NSWindowController {
         shouldCascadeWindows = false
         webView.navigationDelegate = self
         webView.uiDelegate = self
+        webView.fullScreen.pageChanged = { [weak self] in self?.pageIsFullScreen = $0 }
+        webView.takesEscape = { [weak self] in self?.leaveFullScreen() ?? false }
         connectBar()
         content.addTrackingArea(NSTrackingArea(
             rect: .zero,
@@ -79,10 +91,14 @@ final class PlayerWindowController: NSWindowController {
     // MARK: Modes
 
     private func applyModeToWindow() {
-        content.arrange(for: mode)
         bar.showToggle(for: mode)
         restoreFrame()
-        // Shows where the bar now is; in mini mode it fades again once the pointer rests.
+        placeBar()
+    }
+
+    private func placeBar() {
+        content.barFloats = barFloats
+        // Shows where the bar now is; where it floats it fades again once the pointer rests.
         revealBar()
     }
 
@@ -92,6 +108,20 @@ final class PlayerWindowController: NSWindowController {
                 Self.log.error("Could not put the page in its mode: \(error.localizedDescription, privacy: .public)")
             }
         }
+    }
+
+    // MARK: Full screen
+
+    /// Takes the page out of full screen, and answers whether it was in it. This is what Esc does
+    /// in a browser, where the page does not get to see the key.
+    private func leaveFullScreen() -> Bool {
+        guard pageIsFullScreen else { return false }
+        webView.evaluateJavaScript(FullScreenPage.leavingScript) { _, error in
+            if let error {
+                Self.log.error("Could not take the page out of full screen: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return true
     }
 
     // MARK: Window frame
@@ -137,9 +167,9 @@ final class PlayerWindowController: NSWindowController {
         }
     }
 
-    /// Fades the bar out where it floats over the video. In browser mode it is part of the layout and stays.
+    /// Fades the bar out where it floats over the video. Docked above the page it is part of the layout and stays.
     private func concealBar() {
-        guard mode == .mini else { return }
+        guard barFloats else { return }
         bar.animator().alphaValue = 0
     }
 }
@@ -156,8 +186,9 @@ extension PlayerWindowController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        // A new document starts out without the mode's class on its root element.
+        // A new document starts out without the mode's class on its root element, and out of full screen.
         applyModeToPage()
+        pageIsFullScreen = false
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {

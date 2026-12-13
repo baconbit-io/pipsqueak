@@ -39,7 +39,9 @@ final class PlayerContentView: NSView {
         fatalError("PlayerContentView is created in code")
     }
 
-    func arrange(for mode: PlayerMode) {
-        pageBelowBar.isActive = mode == .browser
+    /// Whether the bar floats over the page, which then has the whole window, or is docked above it.
+    var barFloats: Bool {
+        get { !pageBelowBar.isActive }
+        set { pageBelowBar.isActive = !newValue }
     }
 }
