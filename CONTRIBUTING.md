@@ -55,8 +55,8 @@ checks the mini player and YouTube's full-screen button against the real YouTube
 connection, plays a video with the sound off and takes about ten seconds. Run it whenever you change
 `MiniPlayerPage.swift`, `FullScreenPage.swift` or anything else that acts on the page.
 
-Every pull request runs `swift test` on GitHub and packages the app the way a release does. The live
-tests are not run there: run them yourself.
+Every pull request runs `swift test` on GitHub and packages the app the way a release does, and so
+does every push to `main`. The live tests are not run there: run them yourself.
 
 ## Where things are
 
@@ -138,13 +138,22 @@ started to use.
 
 ## Releases
 
-Every push to `main` runs the tests, then [semantic-release](https://semantic-release.gitbook.io),
-which reads the subjects of the commits since the last release. When one of them calls for a
-release, it tags the commit, writes the release notes from the subjects and publishes the release on
-GitHub, with the app, built by `scripts/package.sh`, as its download. The app carries that version
-and the commit it was built from, which `scripts/bundle.sh` writes into its `Info.plist` and About
-shows. A build of your own has the version in `Support/Info.plist`, and `-dirty` after the commit
-where it has changes that are not committed.
+Merging into `main` releases nothing. A release is made by hand, by someone who can write to the
+repository: run the Release workflow on `main`, from the repository's Actions tab or with
+
+    gh workflow run release.yml
+
+It runs the tests, then [semantic-release](https://semantic-release.gitbook.io), which reads the
+subjects of the commits since the last release. When one of them calls for a release, it tags the
+commit, writes the release notes from the subjects and publishes the release on GitHub, with the
+app, built by `scripts/package.sh`, as its download. When none does, the run ends without a
+release.
+
+The app carries its release's version and the commit it was built from, which `scripts/bundle.sh`
+writes into its `Info.plist` and About shows. A build of your own has the version in
+`Support/Info.plist`, and `-dirty` after the commit where it has changes that are not committed.
+
+Of the commits a release takes in, the one that calls for the most decides its version:
 
 | Subject | Releases |
 | --- | --- |

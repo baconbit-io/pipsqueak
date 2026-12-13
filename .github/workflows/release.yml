@@ -1,17 +1,36 @@
-# On every push to main: run CI, then have semantic-release work out from the commit subjects
-# whether to release. When it does, it tags the commit and publishes a GitHub release with the
-# packaged app attached. How the version is worked out is in release.config.mjs.
+# Releases Pipsqueak, and only when someone runs it by hand, on main: from the Actions tab, or with
+# `gh workflow run release.yml`. Merging into main releases nothing.
+#
+# It runs CI, then has semantic-release work out from the subjects of the commits since the last
+# release whether there is anything to release. When there is, it tags the commit and publishes a
+# GitHub release with the packaged app attached. How the version is worked out is in
+# release.config.mjs.
 name: Release
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # "Run workflow" offers every branch and tag. semantic-release releases from main alone, and on
+  # any other it ends well without a word in the run's summary, as if there was nothing to release.
+  main-only:
+    name: Check the run is on main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refuse any branch but main
+        if: github.ref != 'refs/heads/main'
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          echo "::error::Releases are made from main, and this run is on $REF. Run the workflow again on main."
+          exit 1
+
   ci:
+    needs: main-only
     uses: ./.github/workflows/ci.yml
 
   release:
@@ -19,8 +38,8 @@ jobs:
     needs: ci
     runs-on: xcode-27
     timeout-minutes: 30
-    # One release at a time, so that two never take the same version. A newer push replaces a
-    # run still waiting, and releases that run's commits along with its own.
+    # One release at a time, so that two never take the same version. A run started while another
+    # is releasing waits for it to end.
     concurrency:
       group: release
       cancel-in-progress: false

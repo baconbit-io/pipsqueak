@@ -1,17 +1,21 @@
-# Builds Pipsqueak, runs its tests and packages it as a release would, on every pull request. The
-# release workflow runs it too, on every push to main, before it releases anything.
+# Builds Pipsqueak, runs its tests and packages it as a release would, on every pull request and
+# every push to main. The release workflow runs it too, before it releases anything.
 name: CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  # A new push to a pull request stops the run it replaces.
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  # A new push to a pull request stops the run it replaces. The workflow's name is the release
+  # workflow's when that one runs this, which keeps a release apart from the run that the push of
+  # the same commit to main started: one would stop the other.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
