@@ -17,4 +17,14 @@ final class PlayerWindow: NSWindow {
     // A borderless window declines key status by default, which would leave the page without a keyboard.
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    // ⌘W and the bar's ✕ are `performClose`, which presses a window's close button. A borderless
+    // window has none, so AppKit would switch ⌘W off for it, and beep at the ✕.
+    override func performClose(_ sender: Any?) {
+        close()
+    }
+
+    override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        menuItem.action == #selector(performClose(_:)) || super.validateMenuItem(menuItem)
+    }
 }

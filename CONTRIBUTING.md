@@ -1,15 +1,17 @@
 # Contributing to Pipsqueak
 
 Thank you for taking an interest. Pipsqueak is a small app and means to stay one, which makes it
-quick to get into: a dozen or so Swift files, no dependencies, and tests that run in seconds.
+quick to get into: fewer than twenty short Swift files, no dependencies, and tests that run in
+seconds.
 
 ## What helps most
 
 - **Fixing the mini player when YouTube changes its page.** Pipsqueak depends on a handful of names
   in YouTube's markup, and YouTube changes them without notice. See
   [When the mini player breaks](#when-the-mini-player-breaks).
-- **Bug reports.** Say which macOS version you are on, what you did, what you expected and what
-  happened. If the trouble is on one page or one video, include its address.
+- **Bug reports.** Say which macOS version you are on, which Pipsqueak, what you did, what you
+  expected and what happened. About Pipsqueak, under the icon in the menu bar, gives the version and
+  the commit. If the trouble is on one page or one video, include its address.
 - **Small fixes and polish.** Send a pull request.
 
 Before building anything larger than a fix, such as a new feature, a setting or a change to how the
@@ -35,15 +37,17 @@ copy of Pipsqueak that is running before it opens the new one. That copy can be 
 every copy goes by the same identifier, and shares the YouTube sign-in and the window positions kept
 under it.
 
-The app has no Dock icon and no menu bar. To quit it, press ⌘Q while its window is the one you last
-clicked, or click the ✕ on its bar.
+The app has no Dock icon and no menus, only an icon in the menu bar. To quit it, choose Quit
+Pipsqueak under that icon, press ⌘Q while its window is the one you last clicked, or click the ✕ on
+its bar.
 
 ## Tests
 
     swift test
 
 runs the tests that need no network: where links go, the two modes and their window frames, the
-keyboard shortcuts, dragging the window by the bar, and full screen.
+keyboard shortcuts, dragging the window by the bar, full screen, and the menu bar icon with what
+About shows.
 
     PIPSQUEAK_LIVE=1 swift test --filter LiveYouTube
 
@@ -60,7 +64,7 @@ Everything is in `Sources/Pipsqueak`.
 
 | File | What is in it |
 | --- | --- |
-| `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up and quitting |
+| `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, and quitting |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
 | `PlayerWindowController.swift` | The two modes, the window frame each one keeps, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on YouTube |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
@@ -70,12 +74,18 @@ Everything is in `Sources/Pipsqueak`.
 | `MiniPlayerPage.swift` | Everything Pipsqueak knows about YouTube's markup |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
 | `LinkPolicy.swift` | Which links stay in the player and which open in the browser |
-| `MainMenu.swift` | The keyboard shortcuts |
+| `MainMenu.swift` | The keyboard shortcuts, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
+| `MenuBarItem.swift` | The icon in the menu bar |
+| `AuxiliaryWindow.swift` | The window that About and Settings each open in, at the player's level so that the player does not cover it |
+| `AboutView.swift`, `BuildInfo.swift` | What About shows: the version and the commit, read from `Info.plist` |
+| `SettingsView.swift` | What Settings shows, which is nothing yet: the first setting goes here |
 
 `Support/Info.plist` and `scripts/bundle.sh` make the app bundle, and the `Justfile` builds it and
 opens it. `Support/AppIcon.icon` is the icon, a strip of bacon after the BaconBit logo: it is an Icon
 Composer document, so open it in Icon Composer, which comes with Xcode, to change it.
+`Support/MenuBarIcon.svg` is the same strip for the menu bar, which shows the shape of an icon in
+its own colour: the drawing needs one colour only, and carries the size it is shown at, in points.
 `scripts/package.sh` makes the zip a release offers, and `release.config.mjs` and
 `.github/workflows` hold the rest of the pipeline. The screenshots in the README are in
 `docs/screenshots`.
@@ -131,7 +141,10 @@ started to use.
 Every push to `main` runs the tests, then [semantic-release](https://semantic-release.gitbook.io),
 which reads the subjects of the commits since the last release. When one of them calls for a
 release, it tags the commit, writes the release notes from the subjects and publishes the release on
-GitHub, with the app, built by `scripts/package.sh`, as its download.
+GitHub, with the app, built by `scripts/package.sh`, as its download. The app carries that version
+and the commit it was built from, which `scripts/bundle.sh` writes into its `Info.plist` and About
+shows. A build of your own has the version in `Support/Info.plist`, and `-dirty` after the commit
+where it has changes that are not committed.
 
 | Subject | Releases |
 | --- | --- |

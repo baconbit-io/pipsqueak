@@ -54,7 +54,7 @@ final class PlayerWindowController: NSWindowController {
     }
 
     private func connectBar() {
-        connect(bar.closeButton, to: self, #selector(closePlayer(_:)))
+        connect(bar.closeButton, to: window, #selector(NSWindow.performClose(_:)))
         connect(bar.modeButton, to: self, #selector(toggleMiniPlayer(_:)))
         connect(bar.backButton, to: webView, #selector(WKWebView.goBack(_:)))
         connect(bar.forwardButton, to: webView, #selector(WKWebView.goForward(_:)))
@@ -70,7 +70,7 @@ final class PlayerWindowController: NSWindowController {
             .store(in: &subscriptions)
     }
 
-    private func connect(_ button: NSButton, to target: AnyObject, _ action: Selector) {
+    private func connect(_ button: NSButton, to target: AnyObject?, _ action: Selector) {
         button.target = target
         button.action = action
     }
@@ -82,10 +82,6 @@ final class PlayerWindowController: NSWindowController {
         mode = mode.toggled
         applyModeToWindow()
         applyModeToPage()
-    }
-
-    @objc func closePlayer(_ sender: Any?) {
-        close()
     }
 
     // MARK: Modes

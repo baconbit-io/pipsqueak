@@ -8,6 +8,7 @@
 #
 # Arguments after the configuration go to `swift build`, as `--arch` does for scripts/package.sh.
 # With PIPSQUEAK_VERSION set, the bundle carries that version in place of the one in Info.plist.
+# Built in a git checkout, it also carries the commit it is built from. About shows both.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -34,10 +35,21 @@ if ! xcrun actool "$root/Support/AppIcon.icon" --compile "$root/$app/Contents/Re
     cat build/actool.log >&2
     exit 1
 fi
+# The icon in the menu bar: see MenuBarItem.swift.
+cp Support/MenuBarIcon.svg "$app/Contents/Resources/"
+# The version and the commit go in before signing: the signature seals Info.plist.
 if [ -n "${PIPSQUEAK_VERSION:-}" ]; then
-    # Before signing: the signature seals Info.plist.
     plutil -replace CFBundleShortVersionString -string "$PIPSQUEAK_VERSION" "$app/Contents/Info.plist"
     plutil -replace CFBundleVersion -string "$PIPSQUEAK_VERSION" "$app/Contents/Info.plist"
+fi
+# The short hash of the commit, with -dirty after it where a tracked file has changes the commit
+# lacks. `--exclude` leaves the tags out, so that the hash is all `--always` has to give. Outside a
+# git checkout, as in an archive of the source, there is no commit, and About shows the version
+# alone. That holds for an archive unpacked inside some other checkout too, whose commit is not
+# Pipsqueak's: `--show-prefix` is empty only at the top of a checkout, which this folder then is not.
+if [ -z "$(git rev-parse --show-prefix 2>/dev/null)" ] &&
+    commit=$(git describe --always --dirty --exclude '*' 2>/dev/null); then
+    plutil -replace PipsqueakCommit -string "$commit" "$app/Contents/Info.plist"
 fi
 codesign --force --sign - "$app"
 echo "$app"

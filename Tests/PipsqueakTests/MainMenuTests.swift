@@ -9,7 +9,8 @@ struct MainMenuTests {
         (KeyPress(key: "["), "goBack(_:)"),
         (KeyPress(key: "]"), "goForward(_:)"),
         (KeyPress(key: "r"), "reload(_:)"),
-        (KeyPress(key: "w"), "closePlayer(_:)"),
+        (KeyPress(key: "w"), "performClose(_:)"),
+        (KeyPress(key: ","), "showSettings(_:)"),
         (KeyPress(key: "q"), "terminate(_:)"),
         (KeyPress(key: "z"), "undo(_:)"),
         (KeyPress(key: "z", shift: true), "redo(_:)"),
@@ -27,6 +28,20 @@ struct MainMenuTests {
     @Test func miniPlayerShortcutNeedsShift() throws {
         for keyDown in try KeyPress(key: "m").keyDowns() {
             #expect(actions(sentBy: keyDown).isEmpty)
+        }
+    }
+
+    @Test func menuUnderTheMenuBarIconOffersAboutSettingsAndQuit() throws {
+        let commands = MainMenu.appItems().filter { !$0.isSeparatorItem }
+        #expect(commands.map(\.title) == ["About Pipsqueak", "Settings…", "Quit Pipsqueak"])
+
+        // The menu is used from other apps, where the app and its delegate are all there is to
+        // answer a command, and a command that nobody answers is greyed out.
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        for command in commands {
+            let action = try #require(command.action)
+            #expect(app.responds(to: action) || delegate.responds(to: action), "\(command.title)")
         }
     }
 
@@ -99,7 +114,9 @@ private final class ActionRecorder: NSObject {
     private(set) var actions: [String] = []
 
     @objc func toggleMiniPlayer(_ sender: Any?) { actions.append(#function) }
-    @objc func closePlayer(_ sender: Any?) { actions.append(#function) }
+    @objc func performClose(_ sender: Any?) { actions.append(#function) }
+    @objc func showAbout(_ sender: Any?) { actions.append(#function) }
+    @objc func showSettings(_ sender: Any?) { actions.append(#function) }
     @objc func goBack(_ sender: Any?) { actions.append(#function) }
     @objc func goForward(_ sender: Any?) { actions.append(#function) }
     @objc func reload(_ sender: Any?) { actions.append(#function) }

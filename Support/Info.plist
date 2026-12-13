@@ -22,7 +22,7 @@
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
-	<!-- Agent app: no Dock icon or menu bar. macOS lets only agent apps float a window over another app's full-screen space. -->
+	<!-- Agent app: no Dock icon and no menus in the menu bar, only the icon it puts there. macOS lets only agent apps float a window over another app's full-screen space. -->
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>

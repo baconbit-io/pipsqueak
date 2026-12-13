@@ -16,8 +16,8 @@
 </p>
 
 Keep a video in the corner of your screen while you work. Pipsqueak is one small window with no
-title bar, no Dock icon and no menu bar. Browse YouTube in it, pick a video, press ⇧⌘M, and the
-window becomes the video and nothing else.
+title bar, no Dock icon and no menus, only a small icon in the menu bar. Browse YouTube in it, pick
+a video, press ⇧⌘M, and the window becomes the video and nothing else.
 
 - **Always on top.** It stays above your other apps on every Space, an app in full screen included.
 - **A browser and a mini player in one window.** ⇧⌘M switches between them, and each remembers its
@@ -31,9 +31,9 @@ window becomes the video and nothing else.
 - **One click is enough.** A click on the player acts at once, even while you are working in another
   app.
 - **Stays on YouTube.** A link that leads anywhere else opens in your default browser.
-- **Small enough to read.** A dozen or so Swift files on AppKit and WebKit, with no dependencies. It
-  has no server and sends nothing anywhere itself; your sign-in is kept on your Mac, as it would be
-  in a browser.
+- **Small enough to read.** Fewer than twenty short Swift files on AppKit and WebKit, with no
+  dependencies. It has no server and sends nothing anywhere itself; your sign-in is kept on your
+  Mac, as it would be in a browser.
 
 ## Two modes
 
@@ -92,6 +92,12 @@ pointer rests on the video or leaves.
 | Go back or forward | the arrows on the bar, ⌘[ and ⌘], or a two-finger swipe |
 | Reload | ⌘R |
 | Close, which quits | the ✕ on the bar, ⌘W or ⌘Q |
+| See which version you have | About Pipsqueak, under the icon in the menu bar |
+
+The strip of bacon in the menu bar is Pipsqueak's icon. Under it, About Pipsqueak gives the version
+and, in brackets, the commit it was built from: quote both in a bug report. Settings…, or ⌘,, opens
+the settings, of which there are none yet. Quit Pipsqueak quits, from whichever app you are in.
+While About or Settings is the window in front, ⌘W closes it alone.
 
 Where the keyboard layout types [ and ] only with Option held, macOS gives ⌘[ and ⌘] to other
 keys. On Canadian – CSA they are ⌘^ and ⌘ç, the two keys to the right of P.
