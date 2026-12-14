@@ -20,4 +20,15 @@ struct AboutTests {
         #expect(build.commit == nil)
         #expect(build.summary == "Version 0.2.0")
     }
+
+    @Test func buildMarkedAsAReleaseInInfoPlistIsAReleaseBuild() {
+        let build = BuildInfo(info: ["CFBundleShortVersionString": "0.2.0", "PipsqueakRelease": true])
+        #expect(build.isRelease)
+    }
+
+    /// A build of your own is bundled without a version, and so without the marker.
+    @Test func buildWithoutTheReleaseMarkerIsNotAReleaseBuild() {
+        let build = BuildInfo(info: ["CFBundleShortVersionString": "0.1.0", "PipsqueakCommit": "f562f4d"])
+        #expect(!build.isRelease)
+    }
 }

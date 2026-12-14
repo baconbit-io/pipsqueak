@@ -7,10 +7,19 @@ set -eu
 cd "$(dirname "$0")/.."
 
 version="${1:?usage: scripts/package.sh <version>}"
+zip="build/Pipsqueak-$version.zip"
+# The zip of an earlier run is not left to pass for this one's, should this one stop on its way.
+rm -f "$zip"
 # macOS 26 still runs on some Intel Macs, so the release does too.
 PIPSQUEAK_VERSION="$version" scripts/bundle.sh release --arch arm64 --arch x86_64
-zip="build/Pipsqueak-$version.zip"
-rm -f "$zip"
+# The marker of a release build, read back from what was bundled. A release that went out without
+# it would take itself for a build of your own: it would never check when it opens and never install
+# a release, the one that mends it included. Nothing else would show it before then.
+if [ "$(plutil -extract PipsqueakRelease raw build/Pipsqueak.app/Contents/Info.plist 2>/dev/null)" != true ]; then
+    echo "scripts/package.sh: build/Pipsqueak.app lacks the marker of a release build, PipsqueakRelease," \
+        "which scripts/bundle.sh writes into its Info.plist" >&2
+    exit 1
+fi
 # ditto, not zip: it keeps the bundle as Finder's Compress does, extended attributes included.
 ditto -c -k --keepParent build/Pipsqueak.app "$zip"
 echo "$zip"

@@ -13,7 +13,15 @@ final class AuxiliaryWindow: NSWindow {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         isReleasedWhenClosed = false
         contentView = content
-        setContentSize(content.fittingSize)
+        sizeToContent()
+    }
+
+    /// Takes the size of what the window shows. The window does this when it is made, and is
+    /// asked to again whenever what it shows has changed, as the update window's does: it grows
+    /// or shrinks downwards, its title bar staying where it is.
+    func sizeToContent() {
+        guard let contentView else { return }
+        setContentSize(contentView.fittingSize)
     }
 
     /// Opens the window in the middle of the screen, or brings it forward from where it is.

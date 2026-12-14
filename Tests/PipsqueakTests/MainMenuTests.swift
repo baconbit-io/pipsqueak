@@ -31,9 +31,11 @@ struct MainMenuTests {
         }
     }
 
-    @Test func menuUnderTheMenuBarIconOffersAboutSettingsAndQuit() throws {
+    @Test func menuUnderTheMenuBarIconOffersAboutCheckForUpdatesSettingsAndQuit() throws {
         let commands = MainMenu.appItems().filter { !$0.isSeparatorItem }
-        #expect(commands.map(\.title) == ["About Pipsqueak", "Settings…", "Quit Pipsqueak"])
+        #expect(commands.map(\.title) == ["About Pipsqueak", "Check for Updates…", "Settings…", "Quit Pipsqueak"])
+        // Of the four, About and Check for Updates… are chosen from the menu alone.
+        #expect(commands.map(\.keyEquivalent) == ["", "", ",", "q"])
 
         // The menu is used from other apps, where the app and its delegate are all there is to
         // answer a command, and a command that nobody answers is greyed out.
@@ -116,6 +118,7 @@ private final class ActionRecorder: NSObject {
     @objc func toggleMiniPlayer(_ sender: Any?) { actions.append(#function) }
     @objc func performClose(_ sender: Any?) { actions.append(#function) }
     @objc func showAbout(_ sender: Any?) { actions.append(#function) }
+    @objc func checkForUpdates(_ sender: Any?) { actions.append(#function) }
     @objc func showSettings(_ sender: Any?) { actions.append(#function) }
     @objc func goBack(_ sender: Any?) { actions.append(#function) }
     @objc func goForward(_ sender: Any?) { actions.append(#function) }

@@ -280,6 +280,11 @@ struct FullScreenTests {
         let page = controller.webView
         page.loadHTMLString(stagePage, baseURL: nil)
         try await eventually("the page has loaded") { try await page.holds(.hasLoaded) }
+        // The tests go by a window that has been laid out and displayed once: the page is below
+        // the bar, and the bar has the layer without which fading it is animated, and not done at
+        // once. A window that is never shown gets there when the main run loop comes to rest,
+        // which it does not while other tests keep the main actor busy. So it is done here.
+        controller.window?.displayIfNeeded()
         try await body(controller, page)
     }
 }

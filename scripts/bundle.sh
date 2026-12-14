@@ -7,8 +7,10 @@
 #     scripts/bundle.sh debug    the same, open to Safari's Web Inspector
 #
 # Arguments after the configuration go to `swift build`, as `--arch` does for scripts/package.sh.
-# With PIPSQUEAK_VERSION set, the bundle carries that version in place of the one in Info.plist.
-# Built in a git checkout, it also carries the commit it is built from. About shows both.
+# With PIPSQUEAK_VERSION set, as scripts/package.sh sets it for a release, the bundle carries that
+# version in place of the one in Info.plist, and the key PipsqueakRelease, which marks it as a
+# release build. Built in a git checkout, it also carries the commit it is built from. About shows
+# the version and the commit.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -37,10 +39,14 @@ if ! xcrun actool "$root/Support/AppIcon.icon" --compile "$root/$app/Contents/Re
 fi
 # The icon in the menu bar: see MenuBarItem.swift.
 cp Support/MenuBarIcon.svg "$app/Contents/Resources/"
-# The version and the commit go in before signing: the signature seals Info.plist.
+# The version, the release marker and the commit go in before signing: the signature seals
+# Info.plist.
 if [ -n "${PIPSQUEAK_VERSION:-}" ]; then
     plutil -replace CFBundleShortVersionString -string "$PIPSQUEAK_VERSION" "$app/Contents/Info.plist"
     plutil -replace CFBundleVersion -string "$PIPSQUEAK_VERSION" "$app/Contents/Info.plist"
+    # What tells a release from a build of your own, which is given no version and so goes without
+    # the key: BuildInfo.swift reads it.
+    plutil -replace PipsqueakRelease -bool true "$app/Contents/Info.plist"
 fi
 # The short hash of the commit, with -dirty after it where a tracked file has changes the commit
 # lacks. `--exclude` leaves the tags out, so that the hash is all `--always` has to give. Outside a

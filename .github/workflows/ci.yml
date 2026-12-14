@@ -30,7 +30,8 @@ jobs:
           persist-credentials: false
       - name: Show the toolchain
         run: swift --version
-      # The tests that need no network. The live tests against YouTube stay a check to run by hand.
+      # The tests that need no network. The live tests, against YouTube and against GitHub, stay a
+      # check to run by hand.
       - name: Test
         run: swift test
       # With a stand-in version: the release gives the real one.

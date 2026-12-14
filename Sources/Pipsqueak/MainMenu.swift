@@ -28,7 +28,7 @@ enum MainMenu {
             item("Forward", #selector(WKWebView.goForward(_:)), "]"),
             item("Reload", #selector(WKWebView.reload(_:)), "r"),
             .separator(),
-            // Whichever window has the keyboard: the player, About or Settings.
+            // Whichever window has the keyboard: the player, or one of those that open beside it.
             item("Close", #selector(NSWindow.performClose(_:)), "w"),
         ]))
         return menu
@@ -39,6 +39,7 @@ enum MainMenu {
     static func appItems() -> [NSMenuItem] {
         [
             item("About Pipsqueak", #selector(AppDelegate.showAbout(_:)), ""),
+            item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)), ""),
             .separator(),
             item("Settings…", #selector(AppDelegate.showSettings(_:)), ","),
             .separator(),
