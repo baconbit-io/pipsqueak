@@ -25,7 +25,9 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      # An action is named by its commit, which cannot be moved to other code as a tag can. The
+      # comment gives the version that commit is: change both together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Show the toolchain

@@ -48,12 +48,14 @@ jobs:
       issues: write # comment on the issues a release includes, or open one when a release fails
       pull-requests: write # comment on the pull requests a release includes
     steps:
-      - uses: actions/checkout@v7
+      # Each action is named by its commit, which cannot be moved to other code as a tag can. The
+      # comment gives the version that commit is: change both together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Every commit and tag: the version follows from the commits since the last tag.
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
