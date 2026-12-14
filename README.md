@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/app-icon.png" width="128" height="128" alt="Pipsqueak's icon: a mouse seen from the side, whose head is a red play button, with two round orange ears">
+</p>
+
 <h1 align="center">Pipsqueak</h1>
 
 <p align="center">

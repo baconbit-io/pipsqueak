@@ -148,7 +148,10 @@ shape of an icon in its own colour: the drawing needs one colour only, and carri
 shown at, in points. Keep it within 18 points each way, the size of the icons beside it.
 `scripts/package.sh` makes the zip a release offers, and `release.config.mjs` and
 `.github/workflows` hold the rest of the pipeline. The screenshots in the README are in
-`docs/screenshots`.
+`docs/screenshots`. The icon the README opens with, `docs/app-icon.png`, is the app's icon as macOS
+draws it, and no build makes it: when you change `Support/AppIcon.icon`, run
+`scripts/readme-icon.sh`, which draws it again with the tool that comes with Icon Composer, and
+commit the file with the change.
 
 `CLAUDE.md` and `docs/agents` are for coding agents, and none of it goes into the app. They say
 where the issues are, which labels sort them, and where a glossary and the records of decisions go
@@ -302,8 +305,9 @@ will ever be newer than. Put your own copy back in Applications when you are don
 - Write commit subjects the way the history does: a type, a colon, then what the commit does, as in
   `fix: use the bundle identifier io.baconbit.pipsqueak`. Title the pull request the same way: it is
   squashed into one commit whose subject is the title, or a lone commit's own subject, and that
-  subject decides the release (see [Releases](#releases)). A check on the pull request flags a title
-  or subject that does not fit.
+  subject decides the release (see [Releases](#releases)). A check on the pull request holds the
+  title, and a lone commit's subject, to that form, and the pull request cannot be merged until it
+  passes. Fixing the title runs the check again.
 
 ## Releases
 
