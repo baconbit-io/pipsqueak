@@ -24,6 +24,7 @@ const openLinkInPipsqueak = 'open-link-in-pipsqueak';
 
 // Long enough to be read. Chrome also takes a tab's badge away when the tab loads another page.
 const noVideoBadgeMilliseconds = 3000;
+const noVideoBadgeTimers = new Map();
 
 // Chrome keeps the rules and the menu item across restarts and updates, so they are set once, when
 // the Extension is installed or updated, each in place of what an earlier version set.
@@ -96,5 +97,15 @@ function openInTab(tabId, pipsqueakLink) {
 
 function showNoVideo(tabId) {
     chrome.action.setBadgeText({ tabId, text: 'none' });
-    setTimeout(() => chrome.action.setBadgeText({ tabId, text: '' }), noVideoBadgeMilliseconds);
+    // A second click shows `none` for its own three seconds, which the first click's timer would
+    // otherwise cut short.
+    clearTimeout(noVideoBadgeTimers.get(tabId));
+    noVideoBadgeTimers.set(
+        tabId,
+        setTimeout(() => {
+            noVideoBadgeTimers.delete(tabId);
+            // A tab closed in the meantime has taken its badge with it, and Chrome rejects the call.
+            chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
+        }, noVideoBadgeMilliseconds),
+    );
 }
