@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Tells Node that the Extension's scripts are ES modules, as Chrome loads them, so that `node --test` runs their tests. The Extension depends on nothing, and nothing is installed for it."
+}
