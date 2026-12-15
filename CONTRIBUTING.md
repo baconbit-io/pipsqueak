@@ -41,20 +41,26 @@ The app has no Dock icon and no menus, only an icon in the menu bar. To quit it,
 Pipsqueak under that icon, press ⌘Q while its window is the one you last clicked, or click the ✕ on
 its bar.
 
+The Extension needs no build. Load the `extension` folder unpacked, as the README's
+[Load the Extension](README.md#load-the-extension) tells, and click the reload arrow on its card on
+the extensions page after each change. For a Move to reach the app you built, macOS has to send
+Pipsqueak links to that copy: see [Trying the Extension](#trying-the-extension).
+
 ## Tests
 
     swift test
 
-runs the tests that need no network: where links go, the two modes and their window frames, the
-keyboard shortcuts, dragging the window by the bar, full screen, the menu bar icon with what About
-shows, and the checkbox in Settings. They cover the updater too: how versions compare, what the
-check makes of each answer GitHub can give or fail to give, what the update window then says and
-offers, when Pipsqueak checks by itself as it opens, what marks a release build, and how the
-session that asks GitHub is set up. And they cover the install: where Pipsqueak can replace itself
-and where it cannot, each of its six steps and each way a download is refused, a swap that fails
-with the disk in each state macOS can leave it in, what the window says while an install is under
-way and when one fails, calling one off, what the shell that opens the new copy is handed, and a
-debug build's feed.
+runs the tests that need no network: where links go, which Pipsqueak links let a video through and
+the address each comes out as, the two modes and their window frames, a video arriving in the mini
+player, the keyboard shortcuts, dragging the window by the bar, full screen, the menu bar icon with
+what About shows, and the checkbox in Settings. They cover the updater too: how versions compare,
+what the check makes of each answer GitHub can give or fail to give, what the update window then
+says and offers, when Pipsqueak checks by itself as it opens, what marks a release build, and how
+the session that asks GitHub is set up. And they cover the install: where Pipsqueak can replace
+itself and where it cannot, each of its six steps and each way a download is refused, a swap that
+fails with the disk in each state macOS can leave it in, what the window says while an install is
+under way and when one fails, calling one off, what the shell that opens the new copy is handed, and
+a debug build's feed.
 
 The updater is tested without GitHub, a browser or a window on screen. It is handed what it needs
 of the world as one value, `UpdaterSurroundings`, and a test hands it `UpdaterSurroundings.test`,
@@ -93,9 +99,11 @@ No test downloads from GitHub either. The real download is run on a feed of file
 
     PIPSQUEAK_LIVE=1 swift test --filter LiveYouTube
 
-checks the mini player and YouTube's full-screen button against the real YouTube. It needs a
-connection, plays a video with the sound off and takes about ten seconds. Run it whenever you change
-`MiniPlayerPage.swift`, `FullScreenPage.swift` or anything else that acts on the page.
+checks the mini player and YouTube's full-screen button against the real YouTube, and that a
+video arriving in a Pipsqueak link with `t=90s` plays in the mini player from about 1:30, the one
+thing a Move depends on of YouTube. It needs a connection, plays videos with the sound off and takes
+about fifteen seconds. Run it whenever you change `MiniPlayerPage.swift`, `FullScreenPage.swift`,
+how the player shows a video that arrives, or anything else that acts on the page.
 
     PIPSQUEAK_LIVE=1 swift test --filter LiveGitHub
 
@@ -106,25 +114,44 @@ token, as the check does, GitHub answers 404: the suite fails with that status, 
 every check fails with it too, until the repository is public. From then on, run it whenever you
 change what the check reads, in `Release.swift`, or how a release is published.
 
-Every pull request runs `swift test` on GitHub and packages the app the way a release does, and so
-does every push to `main`. The live tests are not run there: run them yourself.
+    cd extension && node --test
+
+runs the Extension's tests, in `pipsqueak-link.test.js`. They hold the Pipsqueak link a Move makes
+to what YouTube's player reported: a time and a playlist, a video at 0, a live stream, a time
+partway through a second, and IDs that need encoding. They hold the link for a right-clicked
+address too, which goes as it is. Each is checked as a whole Pipsqueak link, whose `url` parameter
+decodes to the YouTube address expected. They need Node and nothing else: the Extension depends on
+nothing, so there is nothing to install.
+
+Two more things are left out on purpose, and left to a check by hand, under
+[Trying the Extension](#trying-the-extension). No test calls Chrome's interfaces: the button, the
+right-click item, the badge, the script run in the page and opening the link. A stand-in for
+`chrome` would test the stand-in. And no test runs the few lines of `AppDelegate.swift` that hand a
+link to the player, or hold it until the player is there: they belong to the app delegate, which
+builds the real updater, and so cannot run in a test.
+
+Every pull request runs `swift test` and the Extension's tests on GitHub, and packages the app the
+way a release does, and so does every push to `main`. The Extension's tests run on the Node that
+comes with GitHub's runner, with no action to set one up. The live tests are not run there: run
+them yourself.
 
 ## Where things are
 
-Everything is in `Sources/Pipsqueak`.
+The app is all in `Sources/Pipsqueak`.
 
 | File | What is in it |
 | --- | --- |
-| `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, and quitting |
+| `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
-| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on YouTube |
+| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on YouTube |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
 | `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it |
 | `ControlBar.swift` | The bar: its buttons, its title, and dragging the window by it |
 | `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, and Esc out of full screen |
-| `MiniPlayerPage.swift` | Everything Pipsqueak knows about YouTube's markup |
+| `MiniPlayerPage.swift` | Everything the app knows about YouTube's markup |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
-| `LinkPolicy.swift` | Which links stay in the player and which open in the browser |
+| `LinkPolicy.swift` | Which links stay in the player and which open in the default browser |
+| `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones let a YouTube video through to the player, and the address the player shows for each, the watch page in place of a Short. Other tools build these links, so a link that gets through never comes to mean something else |
 | `MainMenu.swift` | The keyboard shortcuts, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
 | `MenuBarItem.swift` | The icon in the menu bar |
@@ -140,22 +167,39 @@ Everything is in `Sources/Pipsqueak`.
 | `UpdaterSurroundings.swift` | What the updater is handed of the world around it, the real one or a test's: GitHub, the defaults, the clock, the browser, the screen, the download, the macOS the Mac runs, the app's own bundle, the swap that replaces it and the relaunch. The session that asks GitHub is set up here, and with it what a check and a download send, and so is which failures of a request mean that the Mac has no connection. It is also where a debug build pointed at a feed of its own counts as a release build |
 | `UpdateDefaults.swift` | What the updater keeps in the app's defaults: the setting, and the date of the last check on start that got an answer. Both names are fixed once a version ships with them. In a debug build only, the address of a feed of one's own |
 
+The Extension is in `extension`, and the script that draws its icons in `scripts`. It is plain
+JavaScript that the browser loads as it is, with no build step and no dependencies.
+
+| File | What is in it |
+| --- | --- |
+| `extension/manifest.json` | What the browser knows of the Extension: its name, its version, which is its own and not the app's, the four permissions it asks for, none of which warns on install, ⌥⇧P, and its `key`. The key gives the Extension the ID `oalldedibgblhlgcleimgmclipjookgg` wherever it is loaded from, and Chrome keeps Always allow under that ID: a new key is a new ID, and everyone is asked again |
+| `extension/background.js` | The wiring to Chrome: the button, greyed out but on YouTube, and the Move it makes; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; and opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else |
+| `extension/youtube-player.js` | Everything the Extension knows about YouTube's page: which elements are its players, and what they answer to. It runs in the page, and asks the player on show for its video, its time and its playlist, then pauses it |
+| `extension/pipsqueak-link.js` | The Extension's one piece of logic: the Pipsqueak link it opens, for a Move and for a right-clicked link. It touches nothing of Chrome's, so that Node can test it |
+| `extension/pipsqueak-link.test.js` | Its tests |
+| `extension/package.json` | Tells Node that the Extension's scripts are ES modules, as Chrome loads them, so that `node --test` runs them. Nothing is installed from it |
+| `extension/icons` | The Extension's icon, at the four sizes Chrome asks for |
+| `scripts/extension-icons.sh` | Draws those four from `Support/AppIcon.icon` |
+
 `Support/Info.plist` and `scripts/bundle.sh` make the app bundle, and the `Justfile` builds it and
-opens it. `Support/AppIcon.icon` is the icon, a mouse whose head is a play button, in the colours of
-the BaconBit logo: it is an Icon Composer document, so open it in Icon Composer, which comes with
-Xcode, to change it. `Support/MenuBarIcon.svg` is the same mouse for the menu bar, which shows the
+opens it. `Info.plist` is also where the app claims the `pipsqueak` scheme of Pipsqueak links.
+`Support/AppIcon.icon` is the icon, a mouse whose head is a play button, in the colours of the
+BaconBit logo: it is an Icon Composer document, so open it in Icon Composer, which comes with Xcode,
+to change it. `Support/MenuBarIcon.svg` is the same mouse for the menu bar, which shows the
 shape of an icon in its own colour: the drawing needs one colour only, and carries the size it is
 shown at, in points. Keep it within 18 points each way, the size of the icons beside it.
 `scripts/package.sh` makes the zip a release offers, and `release.config.mjs` and
 `.github/workflows` hold the rest of the pipeline. The screenshots in the README are in
 `docs/screenshots`. The icon the README opens with, `docs/app-icon.png`, is the app's icon as macOS
-draws it, and no build makes it: when you change `Support/AppIcon.icon`, run
-`scripts/readme-icon.sh`, which draws it again with the tool that comes with Icon Composer, and
-commit the file with the change.
+draws it, and so are the Extension's, in `extension/icons`. No build makes them: when you change
+`Support/AppIcon.icon`, run `scripts/readme-icon.sh` and `scripts/extension-icons.sh`, which draw
+them again with the tool that comes with Icon Composer, and commit the files with the change.
 
 `CLAUDE.md` and `docs/agents` are for coding agents, and none of it goes into the app. They say
-where the issues are, which labels sort them, and where a glossary and the records of decisions go
-once there are any.
+where the issues are, which labels sort them, and where the glossary and the records of decisions
+are. `GLOSSARY.md` gives the words for what Pipsqueak is made of and does, the Player, the
+Extension, a Move and the rest: use them in code, tests and copy. `docs/adr` records the decisions
+that shape it, starting with why the Extension reaches the Player through a link.
 
 ## When the mini player breaks
 
@@ -176,6 +220,13 @@ Full screen is another matter. `FullScreenPage.swift` names nothing of YouTube's
 the standard Fullscreen API, as far as YouTube's player uses it. If the player's full-screen button
 stops working, the live tests say so, and what to find out is which part of the API the player has
 started to use.
+
+A Move leans on YouTube's page too, in Chrome. The Extension names YouTube's players in one file,
+`extension/youtube-player.js`: `#movie_player`, the player of the watch page and of YouTube's own
+small player in the corner, and `#shorts-player`, a Short's. It asks the one on show for its video,
+its time and its playlist, and pauses it. When a Move shows `none` where a video plays, or leaves
+the video playing in the tab, that is the file to fix. No test runs it against YouTube: try a Move
+by hand, as under [Trying the Extension](#trying-the-extension).
 
 ## Watching an update
 
@@ -268,19 +319,90 @@ Anyway.
 That copy takes the place of the one you use, and ends as 9.9.9, a release build that no release
 will ever be newer than. Put your own copy back in Applications when you are done.
 
+## Trying the Extension
+
+No test reaches what happens between the Extension's button and the player: Chrome's prompt, macOS
+opening Pipsqueak for a link, and YouTube's players as they are in Chrome. Try what follows by hand
+before a release that changes the Extension, `PipsqueakLink.swift`, or how the app receives a link
+or shows a video that arrives.
+
+macOS learns that a copy of Pipsqueak claims the `pipsqueak` scheme when the copy is opened or
+registered, and a link opens in a copy that claims it, which need not be the one you just built.
+Build the app, and register it so that the scheme points at it:
+
+    ./scripts/bundle.sh debug
+    lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+    "$lsregister" -f build/Pipsqueak.app
+    "$lsregister" -dump | grep -i pipsqueak
+
+The dump lists every copy of Pipsqueak that macOS knows of, each by its path, with a line of
+claimed schemes that holds `pipsqueak:` under each copy that claims it. About, under the icon in the
+menu bar, gives the commit of the copy that opened. When you are done, register the copy you use in
+the same way.
+
+Then load the Extension, as the README's [Load the Extension](README.md#load-the-extension) tells,
+and try each of these:
+
+- **The first prompt.** In a Chrome profile that has never opened Pipsqueak, a new one for
+  instance, the first Move asks Open Pipsqueak?, and names
+  `chrome-extension://oalldedibgblhlgcleimgmclipjookgg` rather than the Extension. Tick Always
+  allow: the next Move, and Open link in Pipsqueak, go straight through. Reload the Extension on
+  the extensions page, and it still does not ask.
+- **Pipsqueak quit.** Quit Pipsqueak and make a Move: Pipsqueak opens on the video, in the mini
+  player, at the second the tab was at, with no YouTube home page first. Open a Pipsqueak link from
+  Terminal too, once with Pipsqueak quit and once with it open in browser mode:
+
+      open 'pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Daqz-KE-bpKQ%26t%3D90s'
+
+  Big Buck Bunny plays from 1:30 in the mini player. Where Pipsqueak was open, the back arrow
+  returns to what it showed before.
+- **YouTube's corner player.** On a watch page, press I to send the video to YouTube's own small
+  player in the corner, then go to YouTube's home page: a Move takes that video. Close the corner
+  player, and a Move on the home page shows `none`.
+- **A Short, and a live stream.** A Short moves and fills the mini player, on its watch page. A live
+  stream arrives at the live point.
+- **A link off YouTube.** On a page that is not YouTube's, an issue here that links a video for
+  instance, right-click a link to a YouTube video: Open link in Pipsqueak plays it from the start.
+  The item is not there on a link to anything else.
+- **⌥⇧P** makes a Move, as a click does.
+- **No video.** On a YouTube page where no video plays, a click shows `none` on the button for
+  three seconds, and nothing else happens.
+- **Greyed out.** Off YouTube the button is greyed out, and on YouTube it is not. Quit the browser
+  and open it again: it is still so.
+- **A playlist.** Move a video that plays in a playlist: when it ends in the mini player, the
+  playlist's next video follows.
+- **Full screen.** Put Chrome in full screen, with ⌃⌘F, and make a Move: the mini player shows over
+  it, and Chrome stays in its own Space.
+- **An ignored link.** Watch the app's log of links in one Terminal window, and open a link it
+  should ignore in another:
+
+      log stream --predicate 'subsystem == "io.baconbit.pipsqueak" AND category == "links"'
+
+      open 'pipsqueak://open?url=https%3A%2F%2Fexample.com'
+
+  The player stays as it was, and the log gets a line under the category `links`: Ignored a link
+  that names no YouTube video, with the link itself shown as `<private>`.
+
 ## Conventions
 
 - **No dependencies.** Pipsqueak is built on what comes with macOS alone: AppKit and WebKit, and
   for the updater Foundation's networking, CryptoKit, the Security framework, and tools every Mac
-  has, `ditto` and `open` among them. If a change seems to need a package, raise it in an issue
-  first.
-- **YouTube's markup stays in one file.** No selector or element name of YouTube's belongs anywhere
-  in `Sources` but `MiniPlayerPage.swift`.
+  has, `ditto` and `open` among them. The Extension is plain JavaScript that the browser loads as
+  it is, with no build step. If a change seems to need a package, raise it in an issue first.
+- **YouTube's markup stays in one file on each side.** No selector or element name of YouTube's
+  belongs anywhere in `Sources` but `MiniPlayerPage.swift`, nor anywhere in `extension` but
+  `youtube-player.js`.
 - **Comments say why.** The code says what it does; a comment is for what the code cannot say, such
   as the reason for a workaround.
 - **Tests come with the change.** They use Swift Testing, and each is named for the behaviour it
   checks, like `eachModeComesBackToTheFrameItWasLeftIn`. A new shortcut goes in `MainMenu.swift` and
-  gets a case in `MainMenuTests.swift`.
+  gets a case in `MainMenuTests.swift`. The Extension's tests use Node's own test runner, and are
+  named the same way, like `a Move carries on from the whole second it was in`.
+- **A Pipsqueak link keeps its meaning.** Bookmarklets, Shortcuts and scripts build
+  `pipsqueak://open?url=<YouTube address>` themselves, and cannot be told of a change. A later
+  version may let more through, but a link that gets through keeps the meaning it had: see
+  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` alone decides what
+  gets through; the Extension hands addresses on as they are.
 - **Style follows the code around it.** There is no formatter or linter to run.
 - **The README stays true.** If you change a shortcut, a behaviour or a limit, change the README in
   the same pull request. The same goes for what the update check and the download send, which the
@@ -300,7 +422,8 @@ will ever be newer than. Put your own copy back in Applications when you are don
 
 - Branch from `main` and keep a pull request to one change.
 - Make sure `swift test` passes, and the live tests against YouTube too if you touched anything that
-  acts on the page.
+  acts on the page. If you touched the Extension, make sure `node --test` passes in `extension`, and
+  try what you changed under [Trying the Extension](#trying-the-extension).
 - Say what the change does and why. For anything you can see, add a screenshot or a short recording.
 - Write commit subjects the way the history does: a type, a colon, then what the commit does, as in
   `fix: use the bundle identifier io.baconbit.pipsqueak`. Title the pull request the same way: it is
@@ -344,8 +467,10 @@ A `!` after the type, as in `feat!: …`, or a `BREAKING CHANGE:` footer marks a
 While the version starts with 0, a breaking change raises the minor version, the same as a feature.
 To release 1.0.0, take that rule out of `release.config.mjs`.
 
-The release tooling is the one place the repository uses Node: `package.json` pins semantic-release
-for the release workflow, and none of it goes into the app.
+The release tooling and the Extension's tests are the two places the repository uses Node. The
+`package.json` at the root pins semantic-release for the release workflow, and none of it goes into
+the app. A release carries the app alone: the Extension's version is its own, in
+`extension/manifest.json`, and it reaches people from a clone, as the README tells.
 
 ### What a release must look like
 
