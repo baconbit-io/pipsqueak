@@ -13,8 +13,14 @@ cd "$(dirname "$0")/.."
 ictool="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
 mkdir -p extension/icons
 for size in 16 32 48 128; do
-    # It answers with an empty pair of braces when it has written the file, and with what went
-    # wrong when it has not. Chrome counts in pixels, so each is drawn at a scale of 1.
-    "$ictool" Support/AppIcon.icon --export-image --output-file "extension/icons/$size.png" \
-        --platform macOS --rendition Default --width "$size" --height "$size" --scale 1 >/dev/null
+    # It answers with an empty pair of braces, each on a line of its own, when it has written the
+    # file, and with what went wrong when it has not. Anything but the braces stops the script, so
+    # that an icon left as it was is not taken for one drawn again. Chrome counts in pixels, so
+    # each is drawn at a scale of 1.
+    if ! answer="$("$ictool" Support/AppIcon.icon --export-image --output-file "extension/icons/$size.png" \
+        --platform macOS --rendition Default --width "$size" --height "$size" --scale 1 2>&1)" ||
+        [ "$(printf '%s' "$answer" | tr -d '[:space:]')" != '{}' ]; then
+        printf 'ictool did not draw extension/icons/%s.png:\n%s\n' "$size" "$answer" >&2
+        exit 1
+    fi
 done
