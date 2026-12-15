@@ -30,9 +30,12 @@ const openLinkInPipsqueak = 'open-link-in-pipsqueak';
 const noVideoBadgeMilliseconds = 3000;
 const noVideoBadgeTimers = new Map();
 
-// The tabs whose Move is under way. Two clicks in a row, or the shortcut held down, would otherwise
-// start a second Move while the first still asks the page, and both would open the link.
+// The tabs whose Move is under way, and when each tab's last Move opened its link. A double click,
+// or the shortcut held down, would otherwise make a second Move, either while the first still asks
+// the page or just after it opened the link, and Pipsqueak would load the video twice.
 const tabsMoving = new Set();
+const lastMoveOpened = new Map();
+const quietAfterMoveMilliseconds = 1000;
 
 // The button is greyed out but on YouTube's pages. Chrome tells them apart by the rules below,
 // which spares the Extension reading any tab's address, and the permission that would ask. Chrome
@@ -70,7 +73,7 @@ chrome.runtime.onInstalled.addListener(() => {
 // A click on the button, or its shortcut, which Chrome delivers as a click. Either grants the
 // Extension the tab for as long as it stays on its page, which is all a Move reads.
 chrome.action.onClicked.addListener(async (tab) => {
-    if (tabsMoving.has(tab.id)) {
+    if (tabsMoving.has(tab.id) || movedMomentsAgo(tab.id)) {
         return;
     }
     tabsMoving.add(tab.id);
@@ -83,6 +86,7 @@ chrome.action.onClicked.addListener(async (tab) => {
         // A click a moment before may have found no video, as on a page still loading, and its
         // `none` would otherwise stay up beside a Move that worked.
         hideNoVideo(tab.id);
+        lastMoveOpened.set(tab.id, Date.now());
         openInTab(tab.id, pipsqueakLinkForMove(report));
     } finally {
         tabsMoving.delete(tab.id);
@@ -94,6 +98,10 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         openInTab(tab.id, pipsqueakLinkForAddress(info.linkUrl));
     }
 });
+
+function movedMomentsAgo(tabId) {
+    return Date.now() - (lastMoveOpened.get(tabId) ?? 0) < quietAfterMoveMilliseconds;
+}
 
 async function askThePlayer(tabId) {
     try {
