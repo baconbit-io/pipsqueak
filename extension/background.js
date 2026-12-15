@@ -52,6 +52,13 @@ chrome.runtime.onInstalled.addListener(() => {
     });
 });
 
+// Unlike the rules, the button's being greyed out may not last past a restart of the browser, and
+// the button would then be live on every page. It is greyed out again each time the browser starts.
+// The rules still make it live on YouTube's pages, as a tab's own state comes before the default.
+chrome.runtime.onStartup.addListener(() => {
+    chrome.action.disable();
+});
+
 // A click on the button, or its shortcut, which Chrome delivers as a click. Either grants the
 // Extension the tab for as long as it stays on its page, which is all a Move reads.
 chrome.action.onClicked.addListener(async (tab) => {
