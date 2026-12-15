@@ -142,8 +142,7 @@ Right-click a link to a YouTube video, on any site, and choose Open link in Pips
 the mini player, from the start or from the time the link gives. The item shows only on links to
 YouTube videos.
 
-The button is greyed out off YouTube. On a YouTube page where no video plays, it shows `none` for
-three seconds.
+Where no YouTube video plays, on YouTube or off it, the button shows `none` for three seconds.
 
 The Extension asks for no access to your sites. It reads the tab you click in, when you click, and
 hands the video to Pipsqueak on your Mac through a [Pipsqueak link](#pipsqueak-links): it sends

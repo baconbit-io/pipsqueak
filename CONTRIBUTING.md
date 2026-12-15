@@ -172,8 +172,8 @@ JavaScript that the browser loads as it is, with no build step and no dependenci
 
 | File | What is in it |
 | --- | --- |
-| `extension/manifest.json` | What the browser knows of the Extension: its name, its version, which is its own and not the app's, the four permissions it asks for, none of which warns on install, ⌥⇧P, and its `key`. The key gives the Extension the ID `oalldedibgblhlgcleimgmclipjookgg` wherever it is loaded from, and Chrome keeps Always allow under that ID: a new key is a new ID, and everyone is asked again |
-| `extension/background.js` | The wiring to Chrome: the button, greyed out but on YouTube, and the Move it makes; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; and opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else |
+| `extension/manifest.json` | What the browser knows of the Extension: its name, its version, which is its own and not the app's, the three permissions it asks for, none of which warns on install, ⌥⇧P, and its `key`. The key gives the Extension the ID `oalldedibgblhlgcleimgmclipjookgg` wherever it is loaded from, and Chrome keeps Always allow under that ID: a new key is a new ID, and everyone is asked again |
+| `extension/background.js` | The wiring to Chrome: the button, and the Move it makes; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; and opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else |
 | `extension/youtube-player.js` | Everything the Extension knows about YouTube's page: which elements are its players, and what they answer to. It runs in the page, and asks the player on show for its video, its time and its playlist, then pauses it |
 | `extension/pipsqueak-link.js` | The Extension's one piece of logic: the Pipsqueak link it opens, for a Move and for a right-clicked link. It touches nothing of Chrome's, so that Node can test it |
 | `extension/pipsqueak-link.test.js` | Its tests |
@@ -367,14 +367,15 @@ and try each of these:
   The item is not there on a link to anything else, nor on a watch link that names no video, such
   as `https://www.youtube.com/watch?pv=1`.
 - **⌥⇧P** makes a Move, as a click does.
-- **No video.** On a YouTube page where no video plays, a click shows `none` on the button for
-  three seconds, and nothing else happens. A Move that works within those three seconds, in the same
+- **No video.** On a YouTube page where no video plays, and on a page that is not YouTube's, a click
+  shows `none` on the button for three seconds, and nothing else happens. A Move that works within those three seconds, in the same
   tab, takes `none` away.
 - **Two quick clicks.** A double click on the button opens Pipsqueak once, and so does ⌥⇧P held
   down: the Extension ignores a click in a tab for a second after a Move there.
-- **Greyed out.** Off YouTube the button is greyed out, and on YouTube it is not. Quit the browser
-  and open it again, and turn the Extension off and on again on the extensions page: each time it is
-  still so, and Open link in Pipsqueak is still on a YouTube video link.
+- **Off and on again.** Quit the browser and open it again, and turn the Extension off and on again
+  on the extensions page: each time a Move still works, and Open link in Pipsqueak is still on a
+  YouTube video link. The button is never greyed out: Chrome draws the button of an extension that
+  holds activeTab as live on every page.
 - **A channel's trailer.** Signed out of YouTube, open a channel's home page that plays a trailer,
   `https://www.youtube.com/@veritasium` for instance: a Move takes the trailer.
 - **A video that has ended.** Let a video play to its end, then make a Move: it plays from the

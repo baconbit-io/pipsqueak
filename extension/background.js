@@ -5,8 +5,9 @@
 import { pipsqueakLinkForAddress, pipsqueakLinkForMove } from './pipsqueak-link.js';
 import { reportAndPauseThePlayer } from './youtube-player.js';
 
-// YouTube's own hosts, the ones Pipsqueak takes videos from. YouTube Music and the rest of
-// YouTube's subdomains are left out, as Pipsqueak ignores them.
+// YouTube's own hosts, the ones Pipsqueak takes videos from, which the right-click item's links
+// must be on. YouTube Music and the rest of YouTube's subdomains are left out, as Pipsqueak ignores
+// them.
 const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 
 // The links the right-click item shows on: the kinds of YouTube video address Pipsqueak accepts, as
@@ -37,29 +38,15 @@ const tabsMoving = new Set();
 const lastMoveOpened = new Map();
 const quietAfterMoveMilliseconds = 1000;
 
-// The button is greyed out but on YouTube's pages. Chrome tells them apart by the rules below,
-// which spares the Extension reading any tab's address, and the permission that would ask. Chrome
-// forgets that the button is greyed out when the Extension is turned off and on again in
-// chrome://extensions, where neither onInstalled nor onStartup comes, and may forget it when the
-// browser restarts. The service worker starts on both, so the button is greyed out each time the
-// worker starts. The rules still make it live on YouTube's pages, as a tab's own state comes before
-// the default.
-chrome.action.disable();
+// The button is live on every page, and a click where no YouTube video plays shows `none`. It is
+// not greyed out off YouTube: Chrome draws the button of an extension that holds activeTab as live
+// on any page it could be granted, since a click is what grants it, whatever chrome.action.disable()
+// says. Disabled, it would look live and do nothing, so the Extension leaves it enabled and answers.
 
-// Chrome keeps the rules and the menu item across restarts and updates, and while the Extension is
-// turned off, so they are set once, when the Extension is installed or updated, each in place of
-// what an earlier version set.
+// Chrome keeps the menu item across restarts and updates, and while the Extension is turned off, so
+// it is set once, when the Extension is installed or updated, in place of what an earlier version
+// set.
 chrome.runtime.onInstalled.addListener(() => {
-    chrome.declarativeContent.onPageChanged.removeRules(undefined, () => {
-        chrome.declarativeContent.onPageChanged.addRules([
-            {
-                conditions: youtubeHosts.map(
-                    (host) => new chrome.declarativeContent.PageStateMatcher({ pageUrl: { hostEquals: host } }),
-                ),
-                actions: [new chrome.declarativeContent.ShowAction()],
-            },
-        ]);
-    });
     chrome.contextMenus.removeAll(() => {
         chrome.contextMenus.create({
             id: openLinkInPipsqueak,

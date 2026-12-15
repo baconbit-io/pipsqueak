@@ -29,5 +29,5 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["activeTab", "scripting", "contextMenus", "declarativeContent"]
+  "permissions": ["activeTab", "scripting", "contextMenus"]
 }
