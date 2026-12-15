@@ -120,6 +120,106 @@ clicked. Links that leave YouTube open in your default browser.
 Full screen is the window, not the display: the video fills the window where it is, at the size it
 is, in either mode. While it does, the control bar shows and fades as in the mini player.
 
+## Move to Pipsqueak
+
+The Extension, for Chrome, Brave or Edge, takes the video playing in a tab into Pipsqueak. It needs
+Pipsqueak 0.4.0 or later.
+
+On a YouTube page where a video plays, click Move to Pipsqueak, the mouse in the browser's toolbar,
+or press ⌥⇧P. The video pauses in the tab and carries on in the mini player from the same second,
+with its playlist: that is a Move. It plays when it arrives, even if you had paused it, and the tab
+stays open on its page, with the description and the comments. A Move works on a watch page, on
+YouTube's own small player in the corner while you browse its home page or its search, and on a
+Short, which fills the mini player like any other video. A live stream arrives at the live point.
+
+If Pipsqueak is not running, the click opens it on the video, with no YouTube home page first. If it
+is, the video takes the place of whatever was showing, without asking, and the back arrow, or ⌘[,
+returns to it. In browser mode Pipsqueak switches to the mini player, and each mode keeps its own
+size and place. macOS brings Pipsqueak forward, and a browser in full screen stays where it is, with
+the mini player over it.
+
+Right-click a link to a YouTube video, on any site, and choose Open link in Pipsqueak to play it in
+the mini player, from the start or from the time the link gives. The item shows only on links to
+YouTube videos.
+
+Where no YouTube video plays, on YouTube or off it, the button shows `none` for three seconds.
+
+The Extension asks for no access to your sites. It reads the tab you click in, when you click, and
+hands the video to Pipsqueak on your Mac through a [Pipsqueak link](#pipsqueak-links): it sends
+nothing over the network. Pipsqueak keeps its own YouTube sign-in, apart from the browser's: a video
+that needs you signed in shows YouTube's sign-in in Pipsqueak, and YouTube may play an ad there
+before the video.
+
+### Load the Extension
+
+The Extension is in no browser's store. Load it from a clone of this repository:
+
+    git clone https://github.com/baconbit-io/pipsqueak.git
+
+1. Open the browser's extensions page: `chrome://extensions`, `brave://extensions` or
+   `edge://extensions`.
+2. Switch on Developer mode.
+3. Click Load unpacked, and choose the `extension` folder of the clone.
+4. To keep the button in the toolbar, pin it from the Extensions menu, the puzzle piece. ⌥⇧P and
+   the right-click item work without it.
+
+The browser loads the Extension from that folder each time it starts, so leave the folder where it
+is. To update the Extension, run `git pull` in the clone, then click the reload arrow on the
+Extension's card on the extensions page.
+
+The first Move asks before it opens Pipsqueak. Chrome's prompt, Open Pipsqueak?, names the
+Extension by its ID, `oalldedibgblhlgcleimgmclipjookgg`, rather than by its name. Tick Always allow,
+and Pipsqueak opens without asking from then on. The ID is the same wherever the folder is, so
+reloading the Extension, or loading it from another folder, does not ask again. Brave asks as Chrome
+does. Edge may ask each time.
+
+When Pipsqueak is not installed, or is older than 0.4.0, a Move only pauses the video in the tab,
+Open link in Pipsqueak does nothing, and the Extension has no way to tell.
+
+**The shortcut.** ⌥⇧P does what a click does. To change it, or to set one where another extension
+had ⌥⇧P first, go to `chrome://extensions/shortcuts`, or `brave://` or `edge://` in place of
+`chrome://`.
+
+**Incognito.** The Extension is off in incognito and other private windows unless you switch it on,
+in its details on the extensions page. A Move from a private window is not private in Pipsqueak:
+the video plays in the YouTube account Pipsqueak is signed into, and goes into that account's
+history.
+
+### Pipsqueak links
+
+The Extension reaches Pipsqueak through a link of Pipsqueak's own, which Pipsqueak 0.4.0 and later
+understand. Anything else on your Mac can open one too: a bookmarklet, Shortcuts, Raycast or
+Terminal.
+
+    pipsqueak://open?url=<YouTube address>
+
+The YouTube address is the link's one parameter, percent-encoded as JavaScript's
+`encodeURIComponent` encodes it. Pipsqueak plays it in the mini player when it is a YouTube video,
+over http or https, on `youtube.com`, `www.youtube.com`, `m.youtube.com` or `youtu.be`:
+
+- a watch page, `/watch?v=<id>`
+- a live stream, `/live/<id>`
+- a Short, `/shorts/<id>`, which Pipsqueak opens as the watch page for the same video
+- `youtu.be/<id>`
+
+The rest of the address goes along as it is, YouTube's `t=` for where to start and `list=` for a
+playlist among it. Pipsqueak ignores every other link, and it changes nothing: YouTube's pages that
+are not a video, such as its home page, a channel, a search or a playlist, YouTube Music, other
+sites, and a link with anything in it besides the address. A link that Pipsqueak plays now means
+the same in every later version.
+
+From Terminal, this plays Big Buck Bunny from 1:30:
+
+    open 'pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Daqz-KE-bpKQ%26t%3D90s'
+
+In a browser without the Extension, such as Safari or Firefox, a bookmarklet opens the page's video
+in Pipsqueak. Bookmark any page, and change the bookmark's address to this line:
+
+    javascript:void(location.href='pipsqueak://open?url='+encodeURIComponent(location.href))
+
+It hands over the page's own address, so the video plays from the start, and the tab goes on
+playing until you pause it. The browser may ask each time before it opens Pipsqueak.
+
 ## Updates
 
 Pipsqueak asks GitHub whether a newer version is out when it opens, at most once a day, and

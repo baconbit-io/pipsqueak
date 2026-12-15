@@ -1,5 +1,5 @@
-# Builds Pipsqueak, runs its tests and packages it as a release would, on every pull request and
-# every push to main. The release workflow runs it too, before it releases anything.
+# Builds Pipsqueak, runs its tests and the Extension's, and packages it as a release would, on every
+# pull request and every push to main. The release workflow runs it too, before it releases anything.
 name: CI
 
 on:
@@ -31,11 +31,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Show the toolchain
-        run: swift --version
+        run: |
+          swift --version
+          node --version
       # The tests that need no network. The live tests, against YouTube and against GitHub, stay a
       # check to run by hand.
       - name: Test
         run: swift test
+      # The Extension's tests, on the Node the runner's image comes with. The Extension depends on
+      # nothing, so there is nothing to install, and no action to pin for a Node of its own.
+      - name: Test the Extension
+        working-directory: extension
+        run: node --test
       # With a stand-in version: the release gives the real one.
       - name: Package the app as a release does
         run: scripts/package.sh 0.0.0

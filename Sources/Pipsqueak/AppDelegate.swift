@@ -1,8 +1,13 @@
 import AppKit
+import OSLog
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "links")
+
     private var player: PlayerWindowController?
+    /// A video from a Pipsqueak link that came before the Player was there, for it to start on.
+    private var heldVideo: URL?
     private var menuBarItem: MenuBarItem?
     private var updater: Updater?
     private lazy var about: AuxiliaryWindow = {
@@ -17,6 +22,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         title: "Pipsqueak Settings", content: SettingsView(defaults: .standard)
     )
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // In place of AppKit's own handler, and before launching finishes, so that no Pipsqueak link
+        // is missed: macOS does not say whether a link that starts Pipsqueak comes before
+        // applicationDidFinishLaunching or after it, and both have been reported. One that comes
+        // before is held for the Player to start on.
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(receivePipsqueakLink(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL)
+        )
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make()
         menuBarItem = MenuBarItem()
@@ -25,7 +43,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // ends in.
         let updater = Updater(surroundings: .real(build: .current))
         self.updater = updater
-        let player = PlayerWindowController()
+        let player = PlayerWindowController(arrivingVideo: heldVideo)
+        heldVideo = nil
         player.window?.delegate = self
         player.showWindow(nil)
         self.player = player
@@ -47,6 +66,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func checkForUpdates(_ sender: Any?) {
         Task { await updater?.checkForUpdates() }
+    }
+
+    // MARK: Pipsqueak links
+
+    /// A Pipsqueak link, from the Extension or anything else. A video `PipsqueakLink` accepts goes
+    /// to the Player, or waits for it while Pipsqueak is starting; any other link changes nothing
+    /// but a line in the log.
+    @objc private func receivePipsqueakLink(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
+        let text = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue
+        guard let video = text.flatMap(URL.init(string:)).flatMap(PipsqueakLink.video(for:)) else {
+            Self.log.notice("Ignored a link that names no YouTube video: \(text ?? "nothing", privacy: .private)")
+            return
+        }
+        if let player {
+            player.show(arrivingVideo: video)
+        } else {
+            heldVideo = video
+        }
     }
 
     // MARK: Quitting

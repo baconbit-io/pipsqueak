@@ -29,6 +29,59 @@ struct PlayerWindowControllerTests {
         #expect(window.frame == miniFrame)
     }
 
+    @Test func anArrivingVideoTakesBrowserModeToTheMiniPlayerAndBrowserModeKeepsItsFrame() throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+
+        let controller = PlayerWindowController(home: .blankPage)
+        let window = try #require(controller.window)
+        let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
+        let miniFrame = NSRect(x: screen.minX + 10, y: screen.minY + 30, width: 320, height: 180)
+        controller.toggleMiniPlayer(nil)
+        window.setFrame(miniFrame, display: false)
+        controller.toggleMiniPlayer(nil)
+        let browserFrame = NSRect(x: screen.minX + 40, y: screen.minY + 60, width: 700, height: 500)
+        window.setFrame(browserFrame, display: false)
+
+        controller.show(arrivingVideo: .blankPage)
+        #expect(controller.mode == .mini)
+        #expect(window.frame == miniFrame)
+
+        controller.toggleMiniPlayer(nil)
+        #expect(window.frame == browserFrame)
+    }
+
+    @Test func anArrivingVideoLeavesTheMiniPlayerWhereItIs() throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+
+        let controller = PlayerWindowController(home: .blankPage)
+        let window = try #require(controller.window)
+        let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
+        controller.toggleMiniPlayer(nil)
+        let miniFrame = NSRect(x: screen.minX + 10, y: screen.minY + 30, width: 320, height: 180)
+        window.setFrame(miniFrame, display: false)
+
+        controller.show(arrivingVideo: .blankPage)
+        #expect(controller.mode == .mini)
+        #expect(window.frame == miniFrame)
+    }
+
+    /// A Pipsqueak link that starts Pipsqueak can come before the Player is there to show it.
+    @Test func aPlayerStartedOnAnArrivingVideoStartsInTheMiniPlayer() throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+
+        let controller = PlayerWindowController(home: .blankPage, arrivingVideo: .blankPage)
+        let window = try #require(controller.window)
+        let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
+        #expect(controller.mode == .mini)
+        #expect(window.frame == PlayerMode.mini.defaultFrame(in: screen))
+
+        controller.toggleMiniPlayer(nil)
+        #expect(window.frame == PlayerMode.browser.defaultFrame(in: screen))
+    }
+
     @Test func modeButtonSaysWhatPressingItDoes() {
         let bar = ControlBar()
         bar.showToggle(for: .browser)

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Pipsqueak",
+  "description": "Moves the YouTube video playing in a tab into Pipsqueak, at the same second, and opens YouTube links in it.",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlvZ1oYW6caee3bJOTpUnIgiwIEMYGMdFuivL3GBwpweczk++ouVyOOHJmXFl4uy91NxfYPqMPP+G7xRbGLC57YLZ9sbc2Cy4/h9iVBEeZUE9alVwVhGJmRYMYXSBgBfX7x+S4mSDEg2jFiXFej9v+k3kFi1RO2OGeGhm0BcHafGvRE03kfGYk4A01BsbV6NIuwbyNmMQSg6qg99szzrEkzuPvCTHkXhds/Z8uuCWIDhSYK4x0KY0v1ZupW/WwJQ68dqY8Q1ehXjOLfxPOiwBSkd55t8ZDTNd6AvDaxLNH8HSgVteR64NEawcCdc+mGEJzvTWawdkIjsHUOxCeW59kwIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Move to Pipsqueak",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      }
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["activeTab", "scripting", "contextMenus"]
+}
