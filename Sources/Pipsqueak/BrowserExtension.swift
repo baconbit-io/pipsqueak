@@ -11,7 +11,9 @@ import Foundation
 ///
 /// The copy is put in place in one rename, the new folder for the old: a browser that reads it
 /// meanwhile, as the Extension does when it looks for a newer self (background.js), finds one
-/// version or the other, whole.
+/// version or the other, whole. Both ways of putting it there are on the main actor, as the
+/// updater's swap of the bundle is: one swap at a time, and no quit in the middle of one, which on
+/// a disk that cannot swap two names at once would leave the browser no folder to load.
 struct BrowserExtension: Sendable {
     /// The Extension this copy of Pipsqueak carries. None for a copy run outside its bundle, as by
     /// `swift run`.
@@ -44,7 +46,7 @@ struct BrowserExtension: Sendable {
     /// Install Browser Extension…: puts the Extension this copy carries in its folder, in place of
     /// whatever is there, of any version. Throws where it carries none, or where the folder could
     /// not be written, and the folder is then as it was.
-    func install() throws {
+    @MainActor func install() throws {
         guard let bundled else { throw Failure.notBundled }
         try put(bundled)
     }
@@ -55,7 +57,7 @@ struct BrowserExtension: Sendable {
     /// A copy whose version cannot be read is replaced: it is no whole Extension. Says whether it
     /// replaced the copy, and throws where that failed, which leaves the copy as it was.
     @discardableResult
-    func updateIfInstalled() throws -> Bool {
+    @MainActor func updateIfInstalled() throws -> Bool {
         guard isInstalled, let bundled, let carried = Self.version(of: bundled) else { return false }
         if let current = Self.version(of: installed), current >= carried { return false }
         try put(bundled)

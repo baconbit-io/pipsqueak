@@ -4,7 +4,7 @@ import OSLog
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "links")
-    nonisolated private static let extensionLog = Logger(
+    private static let extensionLog = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "extension")
 
     private var player: PlayerWindowController?
@@ -62,16 +62,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Task { await updater.checkOnStart() }
         // A newer Pipsqueak, put in place by an update or by hand, brings a newer Extension: where it
         // is installed, it takes the place of the one the browser loads, and reloads itself there
-        // once a browser window comes to the front. Off the main thread, for the player's sake.
-        let browserExtension = self.browserExtension
-        Task.detached(priority: .utility) {
+        // once a browser window comes to the front. Once this method has returned, so that the
+        // player is on screen first, and on the main thread, as Install Browser Extension… is: one
+        // swap of the folder at a time, and no quit in the middle of one. It reads one small file,
+        // and copies a few more only when the Extension it carries is newer.
+        Task {
             do {
                 if try browserExtension.updateIfInstalled() {
                     Self.extensionLog.notice("Updated the Extension the browser loads")
                 }
             } catch {
-                Self.extensionLog.error(
-                    "Could not update the Extension the browser loads: \(String(describing: error))")
+                // Public, as the app's other errors are: a failure here shows no window, and the
+                // log is all there is to tell why.
+                let reason = String(describing: error)
+                Self.extensionLog.error("Could not update the Extension the browser loads: \(reason, privacy: .public)")
             }
         }
     }
@@ -98,7 +102,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             try browserExtension.install()
         } catch {
             failure = error
-            Self.extensionLog.error("Could not install the Extension: \(String(describing: error))")
+            let reason = String(describing: error)
+            Self.extensionLog.error("Could not install the Extension: \(reason, privacy: .public)")
         }
         browserExtensionWindow.contentView = BrowserExtensionView(
             folder: browserExtension.installed, failure: failure)

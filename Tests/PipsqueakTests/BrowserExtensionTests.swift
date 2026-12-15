@@ -3,6 +3,7 @@ import Foundation
 import Testing
 @testable import Pipsqueak
 
+@MainActor
 struct BrowserExtensionTests {
     @Test func installPutsTheExtensionThisCopyCarriesWhereTheBrowserLoadsItFrom() throws {
         try withExtensions(carried: "0.5.0") { browserExtension in
@@ -142,7 +143,7 @@ struct BrowserExtensionViewTests {
 /// Hands `body` the Extension as this one test has it: one carried, of the version given, or none,
 /// and one installed, of the version given, or none yet, each in a folder of the test's own that is
 /// removed once it is done.
-private func withExtensions(
+@MainActor private func withExtensions(
     carried: String?, installed: String? = nil, _ body: (BrowserExtension) throws -> Void
 ) throws {
     let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()

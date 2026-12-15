@@ -307,6 +307,12 @@ When you are done, take the address out:
 Until then, every debug build asks the feed, and counts as a release build. To watch the update
 again, run `scripts/bundle.sh debug` again: `build/Pipsqueak.app` is the release build 9.9.9 now.
 
+If you added the Extension, choose Install Browser Extension… from the copy you use once you are
+done. Opening, 9.9.9 put its own Extension in the folder the browser loads, at version 9.9.9, and
+no release will ever be newer than that: Pipsqueak never puts an older Extension in place of a
+newer one, so every release from then on would leave 9.9.9 there. Install Browser Extension… puts
+its copy's Extension there whatever the version it finds.
+
 ### From a copy downloaded with a browser
 
 To macOS, a copy that was downloaded with a browser is not what a copy built on the same Mac is: it
@@ -326,7 +332,8 @@ with one thing more to watch for: version 9.9.9 opens with no warning from macOS
 Anyway.
 
 That copy takes the place of the one you use, and ends as 9.9.9, a release build that no release
-will ever be newer than. Put your own copy back in Applications when you are done.
+will ever be newer than. Put your own copy back in Applications when you are done, and choose
+Install Browser Extension… from it, as above.
 
 ## Trying the Extension
 
@@ -507,8 +514,9 @@ A release carries the Extension inside the app, and `scripts/bundle.sh` writes t
 version into its `manifest.json`, in place of the one in the repository. That is what brings it to
 the people who added it: a newer Pipsqueak puts its Extension in place of the one a browser loads
 only when its own is newer, and the Extension reloads itself only when its version changed. So the
-version in `extension/manifest.json` is only that of a build of your own, and stays below every
-release's. `scripts/package.sh` reads the Extension's version back before it zips the app, and
+version in `extension/manifest.json` is only that of a build of your own, and stays below that of
+every release that carries the Extension, from 0.5.0 on: a build of your own that carried a version
+above a release's would keep that release's Extension from replacing its own. `scripts/package.sh` reads the Extension's version back before it zips the app, and
 stops where it is not the release's.
 
 ### What a release must look like
