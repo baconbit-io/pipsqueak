@@ -26,12 +26,19 @@ const openLinkInPipsqueak = 'open-link-in-pipsqueak';
 const noVideoBadgeMilliseconds = 3000;
 const noVideoBadgeTimers = new Map();
 
-// Chrome keeps the rules and the menu item across restarts and updates, so they are set once, when
-// the Extension is installed or updated, each in place of what an earlier version set.
+// The button is greyed out but on YouTube's pages. Chrome tells them apart by the rules below,
+// which spares the Extension reading any tab's address, and the permission that would ask. Chrome
+// forgets that the button is greyed out when the Extension is turned off and on again in
+// chrome://extensions, where neither onInstalled nor onStartup comes, and may forget it when the
+// browser restarts. The service worker starts on both, so the button is greyed out each time the
+// worker starts. The rules still make it live on YouTube's pages, as a tab's own state comes before
+// the default.
+chrome.action.disable();
+
+// Chrome keeps the rules and the menu item across restarts and updates, and while the Extension is
+// turned off, so they are set once, when the Extension is installed or updated, each in place of
+// what an earlier version set.
 chrome.runtime.onInstalled.addListener(() => {
-    // The button is greyed out but on YouTube's pages. Chrome tells them apart by the rules below,
-    // which spares the Extension reading any tab's address, and the permission that would ask.
-    chrome.action.disable();
     chrome.declarativeContent.onPageChanged.removeRules(undefined, () => {
         chrome.declarativeContent.onPageChanged.addRules([
             {
@@ -50,13 +57,6 @@ chrome.runtime.onInstalled.addListener(() => {
             targetUrlPatterns: youtubeVideoLinks,
         });
     });
-});
-
-// Unlike the rules, the button's being greyed out may not last past a restart of the browser, and
-// the button would then be live on every page. It is greyed out again each time the browser starts.
-// The rules still make it live on YouTube's pages, as a tab's own state comes before the default.
-chrome.runtime.onStartup.addListener(() => {
-    chrome.action.disable();
 });
 
 // A click on the button, or its shortcut, which Chrome delivers as a click. Either grants the
