@@ -24,8 +24,8 @@ struct LinkPolicyTests {
         "https://support.google.com/youtube",
         "mailto:someone@example.com",
     ])
-    func everythingElseOpensInTheBrowser(_ link: String) throws {
+    func everythingElseOpensInTheDefaultBrowser(_ link: String) throws {
         let url = try #require(URL(string: link))
-        #expect(LinkPolicy.destination(for: url) == .browser)
+        #expect(LinkPolicy.destination(for: url) == .defaultBrowser)
     }
 }

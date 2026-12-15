@@ -191,7 +191,7 @@ extension PlayerWindowController: WKNavigationDelegate {
         guard navigationAction.navigationType == .linkActivated,
               navigationAction.targetFrame?.isMainFrame == true,
               let url = navigationAction.request.url,
-              LinkPolicy.destination(for: url) == .browser
+              LinkPolicy.destination(for: url) == .defaultBrowser
         else { return .allow }
         NSWorkspace.shared.open(url)
         return .cancel
@@ -217,7 +217,7 @@ extension PlayerWindowController: WKNavigationDelegate {
 }
 
 extension PlayerWindowController: WKUIDelegate {
-    /// Links that ask for a new window: there is only this one, so YouTube's open here and the rest in the browser.
+    /// Links that ask for a new window: there is only this one, so YouTube's open here and the rest in the Default browser.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
@@ -227,7 +227,7 @@ extension PlayerWindowController: WKUIDelegate {
         guard let url = navigationAction.request.url else { return nil }
         switch LinkPolicy.destination(for: url) {
         case .player: webView.load(navigationAction.request)
-        case .browser: NSWorkspace.shared.open(url)
+        case .defaultBrowser: NSWorkspace.shared.open(url)
         }
         return nil
     }
