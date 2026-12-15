@@ -9,11 +9,15 @@ import { reportAndPauseThePlayer } from './youtube-player.js';
 // YouTube's subdomains are left out, as Pipsqueak ignores them.
 const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 
-// The links the right-click item shows on: the kinds of YouTube video address Pipsqueak accepts.
-// A pattern's path takes in the query, so that a watch page's has to name a video.
+// The links the right-click item shows on: the kinds of YouTube video address Pipsqueak accepts, as
+// near as a match pattern comes to them. A pattern's path takes in the query, so a watch page's has
+// to carry a `v` parameter, first or after another, and not one such as `pv` that ends in a v. A
+// pattern cannot tell more than that: the item also shows on an address Pipsqueak turns away, such
+// as a Short's or a youtu.be link's with no video in it, and Pipsqueak then ignores the link.
 const youtubeVideoLinks = [
     ...youtubeHosts.flatMap((host) => [
-        `*://${host}/watch?*v=*`,
+        `*://${host}/watch?v=*`,
+        `*://${host}/watch?*&v=*`,
         `*://${host}/shorts/*`,
         `*://${host}/live/*`,
     ]),
