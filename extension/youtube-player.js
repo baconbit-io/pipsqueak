@@ -21,13 +21,16 @@ export function reportAndPauseThePlayer() {
     if (!player) {
         return null;
     }
+    // Only the video is needed for a Move. A player that lacks one of the other methods, in a later
+    // YouTube build, still has its video moved: from the start, or without its playlist, or left
+    // playing in the tab.
     const video = player.getVideoData();
     const report = {
         videoId: video.video_id,
-        time: player.getCurrentTime(),
-        playlistId: player.getPlaylistId(),
+        time: player.getCurrentTime?.() ?? 0,
+        playlistId: player.getPlaylistId?.() ?? null,
         isLive: Boolean(video.isLive),
     };
-    player.pauseVideo();
+    player.pauseVideo?.();
     return report;
 }
