@@ -1,0 +1,100 @@
+// The Extension's wiring to Chrome: the toolbar button and its shortcut, which make a Move, and
+// the right-click item, which opens a YouTube link in the Player. What a Pipsqueak link holds is
+// decided in pipsqueak-link.js, and what YouTube's page is asked in youtube-player.js.
+
+import { pipsqueakLinkForAddress, pipsqueakLinkForMove } from './pipsqueak-link.js';
+import { reportAndPauseThePlayer } from './youtube-player.js';
+
+// YouTube's own hosts, the ones Pipsqueak takes videos from. YouTube Music and the rest of
+// YouTube's subdomains are left out, as Pipsqueak ignores them.
+const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
+
+// The links the right-click item shows on: the kinds of YouTube video address Pipsqueak accepts.
+// A pattern's path takes in the query, so that a watch page's has to name a video.
+const youtubeVideoLinks = [
+    ...youtubeHosts.flatMap((host) => [
+        `*://${host}/watch?*v=*`,
+        `*://${host}/shorts/*`,
+        `*://${host}/live/*`,
+    ]),
+    '*://youtu.be/*',
+];
+
+const openLinkInPipsqueak = 'open-link-in-pipsqueak';
+
+// Long enough to be read. Chrome also takes a tab's badge away when the tab loads another page.
+const noVideoBadgeMilliseconds = 3000;
+
+// Chrome keeps the rules and the menu item across restarts and updates, so they are set once, when
+// the Extension is installed or updated, each in place of what an earlier version set.
+chrome.runtime.onInstalled.addListener(() => {
+    // The button is greyed out but on YouTube's pages. Chrome tells them apart by the rules below,
+    // which spares the Extension reading any tab's address, and the permission that would ask.
+    chrome.action.disable();
+    chrome.declarativeContent.onPageChanged.removeRules(undefined, () => {
+        chrome.declarativeContent.onPageChanged.addRules([
+            {
+                conditions: youtubeHosts.map(
+                    (host) => new chrome.declarativeContent.PageStateMatcher({ pageUrl: { hostEquals: host } }),
+                ),
+                actions: [new chrome.declarativeContent.ShowAction()],
+            },
+        ]);
+    });
+    chrome.contextMenus.removeAll(() => {
+        chrome.contextMenus.create({
+            id: openLinkInPipsqueak,
+            title: 'Open link in Pipsqueak',
+            contexts: ['link'],
+            targetUrlPatterns: youtubeVideoLinks,
+        });
+    });
+});
+
+// A click on the button, or its shortcut, which Chrome delivers as a click. Either grants the
+// Extension the tab for as long as it stays on its page, which is all a Move reads.
+chrome.action.onClicked.addListener(async (tab) => {
+    const report = await askThePlayer(tab.id);
+    if (!report) {
+        showNoVideo(tab.id);
+        return;
+    }
+    openInTab(tab.id, pipsqueakLinkForMove(report));
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+    if (info.menuItemId === openLinkInPipsqueak && tab) {
+        openInTab(tab.id, pipsqueakLinkForAddress(info.linkUrl));
+    }
+});
+
+async function askThePlayer(tabId) {
+    try {
+        const [frame] = await chrome.scripting.executeScript({
+            target: { tabId },
+            world: 'MAIN',
+            func: reportAndPauseThePlayer,
+        });
+        return frame?.result ?? null;
+    } catch (error) {
+        // Chrome runs no script in a page it shows in place of YouTube's, such as its own error
+        // page, and there is no video there to move.
+        console.warn('Pipsqueak could not ask the page for its video:', error);
+        return null;
+    }
+}
+
+// Points the tab at the Pipsqueak link from here, the Extension's own origin, and not from the
+// page: Chrome asks before it opens Pipsqueak, and keeps Always allow for whoever asked. Granted to
+// youtube.com, it would let any script there open Pipsqueak. Chrome stops the navigation once
+// Pipsqueak is open, and the tab keeps its page, where a new tab would be left empty if the prompt
+// were cancelled. An offscreen document cannot show Chrome's prompt, and a popup cuts it off, so
+// neither is used.
+function openInTab(tabId, pipsqueakLink) {
+    chrome.tabs.update(tabId, { url: pipsqueakLink });
+}
+
+function showNoVideo(tabId) {
+    chrome.action.setBadgeText({ tabId, text: 'none' });
+    setTimeout(() => chrome.action.setBadgeText({ tabId, text: '' }), noVideoBadgeMilliseconds);
+}
