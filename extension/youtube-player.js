@@ -36,9 +36,14 @@ export function reportAndPauseThePlayer() {
     // YouTube build, still has its video moved: from the start, or without its playlist, or left
     // playing in the tab.
     const video = player.getVideoData();
+    // While an ad plays, the player has the class `ad-showing`. During an ad before the video, it
+    // was seen to answer with the video's own ID, and with 0 for its time, not the ad's time. Its
+    // time during an ad in the middle of the video was not seen, and may be the ad's, so a Move
+    // made during any ad takes the video from the start.
+    const isAdShowing = player.classList.contains('ad-showing');
     const report = {
         videoId: video.video_id,
-        time: player.getCurrentTime?.() ?? 0,
+        time: isAdShowing ? 0 : (player.getCurrentTime?.() ?? 0),
         playlistId: player.getPlaylistId?.() ?? null,
         isLive: Boolean(video.isLive),
     };
