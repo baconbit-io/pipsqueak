@@ -30,6 +30,10 @@ const openLinkInPipsqueak = 'open-link-in-pipsqueak';
 const noVideoBadgeMilliseconds = 3000;
 const noVideoBadgeTimers = new Map();
 
+// The tabs whose Move is under way. Two clicks in a row, or the shortcut held down, would otherwise
+// start a second Move while the first still asks the page, and both would open the link.
+const tabsMoving = new Set();
+
 // The button is greyed out but on YouTube's pages. Chrome tells them apart by the rules below,
 // which spares the Extension reading any tab's address, and the permission that would ask. Chrome
 // forgets that the button is greyed out when the Extension is turned off and on again in
@@ -66,12 +70,20 @@ chrome.runtime.onInstalled.addListener(() => {
 // A click on the button, or its shortcut, which Chrome delivers as a click. Either grants the
 // Extension the tab for as long as it stays on its page, which is all a Move reads.
 chrome.action.onClicked.addListener(async (tab) => {
-    const report = await askThePlayer(tab.id);
-    if (!report) {
-        showNoVideo(tab.id);
+    if (tabsMoving.has(tab.id)) {
         return;
     }
-    openInTab(tab.id, pipsqueakLinkForMove(report));
+    tabsMoving.add(tab.id);
+    try {
+        const report = await askThePlayer(tab.id);
+        if (!report) {
+            showNoVideo(tab.id);
+            return;
+        }
+        openInTab(tab.id, pipsqueakLinkForMove(report));
+    } finally {
+        tabsMoving.delete(tab.id);
+    }
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
