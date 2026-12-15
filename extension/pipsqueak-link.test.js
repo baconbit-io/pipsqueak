@@ -21,6 +21,7 @@ test('a Move carries on at the second it was made, with its playlist', () => {
         time: 42,
         playlistId: 'RDdQw4w9WgXcQ',
         isLive: false,
+        hasEnded: false,
     });
 
     assertPipsqueakLink(link, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=RDdQw4w9WgXcQ');
@@ -32,9 +33,23 @@ test('a Move made before the video has started plays it from the start', () => {
         time: 0,
         playlistId: 'RDdQw4w9WgXcQ',
         isLive: false,
+        hasEnded: false,
     });
 
     assertPipsqueakLink(link, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ');
+});
+
+test('a Move made once the video has ended plays it from the start, with its playlist', () => {
+    // YouTube's player gives a video that has ended its whole length for its time.
+    const link = pipsqueakLinkForMove({
+        videoId: 'jNQXAC9IVRw',
+        time: 19.021,
+        playlistId: 'RDjNQXAC9IVRw',
+        isLive: false,
+        hasEnded: true,
+    });
+
+    assertPipsqueakLink(link, 'https://www.youtube.com/watch?v=jNQXAC9IVRw&list=RDjNQXAC9IVRw');
 });
 
 test('a Move of a live stream arrives at the live point, with no playlist', () => {
@@ -44,6 +59,7 @@ test('a Move of a live stream arrives at the live point, with no playlist', () =
         time: 5523.609342,
         playlistId: null,
         isLive: true,
+        hasEnded: false,
     });
 
     assertPipsqueakLink(link, 'https://www.youtube.com/watch?v=p2UYWjuci6g');
@@ -55,6 +71,7 @@ test('a Move carries on from the whole second it was in', () => {
         time: 90.97,
         playlistId: null,
         isLive: false,
+        hasEnded: false,
     });
 
     assertPipsqueakLink(link, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s');
@@ -66,6 +83,7 @@ test('a Move keeps IDs that need encoding whole, each in its own parameter', () 
         time: 5,
         playlistId: 'PL#1 2',
         isLive: false,
+        hasEnded: false,
     });
 
     assertPipsqueakLink(link, 'https://www.youtube.com/watch?v=a%26b%3Dc&t=5s&list=PL%231%202');

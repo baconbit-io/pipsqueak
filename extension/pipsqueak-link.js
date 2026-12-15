@@ -10,17 +10,20 @@
  *
  * The start time and the playlist travel as YouTube's own `t=` and `list=`, so that Pipsqueak
  * never needs to understand them. A live stream gets no `t=`: YouTube's player counts its time
- * from when the stream began, and the Player is to arrive at the live point.
+ * from when the stream began, and the Player is to arrive at the live point. Nor does a video that
+ * has ended, whose time is its whole length: the Player plays it again from the start, rather than
+ * open on its end screen.
  *
- * @param {{videoId: string, time: number, playlistId: ?string, isLive: boolean}} report
- *     What YouTube's player said of its video, as `youtube-player.js` reads it.
+ * @param {{
+ *     videoId: string, time: number, playlistId: ?string, isLive: boolean, hasEnded: boolean
+ * }} report What YouTube's player said of its video, as `youtube-player.js` reads it.
  * @returns {string}
  */
-export function pipsqueakLinkForMove({ videoId, time, playlistId, isLive }) {
+export function pipsqueakLinkForMove({ videoId, time, playlistId, isLive, hasEnded }) {
     let address = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
     // `t=` takes whole seconds, and a video at 0 plays from the start without one.
     const seconds = Math.floor(time);
-    if (!isLive && seconds > 0) {
+    if (!isLive && !hasEnded && seconds > 0) {
         address += `&t=${seconds}s`;
     }
     if (playlistId) {

@@ -9,7 +9,9 @@
  * It runs in the page's main world, where YouTube's players keep their methods. Chrome sends the
  * page this function's source alone, so it may use nothing from outside its own body.
  *
- * @returns {?{videoId: string, time: number, playlistId: ?string, isLive: boolean}}
+ * @returns {?{
+ *     videoId: string, time: number, playlistId: ?string, isLive: boolean, hasEnded: boolean
+ * }}
  */
 export function reportAndPauseThePlayer() {
     // The watch page and YouTube's corner miniplayer show #movie_player, a Short plays in
@@ -46,6 +48,8 @@ export function reportAndPauseThePlayer() {
         time: isAdShowing ? 0 : (player.getCurrentTime?.() ?? 0),
         playlistId: player.getPlaylistId?.() ?? null,
         isLive: Boolean(video.isLive),
+        // The player's state is 0 once its video has ended, when its time is the video's length.
+        hasEnded: player.getPlayerState?.() === 0,
     };
     player.pauseVideo?.();
     return report;
