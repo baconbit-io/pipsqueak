@@ -223,8 +223,9 @@ started to use.
 
 A Move leans on YouTube's page too, in Chrome. The Extension names YouTube's players in one file,
 `extension/youtube-player.js`: `#movie_player`, the player of the watch page and of YouTube's own
-small player in the corner, and `#shorts-player`, a Short's. It asks the one on show for its video,
-its time and its playlist, and pauses it. When a Move shows `none` where a video plays, or leaves
+small player in the corner; `#shorts-player`, a Short's; and `#c4-player`, the one a channel's home
+page plays its trailer in. It asks the one on show for its video, its time and its playlist, and
+whether it has ended or an ad plays (the player's `ad-showing` class), and pauses it. When a Move shows `none` where a video plays, or leaves
 the video playing in the tab, that is the file to fix. No test runs it against YouTube: try a Move
 by hand, as under [Trying the Extension](#trying-the-extension).
 
@@ -363,12 +364,23 @@ and try each of these:
   stream arrives at the live point.
 - **A link off YouTube.** On a page that is not YouTube's, an issue here that links a video for
   instance, right-click a link to a YouTube video: Open link in Pipsqueak plays it from the start.
-  The item is not there on a link to anything else.
+  The item is not there on a link to anything else, nor on a watch link that names no video, such
+  as `https://www.youtube.com/watch?pv=1`.
 - **⌥⇧P** makes a Move, as a click does.
 - **No video.** On a YouTube page where no video plays, a click shows `none` on the button for
-  three seconds, and nothing else happens.
+  three seconds, and nothing else happens. A Move that works within those three seconds, in the same
+  tab, takes `none` away.
+- **Two quick clicks.** A double click on the button opens Pipsqueak once, and so does ⌥⇧P held
+  down: the Extension ignores a click in a tab for a second after a Move there.
 - **Greyed out.** Off YouTube the button is greyed out, and on YouTube it is not. Quit the browser
-  and open it again: it is still so.
+  and open it again, and turn the Extension off and on again on the extensions page: each time it is
+  still so, and Open link in Pipsqueak is still on a YouTube video link.
+- **A channel's trailer.** Signed out of YouTube, open a channel's home page that plays a trailer,
+  `https://www.youtube.com/@veritasium` for instance: a Move takes the trailer.
+- **A video that has ended.** Let a video play to its end, then make a Move: it plays from the
+  start in the mini player, not on YouTube's end screen.
+- **An ad.** Make a Move while an ad plays before a video, as one often does on a popular music
+  video when signed out: the video, not the ad, moves, and plays from its start.
 - **A playlist.** Move a video that plays in a playlist: when it ends in the mini player, the
   playlist's next video follows.
 - **Full screen.** Put Chrome in full screen, with ⌃⌘F, and make a Move: the mini player shows over
