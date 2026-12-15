@@ -80,6 +80,9 @@ chrome.action.onClicked.addListener(async (tab) => {
             showNoVideo(tab.id);
             return;
         }
+        // A click a moment before may have found no video, as on a page still loading, and its
+        // `none` would otherwise stay up beside a Move that worked.
+        hideNoVideo(tab.id);
         openInTab(tab.id, pipsqueakLinkForMove(report));
     } finally {
         tabsMoving.delete(tab.id);
@@ -123,12 +126,14 @@ function showNoVideo(tabId) {
     // A second click shows `none` for its own three seconds, which the first click's timer would
     // otherwise cut short.
     clearTimeout(noVideoBadgeTimers.get(tabId));
-    noVideoBadgeTimers.set(
-        tabId,
-        setTimeout(() => {
-            noVideoBadgeTimers.delete(tabId);
-            // A tab closed in the meantime has taken its badge with it, and Chrome rejects the call.
-            chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
-        }, noVideoBadgeMilliseconds),
-    );
+    noVideoBadgeTimers.set(tabId, setTimeout(() => hideNoVideo(tabId), noVideoBadgeMilliseconds));
+}
+
+// The badge is cleared even when no timer is kept for the tab: a service worker that Chrome stopped
+// in the meantime has lost its timers, and left their badges up.
+function hideNoVideo(tabId) {
+    clearTimeout(noVideoBadgeTimers.get(tabId));
+    noVideoBadgeTimers.delete(tabId);
+    // A tab closed in the meantime has taken its badge with it, and Chrome rejects the call.
+    chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
 }
