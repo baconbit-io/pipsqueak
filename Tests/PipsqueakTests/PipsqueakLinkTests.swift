@@ -96,6 +96,11 @@ struct PipsqueakLinkTests {
         "pipsqueak://open?address=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw",
         "pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw&autoplay=0",
         "pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw&url=https%3A%2F%2Fexample.com",
+        // A fragment, a user, a password or a port beside the address.
+        "pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw#x",
+        "pipsqueak://u@open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw",
+        "pipsqueak://u:p@open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw",
+        "pipsqueak://open:9?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw",
         // Percent-encoding mistakes.
         "pipsqueak://open?url=https://www.youtube.com/watch?v=jNQXAC9IVRw&t=90s",
         "pipsqueak://open?url=https%253A%252F%252Fwww.youtube.com%252Fwatch%253Fv%253DjNQXAC9IVRw",
