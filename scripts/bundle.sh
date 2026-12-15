@@ -39,14 +39,24 @@ if ! xcrun actool "$root/Support/AppIcon.icon" --compile "$root/$app/Contents/Re
 fi
 # The icon in the menu bar: see MenuBarItem.swift.
 cp Support/MenuBarIcon.svg "$app/Contents/Resources/"
+# The Extension, which Pipsqueak puts where a browser loads it from: see BrowserExtension.swift. All
+# of the folder but what serves its tests, and what a checkout or Finder may have left in it.
+extension="$app/Contents/Resources/Extension"
+cp -R extension "$extension"
+rm -rf "$extension/package.json" "$extension"/*.test.js "$extension/node_modules"
+find "$extension" -name .DS_Store -delete
 # The version, the release marker and the commit go in before signing: the signature seals
-# Info.plist.
+# Info.plist, and the Extension too.
 if [ -n "${PIPSQUEAK_VERSION:-}" ]; then
     plutil -replace CFBundleShortVersionString -string "$PIPSQUEAK_VERSION" "$app/Contents/Info.plist"
     plutil -replace CFBundleVersion -string "$PIPSQUEAK_VERSION" "$app/Contents/Info.plist"
     # What tells a release from a build of your own, which is given no version and so goes without
     # the key: BuildInfo.swift reads it.
     plutil -replace PipsqueakRelease -bool true "$app/Contents/Info.plist"
+    # The Extension of a release carries the release's version, so that each release's is newer
+    # than the last: Pipsqueak puts it in place of the one a browser loads only when it is newer,
+    # and the Extension reloads itself only when its version changed. plutil keeps the file JSON.
+    plutil -replace version -string "$PIPSQUEAK_VERSION" "$extension/manifest.json"
 fi
 # The short hash of the commit, with -dirty after it where a tracked file has changes the commit
 # lacks. `--exclude` leaves the tags out, so that the hash is all `--always` has to give. Outside a

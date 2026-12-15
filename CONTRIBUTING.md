@@ -41,10 +41,12 @@ The app has no Dock icon and no menus, only an icon in the menu bar. To quit it,
 Pipsqueak under that icon, press ⌘Q while its window is the one you last clicked, or click the ✕ on
 its bar.
 
-The Extension needs no build. Load the `extension` folder unpacked, as the README's
-[Load the Extension](README.md#load-the-extension) tells, and click the reload arrow on its card on
-the extensions page after each change. For a Move to reach the app you built, macOS has to send
-Pipsqueak links to that copy: see [Trying the Extension](#trying-the-extension).
+The Extension needs no build. To work on it, load the `extension` folder of your clone unpacked,
+as the README's [Add the Extension](README.md#add-the-extension) tells but choosing that folder in
+Load unpacked, and click the reload arrow on its card on the extensions page after each change.
+`scripts/bundle.sh` puts the same folder inside the app, which is where Install Browser Extension…
+copies it from. For a Move to reach the app you built, macOS has to send Pipsqueak links to that
+copy: see [Trying the Extension](#trying-the-extension).
 
 ## Tests
 
@@ -53,7 +55,10 @@ Pipsqueak links to that copy: see [Trying the Extension](#trying-the-extension).
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
 the address each comes out as, the two modes and their window frames, a video arriving in the mini
 player, the keyboard shortcuts, dragging the window by the bar, full screen, the menu bar icon with
-what About shows, and the checkbox in Settings. They cover the updater too: how versions compare,
+what About shows, and the checkbox in Settings. They cover the Extension's folder too: what
+Install Browser Extension… puts there and what its window says, and when a newer Pipsqueak puts its
+own Extension in place of the one there, all on folders of the test's own, and never on yours. They
+cover the updater as well: how versions compare,
 what the check makes of each answer GitHub can give or fail to give, what the update window then
 says and offers, when Pipsqueak checks by itself as it opens, what marks a release build, and how
 the session that asks GitHub is set up. And they cover the install: where Pipsqueak can replace
@@ -125,8 +130,9 @@ nothing, so there is nothing to install.
 
 Two more things are left out on purpose, and left to a check by hand, under
 [Trying the Extension](#trying-the-extension). No test calls Chrome's interfaces: the button, the
-right-click item, the badge, the script run in the page and opening the link. A stand-in for
-`chrome` would test the stand-in. And no test runs the few lines of `AppDelegate.swift` that hand a
+right-click item, the badge, the script run in the page, opening the link, and the reload by which
+the Extension takes up a newer one put in its folder. A stand-in for `chrome` would test the
+stand-in. And no test runs the few lines of `AppDelegate.swift` that hand a
 link to the player, or hold it until the player is there: they belong to the app delegate, which
 builds the real updater, and so cannot run in a test.
 
@@ -141,7 +147,7 @@ The app is all in `Sources/Pipsqueak`.
 
 | File | What is in it |
 | --- | --- |
-| `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
+| `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, putting the Extension in its folder when Install Browser Extension… is chosen and bringing it up to date as a newer Pipsqueak opens, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
 | `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on YouTube |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
@@ -158,6 +164,8 @@ The app is all in `Sources/Pipsqueak`.
 | `AuxiliaryWindow.swift` | The window that About, Settings and the updater each open in, at the player's level so that the player does not cover it |
 | `AboutView.swift`, `BuildInfo.swift` | What About shows: the version and the commit, read from `Info.plist`, as is the marker of a release build |
 | `SettingsView.swift` | What Settings shows: one checkbox, for the check on start. A new setting goes here |
+| `BrowserExtension.swift` | The Extension inside the bundle and the folder a browser loads it from, `~/Library/Application Support/Pipsqueak/Extension`: putting the Extension there in one rename, and when a newer Pipsqueak replaces the one there, which is never with an older one. The folder's path is stored in every browser that loads it, so it is not free to change |
+| `BrowserExtensionView.swift` | What the window of Install Browser Extension… says: the steps that load the Extension in the browser, the folder's path, Copy Path and Show in Finder, or what kept the Extension from being put there |
 | `Updater.swift` | The updater as the app sees it: the check on start and when it is made, Check for Updates…, Install and Relaunch and calling an install off, one check or install at a time, and what the update window is given to show |
 | `UpdateCheck.swift` | The check itself: the address it asks, which a debug build can be given another in place of, and what it makes of the answer, or of getting none |
 | `Release.swift`, `Version.swift` | What Pipsqueak reads of GitHub's answer for a release, and versions: how one is read and how two compare |
@@ -172,8 +180,8 @@ JavaScript that the browser loads as it is, with no build step and no dependenci
 
 | File | What is in it |
 | --- | --- |
-| `extension/manifest.json` | What the browser knows of the Extension: its name, its version, which is its own and not the app's, the three permissions it asks for, none of which warns on install, ⌥⇧P, and its `key`. The key gives the Extension the ID `oalldedibgblhlgcleimgmclipjookgg` wherever it is loaded from, and Chrome keeps Always allow under that ID: a new key is a new ID, and everyone is asked again |
-| `extension/background.js` | The wiring to Chrome: the button, and the Move it makes; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; and opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else |
+| `extension/manifest.json` | What the browser knows of the Extension: its name, its version, which a release replaces with its own, the three permissions it asks for, none of which warns on install, ⌥⇧P, and its `key`. The key gives the Extension the ID `oalldedibgblhlgcleimgmclipjookgg` wherever it is loaded from, and Chrome keeps Always allow under that ID: a new key is a new ID, and everyone is asked again |
+| `extension/background.js` | The wiring to Chrome: the button, and the Move it makes; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else; and the reload, whenever a browser window comes to the front, that takes up another version Pipsqueak put in the Extension's folder |
 | `extension/youtube-player.js` | Everything the Extension knows about YouTube's page: which elements are its players, and what they answer to. It runs in the page, and asks the player on show for its video, its time and its playlist, then pauses it |
 | `extension/pipsqueak-link.js` | The Extension's one piece of logic: the Pipsqueak link it opens, for a Move and for a right-clicked link. It touches nothing of Chrome's, so that Node can test it |
 | `extension/pipsqueak-link.test.js` | Its tests |
@@ -181,8 +189,8 @@ JavaScript that the browser loads as it is, with no build step and no dependenci
 | `extension/icons` | The Extension's icon, at the four sizes Chrome asks for |
 | `scripts/extension-icons.sh` | Draws those four from `Support/AppIcon.icon` |
 
-`Support/Info.plist` and `scripts/bundle.sh` make the app bundle, and the `Justfile` builds it and
-opens it. `Info.plist` is also where the app claims the `pipsqueak` scheme of Pipsqueak links.
+`Support/Info.plist` and `scripts/bundle.sh` make the app bundle, with the Extension inside it, and
+the `Justfile` builds it and opens it. `Info.plist` is also where the app claims the `pipsqueak` scheme of Pipsqueak links.
 `Support/AppIcon.icon` is the icon, a mouse whose head is a play button, in the colours of the
 BaconBit logo: it is an Icon Composer document, so open it in Icon Composer, which comes with Xcode,
 to change it. `Support/MenuBarIcon.svg` is the same mouse for the menu bar, which shows the
@@ -324,8 +332,8 @@ will ever be newer than. Put your own copy back in Applications when you are don
 
 No test reaches what happens between the Extension's button and the player: Chrome's prompt, macOS
 opening Pipsqueak for a link, and YouTube's players as they are in Chrome. Try what follows by hand
-before a release that changes the Extension, `PipsqueakLink.swift`, or how the app receives a link
-or shows a video that arrives.
+before a release that changes the Extension, `BrowserExtension.swift`, `PipsqueakLink.swift`, or
+how the app receives a link or shows a video that arrives.
 
 macOS learns that a copy of Pipsqueak claims the `pipsqueak` scheme when the copy is opened or
 registered, and a link opens in a copy that claims it, which need not be the one you just built.
@@ -341,9 +349,20 @@ claimed schemes that holds `pipsqueak:` under each copy that claims it. About, u
 menu bar, gives the commit of the copy that opened. When you are done, register the copy you use in
 the same way.
 
-Then load the Extension, as the README's [Load the Extension](README.md#load-the-extension) tells,
-and try each of these:
+Then add the Extension from the copy you built, with Install Browser Extension…, as the README's
+[Add the Extension](README.md#add-the-extension) tells, and try each of these:
 
+- **Install Browser Extension….** The window gives the folder's path. Copy Path, then ⌘⇧G in the
+  dialog Load unpacked opens, finds the folder, and so does dragging it in from Show in Finder. The
+  Extension's card on the extensions page then says it is loaded from
+  `~/Library/Application Support/Pipsqueak/Extension`.
+- **An update reaching the Extension.** Quit Pipsqueak, change `version` in the folder's
+  `manifest.json` to `0.0.1`, and bring a browser window to the front: the card shows 0.0.1, which
+  the Extension reloaded itself to. Open the copy you built: it puts its own Extension, of the
+  version in the repository, in place of the older one, and leaves a line under the category
+  `extension` of the app's log. Bring a browser window to the front again, and the card shows that
+  version. A release's Extension carries the release's version, so every release's is newer than
+  the last.
 - **The first prompt.** In a Chrome profile that has never opened Pipsqueak, a new one for
   instance, the first Move asks Open Pipsqueak?, and names
   `chrome-extension://oalldedibgblhlgcleimgmclipjookgg` rather than the Extension. Tick Always
@@ -482,8 +501,15 @@ To release 1.0.0, take that rule out of `release.config.mjs`.
 
 The release tooling and the Extension's tests are the two places the repository uses Node. The
 `package.json` at the root pins semantic-release for the release workflow, and none of it goes into
-the app. A release carries the app alone: the Extension's version is its own, in
-`extension/manifest.json`, and it reaches people from a clone, as the README tells.
+the app.
+
+A release carries the Extension inside the app, and `scripts/bundle.sh` writes the release's
+version into its `manifest.json`, in place of the one in the repository. That is what brings it to
+the people who added it: a newer Pipsqueak puts its Extension in place of the one a browser loads
+only when its own is newer, and the Extension reloads itself only when its version changed. So the
+version in `extension/manifest.json` is only that of a build of your own, and stays below every
+release's. `scripts/package.sh` reads the Extension's version back before it zips the app, and
+stops where it is not the release's.
 
 ### What a release must look like
 

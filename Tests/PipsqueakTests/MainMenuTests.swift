@@ -31,11 +31,14 @@ struct MainMenuTests {
         }
     }
 
-    @Test func menuUnderTheMenuBarIconOffersAboutCheckForUpdatesSettingsAndQuit() throws {
+    @Test func menuUnderTheMenuBarIconOffersAboutCheckForUpdatesInstallBrowserExtensionSettingsAndQuit() throws {
         let commands = MainMenu.appItems().filter { !$0.isSeparatorItem }
-        #expect(commands.map(\.title) == ["About Pipsqueak", "Check for Updates…", "Settings…", "Quit Pipsqueak"])
-        // Of the four, About and Check for Updates… are chosen from the menu alone.
-        #expect(commands.map(\.keyEquivalent) == ["", "", ",", "q"])
+        #expect(commands.map(\.title) == [
+            "About Pipsqueak", "Check for Updates…", "Install Browser Extension…", "Settings…", "Quit Pipsqueak",
+        ])
+        // Of the five, About, Check for Updates… and Install Browser Extension… are chosen from the
+        // menu alone.
+        #expect(commands.map(\.keyEquivalent) == ["", "", "", ",", "q"])
 
         // The menu is used from other apps, where the app and its delegate are all there is to
         // answer a command, and a command that nobody answers is greyed out.
@@ -119,6 +122,7 @@ private final class ActionRecorder: NSObject {
     @objc func performClose(_ sender: Any?) { actions.append(#function) }
     @objc func showAbout(_ sender: Any?) { actions.append(#function) }
     @objc func checkForUpdates(_ sender: Any?) { actions.append(#function) }
+    @objc func installBrowserExtension(_ sender: Any?) { actions.append(#function) }
     @objc func showSettings(_ sender: Any?) { actions.append(#function) }
     @objc func goBack(_ sender: Any?) { actions.append(#function) }
     @objc func goForward(_ sender: Any?) { actions.append(#function) }

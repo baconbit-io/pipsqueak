@@ -1,6 +1,7 @@
-// The Extension's wiring to Chrome: the toolbar button and its shortcut, which make a Move, and
-// the right-click item, which opens a YouTube link in the Player. What a Pipsqueak link holds is
-// decided in pipsqueak-link.js, and what YouTube's page is asked in youtube-player.js.
+// The Extension's wiring to Chrome: the toolbar button and its shortcut, which make a Move, the
+// right-click item, which opens a YouTube link in the Player, and the reload that takes up the
+// Extension Pipsqueak puts in its folder. What a Pipsqueak link holds is decided in
+// pipsqueak-link.js, and what YouTube's page is asked in youtube-player.js.
 
 import { pipsqueakLinkForAddress, pipsqueakLinkForMove } from './pipsqueak-link.js';
 import { reportAndPauseThePlayer } from './youtube-player.js';
@@ -85,6 +86,36 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         openInTab(tab.id, pipsqueakLinkForAddress(info.linkUrl));
     }
 });
+
+// Pipsqueak keeps the folder the browser loads the Extension from, and puts its own, newer
+// Extension there when a new version of Pipsqueak opens, as after an update: see
+// BrowserExtension.swift. The browser goes on running the Extension it loaded until it restarts or
+// the Extension is reloaded, and nothing on the Mac can tell it to, so the Extension looks for
+// itself. It looks whenever a browser window comes to the front, as one does when the user comes
+// back from Pipsqueak's relaunch, before the next click. No permission is needed for either.
+chrome.windows.onFocusChanged.addListener((windowId) => {
+    // WINDOW_ID_NONE is the browser losing the focus, to Pipsqueak for one.
+    if (windowId !== chrome.windows.WINDOW_ID_NONE) {
+        reloadIfReplaced();
+    }
+});
+
+// An unpacked extension's own files are read from its folder each time they are fetched, while the
+// manifest it runs on was read when it was loaded: two versions that differ mean the folder holds
+// another Extension, and a reload loads it. Not in the middle of a Move, which the reload would cut
+// off: the next focus looks again.
+async function reloadIfReplaced() {
+    try {
+        const response = await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' });
+        const { version } = await response.json();
+        if (version !== chrome.runtime.getManifest().version && tabsMoving.size === 0) {
+            chrome.runtime.reload();
+        }
+    } catch (error) {
+        // A folder that is not there, or holds no manifest to read, is not one to reload from.
+        console.warn('Pipsqueak could not read the Extension in its folder:', error);
+    }
+}
 
 function movedMomentsAgo(tabId) {
     return Date.now() - (lastMoveOpened.get(tabId) ?? 0) < quietAfterMoveMilliseconds;

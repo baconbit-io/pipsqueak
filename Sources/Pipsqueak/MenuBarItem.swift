@@ -1,7 +1,7 @@
 import AppKit
 
-/// Pipsqueak's icon in the menu bar and the menu under it: About, Check for Updates…, Settings
-/// and Quit, which have nowhere else to show in an app without menus.
+/// Pipsqueak's icon in the menu bar and the menu under it: About, Check for Updates…, Install
+/// Browser Extension…, Settings and Quit, which have nowhere else to show in an app without menus.
 @MainActor
 final class MenuBarItem {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

@@ -40,6 +40,7 @@ enum MainMenu {
         [
             item("About Pipsqueak", #selector(AppDelegate.showAbout(_:)), ""),
             item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)), ""),
+            item("Install Browser Extension…", #selector(AppDelegate.installBrowserExtension(_:)), ""),
             .separator(),
             item("Settings…", #selector(AppDelegate.showSettings(_:)), ","),
             .separator(),
