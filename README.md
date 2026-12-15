@@ -104,12 +104,14 @@ pointer rests on the video or leaves.
 | See which version you have | About Pipsqueak, under the icon in the menu bar |
 | Check for a newer version | Check for Updates…, under the icon in the menu bar |
 | Install a newer version | Install and Relaunch, in the window that tells you of it |
+| Add the Extension to your browser | Install Browser Extension…, under the icon in the menu bar |
 
 The mouse in the menu bar is Pipsqueak's icon. Under it, About Pipsqueak gives the version and, in
 brackets, the commit it was built from: quote both in a bug report. Check for Updates… is under
-[Updates](#updates). Settings…, or ⌘,, has one setting: whether Pipsqueak checks for updates when
-it opens. Quit Pipsqueak quits, from whichever app you are in. While About, Settings or the update
-window is the window in front, ⌘W closes it alone.
+[Updates](#updates), and Install Browser Extension… under [Add the Extension](#add-the-extension).
+Settings…, or ⌘,, has one setting: whether Pipsqueak checks for updates when it opens. Quit
+Pipsqueak quits, from whichever app you are in. While About, Settings, the update window or the
+Extension's window is the window in front, ⌘W closes it alone.
 
 Where the keyboard layout types [ and ] only with Option held, macOS gives ⌘[ and ⌘] to other
 keys. On Canadian – CSA they are ⌘^ and ⌘ç, the two keys to the right of P.
@@ -150,22 +152,35 @@ nothing over the network. Pipsqueak keeps its own YouTube sign-in, apart from th
 that needs you signed in shows YouTube's sign-in in Pipsqueak, and YouTube may play an ad there
 before the video.
 
-### Load the Extension
+### Add the Extension
 
-The Extension is in no browser's store. Load it from a clone of this repository:
+The Extension is in no browser's store. It comes inside Pipsqueak, from 0.5.0 on, and the browser
+loads it from a folder Pipsqueak keeps:
 
-    git clone https://github.com/baconbit-io/pipsqueak.git
-
-1. Open the browser's extensions page: `chrome://extensions`, `brave://extensions` or
+1. Choose Install Browser Extension… under the icon in the menu bar. Pipsqueak puts the Extension in
+   `~/Library/Application Support/Pipsqueak/Extension`, and a window shows the steps that follow.
+2. Open the browser's extensions page: `chrome://extensions`, `brave://extensions` or
    `edge://extensions`.
-2. Switch on Developer mode.
-3. Click Load unpacked, and choose the `extension` folder of the clone.
-4. To keep the button in the toolbar, pin it from the Extensions menu, the puzzle piece. ⌥⇧P and
+3. Switch on Developer mode.
+4. Click Load unpacked, press ⌘⇧G, paste the folder's path, press Return, and click Select. Copy
+   Path, in Pipsqueak's window, puts the path on the clipboard: Finder hides the Library folder, so
+   the dialog does not show the way there by itself. Show in Finder opens the folder, to drag into
+   the dialog in place of its path.
+5. To keep the button in the toolbar, pin it from the Extensions menu, the puzzle piece. ⌥⇧P and
    the right-click item work without it.
 
 The browser loads the Extension from that folder each time it starts, so leave the folder where it
-is. To update the Extension, run `git pull` in the clone, then click the reload arrow on the
-Extension's card on the extensions page.
+is. Install Browser Extension… puts the Extension there afresh each time you choose it, which mends
+a folder that was changed or removed. If you loaded the Extension from a clone of this repository,
+as before 0.5.0, load it from Pipsqueak's folder: it takes the clone's place, with the same ID.
+
+**Updates.** Pipsqueak keeps the Extension up to date. The first time a newer Pipsqueak opens, after
+Install and Relaunch or once you put it in place yourself, it puts its own Extension in the folder,
+in place of the older one. The Extension looks in its folder whenever a window of the browser comes
+to the front, and reloads itself when it finds another version there: by the time you are back in
+the browser, it is the new one. It never reloads in the middle of a Move. Pipsqueak never puts an
+older Extension in place of a newer one, and touches no folder until Install Browser Extension…
+has made it.
 
 The first Move asks before it opens Pipsqueak. Chrome's prompt, Open Pipsqueak?, names the
 Extension by its ID, `oalldedibgblhlgcleimgmclipjookgg`, rather than by its name. Tick Always allow,
@@ -230,7 +245,8 @@ and Relaunch. To stop the check when Pipsqueak opens, clear its box in Settings�
 Install and Relaunch downloads the new version, checks it, puts it in place of yours and opens it,
 at YouTube's home page, with your sign-in and window positions as you left them. Closing the window
 calls the update off: you are left with one whole Pipsqueak, never part of two. An update that
-fails says why, and offers the release's page.
+fails says why, and offers the release's page. Where you added the Extension, the new version
+brings its Extension up to date too, as under [Add the Extension](#add-the-extension).
 
 Where Pipsqueak cannot replace itself, it offers the release's page instead, to update by hand as
 under [Install](#install): when it was opened from where it was unzipped and not from Applications,

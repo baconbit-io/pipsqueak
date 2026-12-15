@@ -20,6 +20,14 @@ if [ "$(plutil -extract PipsqueakRelease raw build/Pipsqueak.app/Contents/Info.p
         "which scripts/bundle.sh writes into its Info.plist" >&2
     exit 1
 fi
+# The Extension's version, read back as well. An Extension that kept another version would never
+# take the place of the one a browser loads, and the people who have it would be left on it, with
+# nothing to show why.
+if [ "$(plutil -extract version raw build/Pipsqueak.app/Contents/Resources/Extension/manifest.json 2>/dev/null)" != "$version" ]; then
+    echo "scripts/package.sh: the Extension in build/Pipsqueak.app does not carry the version $version," \
+        "which scripts/bundle.sh writes into its manifest.json" >&2
+    exit 1
+fi
 # ditto, not zip: it keeps the bundle as Finder's Compress does, extended attributes included.
 ditto -c -k --keepParent build/Pipsqueak.app "$zip"
 echo "$zip"

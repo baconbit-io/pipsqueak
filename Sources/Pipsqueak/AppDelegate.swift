@@ -4,12 +4,20 @@ import OSLog
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "links")
+    private static let extensionLog = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "extension")
 
     private var player: PlayerWindowController?
     /// A video from a Pipsqueak link that came before the Player was there, for it to start on.
     private var heldVideo: URL?
     private var menuBarItem: MenuBarItem?
     private var updater: Updater?
+    private let browserExtension = BrowserExtension.real()
+    /// The window of Install Browser Extension…, which shows what came of the install it was opened
+    /// for.
+    private lazy var browserExtensionWindow = AuxiliaryWindow(
+        title: "Pipsqueak Browser Extension", content: NSView()
+    )
     private lazy var about: AuxiliaryWindow = {
         let window = AuxiliaryWindow(title: "About Pipsqueak", content: AboutView(build: .current))
         // The name is in the window already, under the icon, and with no title to hold, the title
@@ -52,6 +60,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // After the player is shown, and in a task of its own, which starts once this method has
         // returned: the player waits for nothing of the check, however slow GitHub is.
         Task { await updater.checkOnStart() }
+        // A newer Pipsqueak, put in place by an update or by hand, brings a newer Extension: where it
+        // is installed, it takes the place of the one the browser loads, and reloads itself there
+        // once a browser window comes to the front. Once this method has returned, so that the
+        // player is on screen first, and on the main thread, as Install Browser Extension… is: one
+        // swap of the folder at a time, and no quit in the middle of one. It reads one small file,
+        // and copies a few more only when the Extension it carries is newer.
+        Task {
+            do {
+                if try browserExtension.updateIfInstalled() {
+                    Self.extensionLog.notice("Updated the Extension the browser loads")
+                }
+            } catch {
+                // Public, as the app's other errors are: a failure here shows no window, and the
+                // log is all there is to tell why.
+                let reason = String(describing: error)
+                Self.extensionLog.error("Could not update the Extension the browser loads: \(reason, privacy: .public)")
+            }
+        }
     }
 
     // MARK: Commands
@@ -66,6 +92,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func checkForUpdates(_ sender: Any?) {
         Task { await updater?.checkForUpdates() }
+    }
+
+    /// Puts the Extension where the browser loads it from, afresh each time it is chosen, and shows
+    /// the steps that load it there, or what kept it from being put there.
+    @objc func installBrowserExtension(_ sender: Any?) {
+        var failure: (any Error)?
+        do {
+            try browserExtension.install()
+        } catch {
+            failure = error
+            let reason = String(describing: error)
+            Self.extensionLog.error("Could not install the Extension: \(reason, privacy: .public)")
+        }
+        browserExtensionWindow.contentView = BrowserExtensionView(
+            folder: browserExtension.installed, failure: failure)
+        browserExtensionWindow.sizeToContent()
+        browserExtensionWindow.present()
     }
 
     // MARK: Pipsqueak links
