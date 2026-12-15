@@ -90,6 +90,27 @@ struct LiveYouTubeTests {
         }
     }
 
+    /// What a Move depends on of YouTube: a watch page starts its video at the `t=` in its address,
+    /// and plays it without a click.
+    @Test func anArrivingVideoPlaysInTheMiniPlayerFromTheSecondItsAddressGives() async throws {
+        try await withPlayingVideo { controller, page in
+            // Big Buck Bunny, from Blender, which runs for over ten minutes.
+            let link = try #require(URL(string:
+                "pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Daqz-KE-bpKQ%26t%3D90s"
+            ))
+            controller.show(arrivingVideo: try #require(PipsqueakLink.video(for: link)))
+            #expect(controller.mode == .mini)
+
+            // Time enough for an ad that YouTube may play first.
+            try await eventually("the video plays from about 1:30", within: .seconds(60)) {
+                try await page.holds(.videoIsPlayingFromAboutOneAndAHalfMinutes)
+            }
+            try await eventually("the player fills the window") { try await page.holds(.playerFillsViewport) }
+            // Back returns to the video it replaced.
+            #expect(page.backForwardList.backItem?.url.absoluteString.contains("jNQXAC9IVRw") == true)
+        }
+    }
+
     /// Opens the player on a video that is playing (silently), runs `body`, and cleans up.
     private func withPlayingVideo(
         _ body: @MainActor (PlayerWindowController, WKWebView) async throws -> Void
@@ -117,6 +138,15 @@ private enum PageFact: String {
         """
     case videoIsPlaying = """
         document.querySelector('#movie_player video')?.currentTime > 0
+        """
+    /// Started at 1:30, and not further on: from the start, it would take longer than a test waits.
+    case videoIsPlayingFromAboutOneAndAHalfMinutes = """
+        (() => {
+          const player = document.querySelector('#movie_player');
+          const video = player?.querySelector('video');
+          return !!video && !player.classList.contains('ad-showing') && !video.paused
+            && video.currentTime >= 89 && video.currentTime < 100;
+        })()
         """
     case playerFillsViewport = """
         (() => {

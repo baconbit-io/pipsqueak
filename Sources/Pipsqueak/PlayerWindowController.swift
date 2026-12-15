@@ -26,7 +26,9 @@ final class PlayerWindowController: NSWindowController {
     /// The bar floats over the page, and fades when the pointer rests, while the video has the whole window.
     private var barFloats: Bool { mode == .mini || pageIsFullScreen }
 
-    init(home: URL = URL(string: "https://www.youtube.com/")!) {
+    /// Opens on `home` in Browser mode, or, given a video that came in a Pipsqueak link before the
+    /// Player was there, on that video in the Mini player, without loading `home` first.
+    init(home: URL = URL(string: "https://www.youtube.com/")!, arrivingVideo: URL? = nil) {
         content = PlayerContentView(bar: bar, page: webView)
         let window = PlayerWindow()
         window.contentView = content
@@ -44,8 +46,9 @@ final class PlayerWindowController: NSWindowController {
             options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
             owner: self
         ))
+        if arrivingVideo != nil { mode = .mini }
         applyModeToWindow()
-        webView.load(URLRequest(url: home))
+        webView.load(URLRequest(url: arrivingVideo ?? home))
     }
 
     @available(*, unavailable)
@@ -82,6 +85,19 @@ final class PlayerWindowController: NSWindowController {
         mode = mode.toggled
         applyModeToWindow()
         applyModeToPage()
+    }
+
+    /// Shows a video that came in a Pipsqueak link, at the address `PipsqueakLink` accepted, in the
+    /// Mini player whichever mode the Player was in. It replaces whatever was showing without asking,
+    /// since a dialog has no room in a window this small, and loads in the same page history, so
+    /// that Back returns to what it replaced.
+    ///
+    /// It neither activates the app nor hands focus back to the Browser: macOS brings Pipsqueak
+    /// forward as it opens the link, and the window is on every Space already, full-screen ones
+    /// included, so the Browser stays in its own.
+    func show(arrivingVideo address: URL) {
+        if mode == .browser { toggleMiniPlayer(nil) }
+        webView.load(URLRequest(url: address))
     }
 
     // MARK: Modes
