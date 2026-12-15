@@ -12,8 +12,9 @@
  * @returns {?{videoId: string, time: number, playlistId: ?string, isLive: boolean}}
  */
 export function reportAndPauseThePlayer() {
-    // The watch page and YouTube's corner miniplayer show #movie_player, and a Short plays in
-    // #shorts-player. A player YouTube has hidden keeps the video it last held, as #movie_player
+    // The watch page and YouTube's corner miniplayer show #movie_player, a Short plays in
+    // #shorts-player, and a channel's home page plays its trailer in #c4-player, which answers to
+    // the same methods. A player YouTube has hidden keeps the video it last held, as #movie_player
     // does on the home page once the corner miniplayer is closed, so only a player on show counts.
     // A plain checkVisibility() takes only `display: none` and `content-visibility` for hidden: a
     // player that is invisible, fully transparent or of no size is not on show either.
@@ -25,7 +26,7 @@ export function reportAndPauseThePlayer() {
             height > 0
         );
     };
-    const player = ['movie_player', 'shorts-player']
+    const player = ['movie_player', 'shorts-player', 'c4-player']
         .map((id) => document.getElementById(id))
         .find((element) => element && isOnShow(element) && element.getVideoData?.()?.video_id);
     if (!player) {
