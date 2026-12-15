@@ -118,11 +118,15 @@ async function askThePlayer(tabId) {
 // were cancelled. An offscreen document cannot show Chrome's prompt, and a popup cuts it off, so
 // neither is used.
 function openInTab(tabId, pipsqueakLink) {
-    chrome.tabs.update(tabId, { url: pipsqueakLink });
+    // A tab closed between the click and the link can't be pointed at it: Chrome rejects the call.
+    chrome.tabs.update(tabId, { url: pipsqueakLink }).catch((error) => {
+        console.warn('Pipsqueak could not open the link in the tab:', error);
+    });
 }
 
 function showNoVideo(tabId) {
-    chrome.action.setBadgeText({ tabId, text: 'none' });
+    // A tab closed while the page was asked shows no badge, and Chrome rejects the call.
+    chrome.action.setBadgeText({ tabId, text: 'none' }).catch(() => {});
     // A second click shows `none` for its own three seconds, which the first click's timer would
     // otherwise cut short.
     clearTimeout(noVideoBadgeTimers.get(tabId));
