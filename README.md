@@ -266,6 +266,14 @@ them. Closing the window calls the update off: you are left with one whole Pipsq
 two. An update that fails says why, and offers the release's page. Where you added the Extension, the
 new version brings its Extension up to date too, as under [Add the Extension](#add-the-extension).
 
+**If macOS asks for your keychain password.** After an update, macOS may say that Pipsqueak wants to
+use “Pipsqueak WebCrypto Master Key” in your keychain. WebKit, which shows the pages, keeps that key
+there to protect the encryption keys that a site such as Netflix stores in Pipsqueak. macOS lets only
+the app that made it use it, and takes each new version for another app, as Pipsqueak is signed ad
+hoc. Type the password you log in to your Mac with and click Always Allow, and macOS should not ask
+again until the next update. The password goes to macOS, and Pipsqueak never sees it. If you click
+Deny, a site that needs the key may not work.
+
 Where Pipsqueak cannot replace itself, it offers the release's page instead, to update by hand as
 under [Install](#install): when it was opened from where it was unzipped and not from Applications,
 when it is in a folder your account may not change, when you built it yourself, and when GitHub
