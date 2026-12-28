@@ -86,6 +86,9 @@ show on your screen and take the keyboard from you. A Player with every Service 
 and Netflix, is started on a blank page as though a video had arrived, and a test chooses neither: a
 home page of theirs would go over the network.
 
+A suite whose tests each open a page is marked `.serialized`, to open one at a time. All at once,
+they are more than GitHub's runner keeps up with, and some give up waiting.
+
 The Player keeps the Service last on show in the defaults it is handed. A test of that, in
 `LastServiceTests.swift`, hands it defaults of the test's own, and gives YouTube and Netflix blank
 pages for home pages. Every other test makes its Player with an initializer of the tests' own, in

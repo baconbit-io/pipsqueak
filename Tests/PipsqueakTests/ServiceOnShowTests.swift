@@ -7,6 +7,7 @@ import WebKit
 /// A Player with two Services, on pages that `LocalSites` answers for, with no network: which of the
 /// two is on show, and what follows it.
 @MainActor
+@Suite(.serialized)
 struct ServiceOnShowTests {
     @Test func itIsTheOneWhosePageLoadedLastWithBackAndForwardToo() async throws {
         try await withPlayer { controller, sites in
