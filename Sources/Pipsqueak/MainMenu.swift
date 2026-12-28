@@ -3,7 +3,7 @@ import WebKit
 
 /// The app's keyboard shortcuts. As an agent app Pipsqueak shows no menu bar, but AppKit still
 /// matches key presses against the main menu, so this is where the shortcuts are declared. The
-/// first of its menus does show: it is the one under the icon in the menu bar.
+/// commands of the first of its menus do show, under the icon in the menu bar, with the Services.
 @MainActor
 enum MainMenu {
     private static let editTitle = "Edit"

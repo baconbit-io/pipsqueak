@@ -523,8 +523,9 @@ Then add the Extension from the copy you built, with Install Browser Extensionâ€
   of YouTube's belongs anywhere in `Sources` but `YouTube.swift`, no address of Netflix's but in
   `Netflix.swift`, and no selector or element name anywhere in `extension` but `youtube-player.js`.
 - **Netflix's pages stay as Netflix made them.** Its terms of use forbid altering or obscuring its
-  interface, so Pipsqueak hides and restyles nothing there, and Netflix has no CSS for the mini
-  player.
+  interface, so Netflix has no CSS for the mini player, which hides and restyles nothing there. In
+  full screen, which Netflix's own button asks for, the stand-in in `FullScreenPage.swift` shows the
+  element it is given and nothing else, as a browser does.
 - **Comments say why.** The code says what it does; a comment is for what the code cannot say, such
   as the reason for a workaround.
 - **Tests come with the change.** They use Swift Testing, and each is named for the behaviour it

@@ -21,7 +21,7 @@ sign-in page on another site, leaves it as it was.
 _Avoid_: current service, active service, selected service
 
 **Browser mode**:
-The Player's mode for finding a video: the Service's pages, whole.
+The Player's mode for finding a video: the pages of the Service on show, whole.
 _Avoid_: browser (on its own), page mode
 
 **Mini player**:
@@ -35,8 +35,8 @@ The web browser the user browses in, such as Chrome, apart from Pipsqueak.
 _Avoid_: using it for Browser mode
 
 **Default browser**:
-The browser macOS opens links in: where the Player sends links that leave the Service. It need not
-be the Browser a video comes from.
+The browser macOS opens links in: where the Player sends links that leave the Service on show. It
+need not be the Browser a video comes from.
 _Avoid_: the browser, when the default one is meant
 
 **Extension**:

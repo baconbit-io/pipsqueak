@@ -289,8 +289,8 @@ Pipsqueak shows the real YouTube watch page. For the mini player it marks the pa
 a stylesheet that applies to YouTube's pages alone then hides everything but the video player and
 pins the player to the window.
 
-Netflix's player fills its page by itself, so there the mini player is the page as Netflix made it:
-Pipsqueak hides and restyles nothing on it.
+Netflix's player fills its page by itself, so there the mini player hides and restyles nothing: it is
+the page as Netflix made it.
 
 Everything Pipsqueak knows about YouTube's markup is in
 [`Sources/Pipsqueak/YouTube.swift`](Sources/Pipsqueak/YouTube.swift), with the addresses that are
@@ -308,8 +308,8 @@ WebKit's own full screen takes the video out of the window and over the whole di
 switched off. In its place
 [`Sources/Pipsqueak/FullScreenPage.swift`](Sources/Pipsqueak/FullScreenPage.swift) gives every page
 a stand-in for the standard Fullscreen API: the element a page puts in full screen fills the page,
-the page is told that the screen is the size of the window, and the window gives the page all of its
-room.
+and nothing else of the page shows, as in a browser; the page is told that the screen is the size of
+the window, and the window gives the page all of its room.
 
 The stand-in knows nothing of YouTube's markup or of Netflix's, but it goes only as far as YouTube's
 player uses the API, which is far enough for Netflix's. If YouTube's full-screen button stops working,

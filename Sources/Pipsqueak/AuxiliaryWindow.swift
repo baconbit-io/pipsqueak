@@ -35,9 +35,9 @@ final class AuxiliaryWindow: NSWindow {
 
 extension NSWindow {
     /// Shows the window in front of every app's, with the keyboard, for a command of the menu under the
-    /// icon in the menu bar.
+    /// icon in the menu bar or of the control bar.
     func bringForward() {
-        // That menu is used from other apps, and a window of an app that is not the active one gets no
+        // Both are used from other apps, and a window of an app that is not the active one gets no
         // keyboard: what is typed would go to the app in front. `activate()` only asks to be the active
         // app, and macOS 27 was seen to refuse an app that the user is not in already.
         NSApp.activate(ignoringOtherApps: true)

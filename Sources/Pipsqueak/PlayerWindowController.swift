@@ -332,7 +332,8 @@ extension PlayerWindowController: WKNavigationDelegate {
 }
 
 extension PlayerWindowController: WKUIDelegate {
-    /// Links that ask for a new window: there is only this one, so the Service's open here and the rest in the Default browser.
+    /// Links that ask for a new window: there is only this one, so those of the Service on show open here
+    /// and the rest in the Default browser.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
