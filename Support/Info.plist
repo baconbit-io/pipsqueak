@@ -18,7 +18,7 @@
 	<!-- The version of a build of your own. A release writes its own version into both keys: see scripts/bundle.sh. -->
 	<key>CFBundleShortVersionString</key>
 	<string>0.1.0</string>
-	<!-- Pipsqueak links, pipsqueak://open?url=<YouTube address>: see PipsqueakLink.swift. -->
+	<!-- Pipsqueak links, pipsqueak://open?url=<address>: see PipsqueakLink.swift. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

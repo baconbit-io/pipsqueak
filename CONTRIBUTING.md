@@ -152,11 +152,13 @@ change what the check reads, in `Release.swift`, or how a release is published.
     cd extension && node --test
 
 runs the Extension's tests, in `pipsqueak-link.test.js`. They hold the Pipsqueak link a Move makes
-to what YouTube's player reported: a time and a playlist, a video at 0, a live stream, a time
-partway through a second, and IDs that need encoding. They hold the link for a right-clicked
-address too, which goes as it is. Each is checked as a whole Pipsqueak link, whose `url` parameter
-decodes to the YouTube address expected. They need Node and nothing else: the Extension depends on
-nothing, so there is nothing to install.
+to what YouTube's player reported: a time and a playlist, a video at 0, one that has ended, a live
+stream, a time partway through a second, and IDs that need encoding. They hold it to what Netflix's
+page reported too: a time partway through a second, a title at 0 or in its first second, one that has
+ended, and a time that is not known. And they hold the link for a right-clicked address, of either
+Service, which goes as it is. Each is checked as a whole Pipsqueak link, whose `url` parameter decodes
+to the address expected. They need Node and nothing else: the Extension depends on nothing, so there
+is nothing to install.
 
 Two more things are left out on purpose, and left to a check by hand, under
 [Trying the Extension](#trying-the-extension). No test calls Chrome's interfaces: the button, the
@@ -187,11 +189,11 @@ The app is all in `Sources/Pipsqueak`.
 | `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, Esc out of full screen, and offering a key held with Command to Pipsqueak's own shortcuts before the page gets it |
 | `Service.swift` | What a Service is: its name, the one it is stored under, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
 | `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
-| `Netflix.swift` | Netflix, as a Service: its name and its addresses, and nothing of its markup |
+| `Netflix.swift` | Netflix, as a Service: its name, its addresses and which of those are titles, and nothing of its markup |
 | `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to. Every page gets every Service's CSS as it starts, and an attribute of its root element says which one applies, by the name the Service is stored under |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
 | `LinkPolicy.swift` | Which links stay in the player, those of the Service on show, which open in the default browser, and which go nowhere, so that no page can open another app on the Mac |
-| `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |
+| `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and the address each is shown at, is the Service's to say, in its own file: `YouTube.swift` has a Short shown as its watch page, and `Netflix.swift` a title's own page as the page that plays the title. Other tools build these links, so a link that gets through never comes to mean something else |
 | `MainMenu.swift` | The keyboard shortcuts, which of them are Pipsqueak's own and come before the page, which is all but the Edit commands, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
 | `MenuBarItem.swift` | The icon in the menu bar, and the menu under it, with the Services to choose from |
@@ -215,9 +217,10 @@ JavaScript that the browser loads as it is, with no build step and no dependenci
 | File | What is in it |
 | --- | --- |
 | `extension/manifest.json` | What the browser knows of the Extension: its name, its version, which a release replaces with its own, the three permissions it asks for, none of which warns on install, ⌥⇧P, and its `key`. The key gives the Extension the ID `oalldedibgblhlgcleimgmclipjookgg` wherever it is loaded from, and Chrome keeps Always allow under that ID: a new key is a new ID, and everyone is asked again |
-| `extension/background.js` | The wiring to Chrome: the button, and the Move it makes; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else; and the reload, whenever a browser window comes to the front, that takes up another version Pipsqueak put in the Extension's folder |
+| `extension/background.js` | The wiring to Chrome: the button, and the Move it makes, which asks Netflix's page on Netflix's hosts and YouTube's players anywhere else; ⌥⇧P, which Chrome delivers as a click; the right-click item and the links it shows on; the `none` badge; opening the Pipsqueak link from the Extension's own origin, with why from there and from nowhere else; and the reload, whenever a browser window comes to the front, that takes up another version Pipsqueak put in the Extension's folder |
 | `extension/youtube-player.js` | Everything the Extension knows about YouTube's page: which elements are its players, and what they answer to. It runs in the page, and asks the player on show for its video, its time and its playlist, then pauses it |
-| `extension/pipsqueak-link.js` | The Extension's one piece of logic: the Pipsqueak link it opens, for a Move and for a right-clicked link. It touches nothing of Chrome's, so that Node can test it |
+| `extension/netflix-player.js` | Everything the Extension knows about Netflix's page: which address plays a title, and that the title plays in a video element. It runs apart from the page's own scripts, reads the title's ID from the address, and its time and whether it has ended from that element, then pauses it |
+| `extension/pipsqueak-link.js` | The Extension's one piece of logic: the Pipsqueak link it opens, for a Move from YouTube or from Netflix, and for a right-clicked link. It touches nothing of Chrome's, so that Node can test it |
 | `extension/pipsqueak-link.test.js` | Its tests |
 | `extension/package.json` | Tells Node that the Extension's scripts are ES modules, as Chrome loads them, so that `node --test` runs them. Nothing is installed from it |
 | `extension/icons` | The Extension's icon, at the four sizes Chrome asks for |
@@ -272,7 +275,13 @@ What to write:
    the app and choose it in either. The tests in `ServiceTests.swift` run on it too, and the one in
    `MainMenuTests.swift` that spells the menu out needs its name.
 
-Move to Pipsqueak and Pipsqueak links are extras, and YouTube alone has them.
+Move to Pipsqueak and Pipsqueak links are extras, which YouTube and Netflix have and a new Service can
+do without. For Pipsqueak links, the Service's `video` says which addresses are its videos, and the
+one the player shows for each: what it accepts is fixed once a version ships with it. A Move and Open
+link in Pipsqueak take that first, then the Service's hosts and links in `extension/background.js`, a
+module for its page beside `youtube-player.js` and `netflix-player.js`, and the link to build in
+`pipsqueak-link.js`. `moveForPage`, in `background.js`, has to choose the new Service on its hosts:
+until it does, a Move asks the page for YouTube's players, and shows `none`.
 
 A Service that stops working, and that nobody can mend, leaves the list in the next release until
 someone does, so that everything on the list works.
@@ -297,20 +306,28 @@ the standard Fullscreen API, as far as YouTube's player uses it. If the player's
 stops working, the live tests say so, and what to find out is which part of the API the player has
 started to use.
 
-A Move leans on YouTube's page too, in Chrome. The Extension names YouTube's players in one file,
+A Move leans on the page too, in Chrome. The Extension names YouTube's players in one file,
 `extension/youtube-player.js`: `#movie_player`, the player of the watch page and of YouTube's own
 small player in the corner; `#shorts-player`, a Short's; and `#c4-player`, the one a channel's home
 page plays its trailer in. It asks the one on show for its video, its time and its playlist, and
-whether it has ended or an ad plays (the player's `ad-showing` class), and pauses it. When a Move shows `none` where a video plays, or leaves
-the video playing in the tab, that is the file to fix. No test runs it against YouTube: try a Move
-by hand, as under [Trying the Extension](#trying-the-extension).
+whether it has ended or an ad plays (the player's `ad-showing` class), and pauses it.
+
+Of Netflix's page it needs less, in `extension/netflix-player.js`: the address, `/watch/<id>` with or
+without a country before it and with nothing after the ID, and the largest video element on the page,
+which it asks for its time and whether it has ended, and pauses. What marks an ad or a live event
+there is not known yet, so a Move sends the time it reads in both. Whoever finds the mark has the file
+answer with no time for either, and takes the warning out of the README.
+
+When a Move shows `none` where a video plays, or leaves the video playing in the tab, the Service's
+file is the one to fix. No test runs either against the real page: try a Move by hand, as under
+[Trying the Extension](#trying-the-extension).
 
 ## Trying Netflix
 
 Netflix plays for its members alone, so no test signs in to it, and a change on its side is found by
 someone using it. Try what follows by hand, with an account of yours, before a release that changes
-`Netflix.swift`, `PlayerWebView.swift`, `PlayerWindowController.swift`, `FullScreenPage.swift`,
-`MainMenu.swift`, or anything else that acts on the page:
+`Netflix.swift`, `PipsqueakLink.swift`, `PlayerWebView.swift`, `PlayerWindowController.swift`,
+`FullScreenPage.swift`, `MainMenu.swift`, or anything else that acts on the page:
 
 - **Choosing a service.** Switch between YouTube and Netflix from the name on the control bar, then
   from the menu under the icon in the menu bar, with another app in front. Each time, type without
@@ -323,9 +340,24 @@ someone using it. Try what follows by hand, with an account of yours, before a r
   over it and can be used.
 - **Full screen.** Netflix's full-screen button gives the video the whole window, and Esc brings it
   back.
-- **A Move while Netflix plays.** Make a Move from the Browser: the YouTube video plays in the mini
-  player and fills it, and Back returns to Netflix. This one needs the Extension, as under
-  [Trying the Extension](#trying-the-extension).
+- **A Move while Netflix plays.** Move a YouTube video from the Browser: it plays in the mini player
+  and fills it, and Back returns to Netflix. This one needs the Extension, as under
+  [Trying the Extension](#trying-the-extension), where the Moves of Netflix titles are too.
+- **Links to titles.** Point the `pipsqueak` scheme at the copy you built, as under
+  [Trying the Extension](#trying-the-extension), and open a link with a start time from Terminal:
+
+      open 'pipsqueak://open?url=https%3A%2F%2Fwww.netflix.com%2Fwatch%2F80077368%3Ft%3D600'
+
+  The episode starts at 10:00, in the mini player. Then open links to titles' own pages, this one to a
+  series and one to a film, with the film's ID in place of the series': each plays.
+
+      open 'pipsqueak://open?url=https%3A%2F%2Fwww.netflix.com%2Ftitle%2F80057281'
+
+- **A title while YouTube shows.** Open one of those links with a YouTube video in the player: the
+  title plays in the mini player, and Back returns to YouTube.
+- **A link before Netflix is ready for it.** Open one while signed out of Netflix in Pipsqueak, and
+  see where Netflix leads once you have signed in. Open another while Netflix asks for a profile, and
+  see where it leads once you have chosen one.
 
 A screenshot or a recording of a title comes out black, as its video is protected. Say in the pull
 request what you saw instead.
@@ -432,23 +464,36 @@ Install Browser Extension… from it, as above.
 ## Trying the Extension
 
 No test reaches what happens between the Extension's button and the player: Chrome's prompt, macOS
-opening Pipsqueak for a link, and YouTube's players as they are in Chrome. Try what follows by hand
-before a release that changes the Extension, `BrowserExtension.swift`, `PipsqueakLink.swift`,
-`YouTube.swift`, or how the app receives a link or shows a video that arrives.
+opening Pipsqueak for a link, and YouTube's and Netflix's pages as they are in Chrome. Try what
+follows by hand before a release that changes the Extension, `BrowserExtension.swift`,
+`PipsqueakLink.swift`, `YouTube.swift`, `Netflix.swift`, or how the app receives a link or shows a
+video that arrives.
 
 macOS learns that a copy of Pipsqueak claims the `pipsqueak` scheme when the copy is opened or
-registered, and a link opens in a copy that claims it, which need not be the one you just built.
-Build the app, and register it so that the scheme points at it:
+registered, and gives a link to one copy among those that claim it, which need not be the one you
+just built: a copy in Applications gets the links even while a build is running. Quit the copy you
+use, then build the app, take the claim from the copy in Applications, which leaves the app itself as
+it is, and register the build:
 
     ./scripts/bundle.sh debug
     lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+    "$lsregister" -u /Applications/Pipsqueak.app
     "$lsregister" -f build/Pipsqueak.app
     "$lsregister" -dump | grep -i pipsqueak
 
 The dump lists every copy of Pipsqueak that macOS knows of, each by its path, with a line of
-claimed schemes that holds `pipsqueak:` under each copy that claims it. About, under the icon in the
-menu bar, gives the commit of the copy that opened. When you are done, register the copy you use in
-the same way.
+claimed schemes that holds `pipsqueak:` under each copy that claims it. To see which one gets the
+links, send one that names no video, which every copy ignores:
+
+    open 'pipsqueak://open?url=https%3A%2F%2Fexample.com'
+
+About, under the icon in the menu bar, gives the commit of the copy that opened. Until you are done,
+leave the copy in Applications closed: opening it gives it the links back, and puts its own Extension
+in place of the build's where its own is newer.
+
+When you are done, quit the build, register the copy you use, with `-f` as above, and open it.
+Registering it is not enough: until it is opened, the dump has `launch-disabled` among its flags, and
+the links go to another build where macOS knows of one.
 
 Then add the Extension from the copy you built, with Install Browser Extension…, as the README's
 [Add the Extension](README.md#add-the-extension) tells, and try each of these:
@@ -484,12 +529,13 @@ Then add the Extension from the copy you built, with Install Browser Extension�
   stream arrives at the live point.
 - **A link off YouTube.** On a page that is not YouTube's, an issue here that links a video for
   instance, right-click a link to a YouTube video: Open link in Pipsqueak plays it from the start.
-  The item is not there on a link to anything else, nor on a watch link that names no video, such
-  as `https://www.youtube.com/watch?pv=1`.
+  The item is not there on a link to a site that is neither YouTube nor Netflix, nor on YouTube's links
+  that are not videos, such as a channel's, or a watch link that names none, like
+  `https://www.youtube.com/watch?pv=1`.
 - **⌥⇧P** makes a Move, as a click does.
-- **No video.** On a YouTube page where no video plays, and on a page that is not YouTube's, a click
-  shows `none` on the button for three seconds, and nothing else happens. A Move that works within those three seconds, in the same
-  tab, takes `none` away.
+- **No video.** On a YouTube page where no video plays, and on a page of neither YouTube's nor
+  Netflix's, a click shows `none` on the button for three seconds, and nothing else happens. A Move
+  that works within those three seconds, in the same tab, takes `none` away.
 - **Two quick clicks.** A double click on the button opens Pipsqueak once, and so does ⌥⇧P held
   down: the Extension ignores a click in a tab for a second after a Move there.
 - **Off and on again.** Quit the browser and open it again, and turn the Extension off and on again
@@ -514,7 +560,23 @@ Then add the Extension from the copy you built, with Install Browser Extension�
       open 'pipsqueak://open?url=https%3A%2F%2Fexample.com'
 
   The player stays as it was, and the log gets a line under the category `links`: Ignored a link
-  that names no YouTube video, with the link itself shown as `<private>`.
+  that names no video of a Service, with the link itself shown as `<private>`.
+
+These take a Netflix account, signed in both in the browser and in Pipsqueak:
+
+- **A Netflix title.** Move a film, and an episode of a series, by the button and by ⌥⇧P, with
+  Pipsqueak open and with it quit. The title pauses in the tab, where Netflix's controls show it
+  paused, and plays in the mini player from the same second.
+- **A title still loading, and one that has ended.** Click while Netflix loads a title you are partway
+  through. Until the page shows its video, the button shows `none`, and another click a moment later
+  works. The title then goes on from the place Netflix saved, and does not start over. Let a title play
+  to its end, then make a Move: it plays from the start.
+- **A preview.** On Netflix's browse page, while a preview plays, a click shows `none`.
+- **An ad on Netflix, and a live event.** Make a Move during an ad, on a plan that has them, and of a
+  live event, when there is one. The README says that a Move may be off in both, as nobody has tried
+  either: say in the pull request what you saw.
+- **Links to Netflix.** Open link in Pipsqueak is there on links to `/watch/`, `/title/` and
+  `/us/title/`, and not on Netflix's other links.
 
 ## Conventions
 
@@ -523,12 +585,15 @@ Then add the Extension from the copy you built, with Install Browser Extension�
   has, `ditto` and `open` among them. The Extension is plain JavaScript that the browser loads as
   it is, with no build step. If a change seems to need a package, raise it in an issue first.
 - **A Service's markup and addresses stay in its own file.** No selector, element name or address
-  of YouTube's belongs anywhere in `Sources` but `YouTube.swift`, no address of Netflix's but in
-  `Netflix.swift`, and no selector or element name anywhere in `extension` but `youtube-player.js`.
+  of YouTube's belongs anywhere in `Sources` but `YouTube.swift`, and no address of Netflix's but in
+  `Netflix.swift`. In `extension`, a selector or an element name of a Service's page belongs in the
+  module for that page alone, `youtube-player.js` or `netflix-player.js`.
 - **Netflix's pages stay as Netflix made them.** Its terms of use forbid altering or obscuring its
   interface, so Netflix has no CSS for the mini player, which hides and restyles nothing there. In
   full screen, which Netflix's own button asks for, the stand-in in `FullScreenPage.swift` shows the
-  element it is given and nothing else, as a browser does.
+  element it is given and nothing else, as a browser does. A Move reads the page's address and its
+  video element, pauses that element, and does so only on a click. It leaves alone Netflix's own
+  player object, which Netflix does not document.
 - **Comments say why.** The code says what it does; a comment is for what the code cannot say, such
   as the reason for a workaround.
 - **Tests come with the change.** They use Swift Testing, and each is named for the behaviour it
@@ -537,11 +602,14 @@ Then add the Extension from the copy you built, with Install Browser Extension�
   the page. The Extension's tests use Node's own test runner, and are
   named the same way, like `a Move carries on from the whole second it was in`.
 - **A Pipsqueak link keeps its meaning.** Bookmarklets, Shortcuts and scripts build
-  `pipsqueak://open?url=<YouTube address>` themselves, and cannot be told of a change. A later
-  version may let more through, but a link that gets through keeps the meaning it had: see
-  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` decides which
-  links are read, and `YouTube.swift` which addresses are its videos; nothing else does, and the
-  Extension hands addresses on as they are.
+  `pipsqueak://open?url=<address>` themselves, and cannot be told of a change. A later version may let
+  more through, but a link that gets through keeps the meaning it had: see
+  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` decides which links
+  are read, and each Service's own file which addresses are its videos. The Extension hands a
+  right-clicked address on as it is. For a Move, though, `extension/netflix-player.js` says which
+  address plays a title, by the same country and ID as `Netflix.swift`: change both together. Where
+  only the app takes more, a Move from such a page shows `none`. Where only the Extension takes another
+  ID, a Move pauses the tab, and Pipsqueak ignores its link.
 - **Style follows the code around it.** There is no formatter or linter to run.
 - **The README stays true.** If you change a shortcut, a behaviour or a limit, change the README in
   the same pull request. The same goes for what the update check and the download send, which the

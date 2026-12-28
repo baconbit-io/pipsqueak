@@ -1,9 +1,15 @@
 // The Extension's wiring to Chrome: the toolbar button and its shortcut, which make a Move, the
-// right-click item, which opens a YouTube link in the Player, and the reload that takes up the
-// Extension Pipsqueak puts in its folder. What a Pipsqueak link holds is decided in
-// pipsqueak-link.js, and what YouTube's page is asked in youtube-player.js.
+// right-click item, which opens a link to a YouTube video or a Netflix title in the Player, and the
+// reload that takes up the Extension Pipsqueak puts in its folder. What a Pipsqueak link holds is
+// decided in pipsqueak-link.js, what YouTube's page is asked in youtube-player.js, and what
+// Netflix's is asked in netflix-player.js.
 
-import { pipsqueakLinkForAddress, pipsqueakLinkForMove } from './pipsqueak-link.js';
+import { reportAndPauseTheTitle } from './netflix-player.js';
+import {
+    pipsqueakLinkForAddress,
+    pipsqueakLinkForMove,
+    pipsqueakLinkForNetflixMove,
+} from './pipsqueak-link.js';
 import { reportAndPauseThePlayer } from './youtube-player.js';
 
 // YouTube's own hosts, the ones Pipsqueak takes videos from, which the right-click item's links
@@ -11,11 +17,11 @@ import { reportAndPauseThePlayer } from './youtube-player.js';
 // them.
 const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 
-// The links the right-click item shows on: the kinds of YouTube video address Pipsqueak accepts, as
-// near as a match pattern comes to them. A pattern's path takes in the query, so a watch page's has
-// to carry a `v` parameter, first or after another, and not one such as `pv` that ends in a v. A
-// pattern cannot tell more than that: the item also shows on an address Pipsqueak turns away, such
-// as a Short's or a youtu.be link's with no video in it, and Pipsqueak then ignores the link.
+// The links to YouTube the right-click item shows on: the kinds of video address Pipsqueak accepts,
+// as near as a match pattern comes to them. A pattern's path takes in the query, so a watch page's
+// has to carry a `v` parameter, first or after another, and not one such as `pv` that ends in a v.
+// A pattern cannot tell more than that: the item also shows on an address Pipsqueak turns away,
+// such as a Short's or a youtu.be link's with no video in it, and Pipsqueak then ignores the link.
 const youtubeVideoLinks = [
     ...youtubeHosts.flatMap((host) => [
         `*://${host}/watch?v=*`,
@@ -25,6 +31,37 @@ const youtubeVideoLinks = [
     ]),
     '*://youtu.be/*',
 ];
+
+// Netflix's own hosts, the ones Pipsqueak takes titles from. A Move asks Netflix's page on them,
+// and the right-click item's links to Netflix must be on them.
+const netflixHosts = ['netflix.com', 'www.netflix.com'];
+
+// The links to Netflix the right-click item shows on: the page that plays a title and the page
+// about one, each with or without a country before it, as in /us/title/<id>. A pattern cannot hold
+// the country to its two or four letters, nor the ID to digits, so here too the item can show on an
+// address that Pipsqueak then ignores.
+const netflixTitleLinks = netflixHosts.flatMap((host) => [
+    `*://${host}/watch/*`,
+    `*://${host}/*/watch/*`,
+    `*://${host}/title/*`,
+    `*://${host}/*/title/*`,
+]);
+
+// What a Move asks of each Service's page: the function that runs in the page, the world it runs
+// in, and the Pipsqueak link that its report becomes. YouTube's players keep their methods in the
+// page's main world. Netflix's page is asked for nothing but its address and its video element,
+// which the Extension's own, isolated world has too, so the Extension stays apart from the page's
+// scripts.
+const youtubeMove = {
+    world: 'MAIN',
+    reportAndPause: reportAndPauseThePlayer,
+    pipsqueakLink: pipsqueakLinkForMove,
+};
+const netflixMove = {
+    world: 'ISOLATED',
+    reportAndPause: reportAndPauseTheTitle,
+    pipsqueakLink: pipsqueakLinkForNetflixMove,
+};
 
 const openLinkInPipsqueak = 'open-link-in-pipsqueak';
 
@@ -39,10 +76,11 @@ const tabsMoving = new Set();
 const lastMoveOpened = new Map();
 const quietAfterMoveMilliseconds = 1000;
 
-// The button is live on every page, and a click where no YouTube video plays shows `none`. It is
-// not greyed out off YouTube: Chrome draws the button of an extension that holds activeTab as live
-// on any page it could be granted, since a click is what grants it, whatever chrome.action.disable()
-// says. Disabled, it would look live and do nothing, so the Extension leaves it enabled and answers.
+// The button is live on every page, and a click where no YouTube video or Netflix title plays shows
+// `none`. It is not greyed out on other sites: Chrome draws the button of an extension that holds
+// activeTab as live on any page it could be granted, since a click is what grants it, whatever
+// chrome.action.disable() says. Disabled, it would look live and do nothing, so the Extension
+// leaves it enabled and answers.
 
 // Chrome keeps the menu item across restarts and updates, and while the Extension is turned off, so
 // it is set once, when the Extension is installed or updated, in place of what an earlier version
@@ -53,20 +91,22 @@ chrome.runtime.onInstalled.addListener(() => {
             id: openLinkInPipsqueak,
             title: 'Open link in Pipsqueak',
             contexts: ['link'],
-            targetUrlPatterns: youtubeVideoLinks,
+            targetUrlPatterns: [...youtubeVideoLinks, ...netflixTitleLinks],
         });
     });
 });
 
 // A click on the button, or its shortcut, which Chrome delivers as a click. Either grants the
-// Extension the tab for as long as it stays on its page, which is all a Move reads.
+// Extension the tab, its address included, for as long as it stays on its page, which is all a Move
+// reads.
 chrome.action.onClicked.addListener(async (tab) => {
     if (tabsMoving.has(tab.id) || movedMomentsAgo(tab.id)) {
         return;
     }
     tabsMoving.add(tab.id);
     try {
-        const report = await askThePlayer(tab.id);
+        const move = moveForPage(tab.url);
+        const report = await askThePage(tab.id, move);
         if (!report) {
             showNoVideo(tab.id);
             return;
@@ -75,7 +115,7 @@ chrome.action.onClicked.addListener(async (tab) => {
         // `none` would otherwise stay up beside a Move that worked.
         hideNoVideo(tab.id);
         lastMoveOpened.set(tab.id, Date.now());
-        openInTab(tab.id, pipsqueakLinkForMove(report));
+        openInTab(tab.id, move.pipsqueakLink(report));
     } finally {
         tabsMoving.delete(tab.id);
     }
@@ -121,16 +161,24 @@ function movedMomentsAgo(tabId) {
     return Date.now() - (lastMoveOpened.get(tabId) ?? 0) < quietAfterMoveMilliseconds;
 }
 
-async function askThePlayer(tabId) {
+// The tab's address decides whom a Move asks: Netflix's page on Netflix's hosts, and YouTube's
+// players on every other page, where a page that has none of them answers with nothing. A tab may
+// have no address to read, as before its first page has loaded.
+function moveForPage(address) {
+    const isNetflix = URL.canParse(address) && netflixHosts.includes(new URL(address).hostname);
+    return isNetflix ? netflixMove : youtubeMove;
+}
+
+async function askThePage(tabId, { world, reportAndPause }) {
     try {
         const [frame] = await chrome.scripting.executeScript({
             target: { tabId },
-            world: 'MAIN',
-            func: reportAndPauseThePlayer,
+            world,
+            func: reportAndPause,
         });
         return frame?.result ?? null;
     } catch (error) {
-        // Chrome runs no script in a page it shows in place of YouTube's, such as its own error
+        // Chrome runs no script in a page it shows in place of the site's, such as its own error
         // page, and there is no video there to move.
         console.warn('Pipsqueak could not ask the page for its video:', error);
         return null;
@@ -139,10 +187,10 @@ async function askThePlayer(tabId) {
 
 // Points the tab at the Pipsqueak link from here, the Extension's own origin, and not from the
 // page: Chrome asks before it opens Pipsqueak, and keeps Always allow for whoever asked. Granted to
-// youtube.com, it would let any script there open Pipsqueak. Chrome stops the navigation once
-// Pipsqueak is open, and the tab keeps its page, where a new tab would be left empty if the prompt
-// were cancelled. An offscreen document cannot show Chrome's prompt, and a popup cuts it off, so
-// neither is used.
+// youtube.com or netflix.com, it would let any script there open Pipsqueak. Chrome stops the
+// navigation once Pipsqueak is open, and the tab keeps its page, where a new tab would be left
+// empty if the prompt were cancelled. An offscreen document cannot show Chrome's prompt, and a
+// popup cuts it off, so neither is used.
 function openInTab(tabId, pipsqueakLink) {
     // A tab closed between the click and the link can't be pointed at it: Chrome rejects the call.
     chrome.tabs.update(tabId, { url: pipsqueakLink }).catch((error) => {
