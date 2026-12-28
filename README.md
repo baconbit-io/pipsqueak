@@ -95,7 +95,7 @@ pointer rests on the video or leaves.
 | To | Do |
 | --- | --- |
 | Switch modes | the button at the right end of the bar, or ⇧⌘M |
-| Choose YouTube or Netflix | its name, under the icon in the menu bar |
+| Choose YouTube or Netflix | the name on the bar in browser mode, or its name under the icon in the menu bar |
 | Give the video the whole window | the full-screen button of YouTube's player or Netflix's, or F on YouTube; the same again, or Esc, to go back |
 | Move the window | drag the bar |
 | Resize it | drag an edge or a corner |
@@ -114,8 +114,12 @@ takes the place of whatever was showing, without asking, and the back arrow, or 
 Choosing the service already on show goes to its home page. Netflix takes an account of your own:
 sign in to it once, in Pipsqueak.
 
-Under the same icon, About Pipsqueak gives the version and, in brackets, the commit it was built
-from: quote both in a bug report. Check for Updates… is under [Updates](#updates), and Install
+In browser mode the control bar offers the same choice. Between the arrows and the page's title it
+has the name of the service on show, with a small down arrow: click it, and choose from the list. The
+name is off the bar in the mini player and in full screen, where the bar lies over the video.
+
+Under the icon in the menu bar, About Pipsqueak gives the version and, in brackets, the commit it was
+built from: quote both in a bug report. Check for Updates… is under [Updates](#updates), and Install
 Browser Extension… under [Add the Extension](#add-the-extension). Settings…, or ⌘,, has one setting:
 whether Pipsqueak checks for updates when it opens. Quit Pipsqueak quits, from whichever app you are
 in. While About, Settings, the update window or the Extension's window is the window in front, ⌘W

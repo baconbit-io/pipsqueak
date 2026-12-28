@@ -123,15 +123,28 @@ struct ServiceOnShowTests {
 
     // MARK: Choosing a Service
 
-    @Test func choosingAServiceGoesToItsHomePageAndBackReturnsToThePageThatWasShowing() async throws {
+    /// The two places that offer the Services: the menu under the menu bar icon, and the control bar.
+    enum Place: CaseIterable {
+        case menu, bar
+
+        @MainActor func list(of controller: PlayerWindowController) throws -> NSMenu {
+            switch self {
+            case .menu: MenuBarItem.menu(for: controller)
+            case .bar: try #require(try controller.controlBar.serviceButton.menu)
+            }
+        }
+    }
+
+    @Test(arguments: Place.allCases)
+    func choosingAServiceGoesToItsHomePageAndBackReturnsToThePageThatWasShowing(chosenFrom place: Place) async throws {
         try await withPlayer { controller, sites in
             let page = controller.webView
-            let menu = MenuBarItem.menu(for: controller)
+            let list = try place.list(of: controller)
             try await sites.show("videos.localhost", "/watch/1", in: page)
 
             // The other Service, and the one already on show.
             for service in ["Shows", "Videos"] {
-                menu.choose(service)
+                list.choose(service)
                 let home = try sites.address("\(service.lowercased()).localhost", "/home")
                 try await eventually("the home page of \(service) shows") { try await page.shows(home) }
                 #expect(controller.serviceOnShow.name == service)
@@ -144,27 +157,50 @@ struct ServiceOnShowTests {
         }
     }
 
-    @Test func theTickInTheMenuFollowsTheServiceOnShow() async throws {
+    @Test func theNameOnTheBarAndTheTickInBothListsFollowTheServiceOnShow() async throws {
         try await withPlayer { controller, sites in
             let page = controller.webView
-            let menu = MenuBarItem.menu(for: controller)
-            try await sites.show("videos.localhost", "/watch/1", in: page)
-            #expect(menu.titlesWithATick() == ["Videos"])
+            let bar = try controller.controlBar
+            let lists = try Place.allCases.map { try $0.list(of: controller) }
+            #expect(bar.serviceButton.title == "Videos")
+            #expect(lists.map { $0.titlesWithATick() } == [["Videos"], ["Videos"]])
 
-            menu.choose("Shows")
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+            #expect(bar.serviceButton.title == "Videos")
+            #expect(lists.map { $0.titlesWithATick() } == [["Videos"], ["Videos"]])
+
+            lists[0].choose("Shows")
             let home = try sites.address("shows.localhost", "/home")
             try await eventually("the home page of Shows shows") { try await page.shows(home) }
-            #expect(menu.titlesWithATick() == ["Shows"])
+            #expect(bar.serviceButton.title == "Shows")
+            #expect(lists.map { $0.titlesWithATick() } == [["Shows"], ["Shows"]])
 
             page.goBack()
             let video = try sites.address("videos.localhost", "/watch/1")
             try await eventually("the video shows again") { try await page.shows(video) }
-            #expect(menu.titlesWithATick() == ["Videos"])
+            #expect(bar.serviceButton.title == "Videos")
+            #expect(lists.map { $0.titlesWithATick() } == [["Videos"], ["Videos"]])
 
             let arriving = try sites.address("shows.localhost", "/watch/2")
             controller.show(arrivingVideo: arriving)
             try await eventually("the video that arrived shows") { try await page.shows(arriving) }
-            #expect(menu.titlesWithATick() == ["Shows"])
+            #expect(bar.serviceButton.title == "Shows")
+            #expect(lists.map { $0.titlesWithATick() } == [["Shows"], ["Shows"]])
+        }
+    }
+
+    /// A button with a list may well show what was clicked in it, whatever comes of the click.
+    @Test func aServiceChosenOnTheBarWhosePageFailsToLoadIsNotTheOneItNames() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            let list = try Place.bar.list(of: controller)
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+
+            sites.answer = false
+            list.choose("Shows")
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            #expect(try controller.controlBar.serviceButton.title == "Videos")
+            #expect(list.titlesWithATick() == ["Videos"])
         }
     }
 

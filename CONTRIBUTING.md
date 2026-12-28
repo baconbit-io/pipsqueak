@@ -53,8 +53,9 @@ copy: see [Trying the Extension](#trying-the-extension).
 
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
 the address each comes out as, what holds for every Service in the list, which of two Services is on
-show and what follows it, choosing one from the menu under the menu bar icon, its tick and the way
-back to what was showing, the two modes and their window frames, a video arriving in the mini
+show and what follows it, choosing one from the menu under the menu bar icon or on the control bar,
+the name on the bar, the ticks in both lists, the way back to what was showing, what the bar shows
+over a video and when narrow, the two modes and their window frames, a video arriving in the mini
 player, the mini player filled by a Service's CSS on the Service's own pages and on no others, the
 keyboard shortcuts, which of them Pipsqueak gets before the page and which after it, dragging the
 window by the bar, full screen, the menu bar icon with what About shows, and the checkbox in
@@ -170,8 +171,8 @@ The app is all in `Sources/Pipsqueak`.
 | `PlayerWindow.swift` | The borderless window that floats above the others |
 | `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, choosing a Service, which is one command, `choose(_:)`, with the items that a menu offers it by, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
-| `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it |
-| `ControlBar.swift` | The bar: its buttons, its title, and dragging the window by it |
+| `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it, where it does not name the Service on show |
+| `ControlBar.swift` | The bar: its buttons, among them the one that names the Service on show and lists those to choose from, its title, and dragging the window by it |
 | `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, Esc out of full screen, and offering a key held with Command to Pipsqueak's own shortcuts before the page gets it |
 | `Service.swift` | What a Service is: its name, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
 | `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
@@ -253,10 +254,10 @@ What to write:
    element, so write `&` in place of `html`. Hide the page and show the player, rather than covering
    one with the other. Where the player will not be pinned to the window, look for a `transform` on
    something around it.
-4. A line in the list, in `Service.swift`. The menu under the icon in the menu bar is built from the
-   list, so that line is all it takes to open the new Service: run the app and choose it there. The
-   tests in `ServiceTests.swift` run on it too, and the one in `MainMenuTests.swift` that spells the
-   menu out needs its name.
+4. A line in the list, in `Service.swift`. The menu under the icon in the menu bar and the list on
+   the control bar are both built from it, so that line is all it takes to open the new Service: run
+   the app and choose it in either. The tests in `ServiceTests.swift` run on it too, and the one in
+   `MainMenuTests.swift` that spells the menu out needs its name.
 
 Move to Pipsqueak and Pipsqueak links are extras, and YouTube alone has them.
 
@@ -298,9 +299,9 @@ someone using it. Try what follows by hand, with an account of yours, before a r
 `Netflix.swift`, `PlayerWebView.swift`, `PlayerWindowController.swift`, `FullScreenPage.swift`,
 `MainMenu.swift`, or anything else that acts on the page:
 
-- **Choosing a service.** Switch between YouTube and Netflix from the menu under the icon in the menu
-  bar, with another app in front, then type without clicking: the keys reach the page. Then Back
-  returns to what was showing.
+- **Choosing a service.** Switch between YouTube and Netflix from the name on the control bar, then
+  from the menu under the icon in the menu bar, with another app in front. Each time, type without
+  clicking: the keys reach the page. Then Back returns to what was showing.
 - **The sign-in.** Sign in, quit, open Pipsqueak again and choose Netflix: you are still signed in.
 - **The shortcut, and Netflix's own keys.** Play a title. ⇧⌘M switches to the mini player and back,
   and the sound stays as it was; M alone mutes.

@@ -81,6 +81,7 @@ final class PlayerWindowController: NSWindowController {
         connect(bar.modeButton, to: self, #selector(toggleMiniPlayer(_:)))
         connect(bar.backButton, to: webView, #selector(WKWebView.goBack(_:)))
         connect(bar.forwardButton, to: webView, #selector(WKWebView.goForward(_:)))
+        bar.listServices(serviceItems())
 
         webView.publisher(for: \.title)
             .sink { [bar] in bar.title = $0 ?? "" }
@@ -90,6 +91,9 @@ final class PlayerWindowController: NSWindowController {
             .store(in: &subscriptions)
         webView.publisher(for: \.canGoForward)
             .assign(to: \.isEnabled, on: bar.forwardButton)
+            .store(in: &subscriptions)
+        $serviceOnShow
+            .sink { [bar] in bar.serviceName = $0.name }
             .store(in: &subscriptions)
     }
 

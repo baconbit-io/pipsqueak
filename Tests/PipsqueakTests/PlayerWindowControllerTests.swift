@@ -155,10 +155,12 @@ extension PlayerWindowController {
 }
 
 extension NSMenu {
-    /// Chooses the item with `title`, as a click on it does.
+    /// Chooses the item with `title`, as a click on it does once the menu is open. An item that is hidden
+    /// cannot be clicked: the list on the control bar has one, with the name of the Service on show.
     @MainActor func choose(_ title: String) {
         _ = NSApplication.shared
-        performActionForItem(at: indexOfItem(withTitle: title))
+        update()
+        performActionForItem(at: items.firstIndex { $0.title == title && !$0.isHidden } ?? -1)
     }
 }
 
