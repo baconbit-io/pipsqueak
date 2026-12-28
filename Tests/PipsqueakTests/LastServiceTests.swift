@@ -80,6 +80,25 @@ struct LastServiceTests {
         }
     }
 
+    @Test func whatIsStoredStaysAsItWasWhereTheServiceChosenFailsToLoad() async throws {
+        try await withSites { sites, services, defaults in
+            try await withPlayer(of: services, keepingIn: defaults) { controller in
+                let page = controller.webView
+                try await eventually("the home page of Videos shows") { try await page.shows(services[0].home) }
+                sites.answer = false
+                MenuBarItem.menu(for: controller).choose("Shows")
+                try await eventually("the load has failed") { page.title == "Can’t load page" }
+                #expect(defaults.string(forKey: "LastService") == "videos")
+
+                page.goBack()
+                try await eventually("the home page of Videos shows again") { try await page.shows(services[0].home) }
+                page.goForward()
+                try await eventually("the load has failed again") { page.title == "Can’t load page" }
+                #expect(defaults.string(forKey: "LastService") == "videos")
+            }
+        }
+    }
+
     /// A Pipsqueak link that starts Pipsqueak shows its video, whichever Service would have come back.
     @Test(arguments: ["videos", "shows", nil], ["videos", "shows"])
     func aPlayerStartedOnAnArrivingVideoShowsItWithNoHomePageBeforeIt(stored: String?, arriving: String) async throws {

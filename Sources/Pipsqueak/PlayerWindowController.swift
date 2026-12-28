@@ -32,6 +32,14 @@ final class PlayerWindowController: NSWindowController {
     /// The Service that the page on show is one of the own pages of, or nil where it belongs to none, as
     /// one that a Service signs in through does.
     private var serviceOfPage: Service?
+    /// The load of the page shown when another fails to load, and whether that page is the one on show.
+    private var failurePageLoad: WKNavigation?
+    private var showsLoadFailure = false
+    /// The places in the page history that have that page. Its address is the one that failed, so nothing
+    /// else tells it from the page meant to be there, where Back or Forward returns to it as it was left.
+    private var failedPlaces: Set<WKBackForwardListItem> = []
+    /// Whether a site has sent the page that is about to show, as none does for one that WebKit kept.
+    private var pageWasSent = false
     /// Whether the page has put an element, such as the video, in full screen. See `FullScreenPage`.
     private(set) var pageIsFullScreen = false {
         didSet {
@@ -266,20 +274,34 @@ extension PlayerWindowController: NSMenuItemValidation {
 
 extension PlayerWindowController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        if navigationAction.targetFrame?.isMainFrame == true { pageWasSent = false }
         guard navigationAction.navigationType == .linkActivated,
               navigationAction.targetFrame?.isMainFrame == true,
               let url = navigationAction.request.url
         else { return .allow }
         // Try again, on the page shown when a load fails, is for a page that was on its way to the
         // Player already, such as a video that arrived, and so it may be of any Service.
-        let judges = navigationAction.isFromLoadFailurePage ? services : [serviceOnShow]
+        let judges = showsLoadFailure ? services : [serviceOnShow]
         if judges.contains(where: { LinkPolicy.destination(for: url, on: $0) == .player }) { return .allow }
         openInDefaultBrowser(url)
         return .cancel
     }
 
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+        if navigationResponse.isForMainFrame { pageWasSent = true }
+        // What WebKit does where nobody is asked.
+        return navigationResponse.canShowMIMEType ? .allow : .cancel
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        serviceOfPage = webView.url.flatMap { url in services.first { $0.owns(url) } }
+        let place = webView.backForwardList.currentItem
+        if let place, let failurePageLoad, navigation === failurePageLoad {
+            failedPlaces.insert(place)
+        } else if let place, pageWasSent {
+            failedPlaces.remove(place)
+        }
+        showsLoadFailure = place.map(failedPlaces.contains) ?? false
+        serviceOfPage = showsLoadFailure ? nil : webView.url.flatMap { url in services.first { $0.owns(url) } }
         if let serviceOfPage, serviceOfPage.name != serviceOnShow.name { serviceOnShow = serviceOfPage }
         // A new document starts out without a Service's name on its root element, and out of full screen.
         applyModeToPage()
@@ -291,7 +313,17 @@ extension PlayerWindowController: WKNavigationDelegate {
         // A load replaced by a newer one is not a failure.
         guard error.code != NSURLErrorCancelled else { return }
         let failedURL = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL
-        webView.loadHTMLString(LoadFailurePage.html(reason: error.localizedDescription, retry: failedURL), baseURL: nil)
+        let page = LoadFailurePage.html(reason: error.localizedDescription, retry: failedURL)
+        guard let failedURL else {
+            webView.loadHTMLString(page, baseURL: nil)
+            return
+        }
+        // Back, Forward and Reload have a place in the history, and are at it by now. Any other load has
+        // none until its page is there, and Back would go past the page that was showing: a simulated
+        // request gives it one.
+        failurePageLoad = webView.backForwardList.currentItem?.url == failedURL
+            ? webView.loadHTMLString(page, baseURL: failedURL)
+            : webView.loadSimulatedRequest(URLRequest(url: failedURL), responseHTML: page)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -313,13 +345,5 @@ extension PlayerWindowController: WKUIDelegate {
         case .defaultBrowser: openInDefaultBrowser(url)
         }
         return nil
-    }
-}
-
-private extension WKNavigationAction {
-    /// Whether what is asked for is a link on the page shown when a load fails, or where that link is
-    /// redirected to. It is the one page the Player shows that has a link and no address.
-    var isFromLoadFailurePage: Bool {
-        sourceFrame.isMainFrame && sourceFrame.request.url?.scheme == "about"
     }
 }

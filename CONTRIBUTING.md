@@ -54,12 +54,12 @@ copy: see [Trying the Extension](#trying-the-extension).
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
 the address each comes out as, what holds for every Service in the list, which of two Services is on
 show and what follows it, choosing one from the menu under the menu bar icon or on the control bar,
-the name on the bar, the ticks in both lists, the way back to what was showing, what the bar shows
-over a video and when narrow, the two modes and their window frames, a video arriving in the mini
-player, the mini player filled by a Service's CSS on the Service's own pages and on no others, the
-keyboard shortcuts, which of them Pipsqueak gets before the page and which after it, dragging the
-window by the bar, full screen, the menu bar icon with what About shows, the checkbox in Settings,
-and which Service Pipsqueak opens on. They cover the Extension's folder too: what Install Browser
+the name on the bar, the ticks in both lists, the way back to what was showing, from a page that fails
+to load too, what the bar shows over a video and when narrow, the two modes and their window frames, a
+video arriving in the mini player, the mini player filled by a Service's CSS on the Service's own
+pages and on no others, the keyboard shortcuts, which of them Pipsqueak gets before the page and which
+after it, dragging the window by the bar, full screen, the menu bar icon with what About shows, the
+checkbox in Settings, and which Service Pipsqueak opens on. They cover the Extension's folder too: what Install Browser
 Extension… puts there and what its window says, and when a newer Pipsqueak puts its own Extension in
 place of the one there, all on folders of the test's own, and never on yours. They cover the updater
 as well: how versions compare, what the check makes of each answer GitHub can give or fail to give,
@@ -175,7 +175,7 @@ The app is all in `Sources/Pipsqueak`.
 | --- | --- |
 | `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, putting the Extension in its folder when Install Browser Extension… is chosen and bringing it up to date as a newer Pipsqueak opens, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
-| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, choosing a Service, which is one command, `choose(_:)`, with the items that a menu offers it by, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
+| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page that fails to load its place in the history, choosing a Service, which is one command, `choose(_:)`, with the items that a menu offers it by, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
 | `PlayerDefaults.swift` | What the Player keeps in the app's defaults: the Service last on show, for Pipsqueak to open on. It is under `LastService`, as `youtube` or `netflix`, and anything else there means the first Service in the list, YouTube. The key and the names are fixed once a version ships with them |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
 | `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it, where it does not name the Service on show |

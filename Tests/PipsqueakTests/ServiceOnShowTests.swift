@@ -204,6 +204,116 @@ struct ServiceOnShowTests {
         }
     }
 
+    // MARK: A page that fails to load
+
+    /// The arrow, ⌘[ and the swipe all go by the page history, so it has to have the failed load in it,
+    /// after the page that was showing, even where that is the only one.
+    @Test(arguments: Replacement.allCases, [["/watch/1"], ["/watch/1", "/watch/2"]])
+    func backFromAPageThatFailedToLoadReturnsToThePageThatWasShowing(
+        replacedBy replacement: Replacement, history: [String]
+    ) async throws {
+        try await withPlayer(startingOn: ("videos.localhost", history[0])) { controller, sites in
+            let page = controller.webView
+            let showing = try sites.address("videos.localhost", try #require(history.last))
+            for path in history {
+                let address = try sites.address("videos.localhost", path)
+                if path != history[0] { page.load(URLRequest(url: address)) }
+                try await eventually("\(address) shows") { try await page.shows(address) }
+            }
+
+            sites.answer = false
+            try replacement.replaceThePage(of: controller, with: sites)
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            #expect(controller.serviceOnShow.name == "Videos")
+            #expect(page.backForwardList.backItem?.url == showing)
+
+            try controller.controlBar.backButton.performClick(nil)
+            try await eventually("the page that was showing is back") { try await page.shows(showing) }
+            #expect(controller.serviceOnShow.name == "Videos")
+        }
+    }
+
+    /// WebKit may have kept the page that says so, or ask for the address again.
+    @Test func backAndForwardCanGoOnTurningBetweenAPageAndOneThatFailedToLoad() async throws {
+        try await withPlayer(startingOn: ("videos.localhost", "/watch/1")) { controller, sites in
+            let page = controller.webView
+            let showing = try sites.address("videos.localhost", "/watch/1")
+            try await eventually("the video shows") { try await page.shows(showing) }
+            sites.answer = false
+            MenuBarItem.menu(for: controller).choose("Shows")
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+
+            for _ in 1...3 {
+                page.goBack()
+                try await eventually("the video shows again") { try await page.shows(showing) }
+                #expect(controller.serviceOnShow.name == "Videos")
+
+                page.goForward()
+                try await eventually("the load has failed again") { page.title == "Can’t load page" }
+                #expect(controller.serviceOnShow.name == "Videos")
+            }
+        }
+    }
+
+    /// WebKit keeps the last few pages as they were left, and asks a site for any other again.
+    @Test func goingBackToAPageThatNoLongerLoadsLosesNothingOfTheHistory() async throws {
+        try await withPlayer(startingOn: ("shows.localhost", "/watch/0")) { controller, sites in
+            let page = controller.webView
+            let first = try sites.address("shows.localhost", "/watch/0")
+            try await eventually("the first video shows") { try await page.shows(first) }
+            let later = (1...8).map { "/watch/\($0)" }
+            for path in later { try await sites.show("videos.localhost", path, in: page) }
+
+            sites.answer = false
+            page.go(to: try #require(page.backForwardList.backList.first))
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            #expect(page.backForwardList.currentItem?.url == first)
+            #expect(page.backForwardList.forwardList.map { $0.url.path() } == later)
+            #expect(controller.serviceOnShow.name == "Videos")
+        }
+    }
+
+    @Test(arguments: ["location.reload()", "document.links[0].click()"])
+    func reloadAndTryAgainAskForTheAddressThatFailedInItsPlaceInTheHistory(asking: String) async throws {
+        try await withPlayer(startingOn: ("videos.localhost", "/watch/1")) { controller, sites in
+            let page = controller.webView
+            var opened: [URL] = []
+            controller.openInDefaultBrowser = { opened.append($0) }
+            let showing = try sites.address("videos.localhost", "/watch/1")
+            try await eventually("the video shows") { try await page.shows(showing) }
+            sites.answer = false
+            MenuBarItem.menu(for: controller).choose("Shows")
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+
+            let requests = sites.requestedPaths.count
+            _ = try await page.evaluateJavaScript("\(asking); true")
+            try await eventually("the load has failed again") {
+                sites.requestedPaths.count > requests && !page.isLoading && page.title == "Can’t load page"
+            }
+            #expect(controller.serviceOnShow.name == "Videos")
+
+            sites.answer = true
+            _ = try await page.evaluateJavaScript("\(asking); true")
+            let home = try sites.address("shows.localhost", "/home")
+            try await eventually("the home page shows") { try await page.shows(home) && page.title != "Can’t load page" }
+            #expect(controller.serviceOnShow.name == "Shows")
+            #expect(page.backForwardList.backList.map(\.url) == [showing])
+            #expect(opened == [])
+        }
+    }
+
+    /// What takes the place of the page on show, with a page of Shows.
+    enum Replacement: CaseIterable {
+        case chosenService, arrivingVideo
+
+        @MainActor func replaceThePage(of controller: PlayerWindowController, with sites: LocalSites) throws {
+            switch self {
+            case .chosenService: MenuBarItem.menu(for: controller).choose("Shows")
+            case .arrivingVideo: controller.show(arrivingVideo: try sites.address("shows.localhost", "/watch/1"))
+            }
+        }
+    }
+
     // MARK: The Mini player
 
     @Test func inTheMiniPlayerEachServicesPageIsFilledByItsOwnCSSAndNotTheOthers() async throws {

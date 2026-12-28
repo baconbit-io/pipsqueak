@@ -38,6 +38,7 @@ extension Service {
 ///
 /// Every page is the same, with a player of each Service, so that only its address can tell whose
 /// it is. An address whose path starts with `/moved` leads to the one without it, on the same host.
+/// WebKit keeps no answer, so that a page it asks for again fails to load once there is none.
 @MainActor
 final class LocalSites {
     private static let page = """
@@ -110,6 +111,7 @@ final class LocalSites {
                     HTTP/1.1 \(status)\r
                     Content-Length: \(Self.page.utf8.count)\r
                     Connection: close\r
+                    Cache-Control: no-store\r
                     \r
                     \(Self.page)
                     """
