@@ -85,6 +85,36 @@ struct FullScreenTests {
         }
     }
 
+    /// As in a browser, a page that is left leaves full screen. WebKit may keep the page as it is then,
+    /// for Back to return to, whichever site it was left for.
+    @Test(arguments: ["videos.localhost", "shows.localhost"])
+    func backReturnsToAPageOutOfFullScreenThatEscapeStillTakesOutOfIt(leftFor host: String) async throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+        let sites = try await LocalSites()
+        defer { sites.close() }
+        let controller = PlayerWindowController(services: [.videos, .shows])
+        defer { controller.close() }
+        let page = controller.webView
+        try await sites.show("videos.localhost", "/watch/1", in: page)
+        let enter = "document.getElementById('videos').requestFullscreen()"
+        try await page.run(enter)
+        try await eventually("the page is in full screen") { controller.pageIsFullScreen }
+
+        try await sites.show(host, "/", in: page)
+        page.goBack()
+        let left = try sites.address("videos.localhost", "/watch/1")
+        try await eventually("the page is back") { try await page.shows(left) }
+        #expect(try await page.holds(.nothingIsInFullScreen))
+        #expect(!controller.pageIsFullScreen)
+
+        try await page.run(enter)
+        try await eventually("the page is in full screen again", within: .seconds(5)) { controller.pageIsFullScreen }
+        try controller.pressEscape()
+        try await eventually("the page has left full screen", within: .seconds(5)) { !controller.pageIsFullScreen }
+        #expect(try await page.holds(.nothingIsInFullScreen))
+    }
+
     /// As in a browser, taking the element in full screen out of the document leaves full screen,
     /// and so does moving it into another document.
     @Test(arguments: ["stage.remove()", "document.implementation.createHTMLDocument().body.append(stage)"])

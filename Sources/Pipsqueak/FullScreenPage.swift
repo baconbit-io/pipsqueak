@@ -89,7 +89,7 @@ enum FullScreenPage {
                 if (shown && !isHere(shown)) show(null);
               });
 
-              const show = element => {
+              const show = (element, tellsTheWindow = true) => {
                 if (element === shown) return;
                 const changed = element ?? shown;
                 shown?.removeAttribute('\(marker)');
@@ -97,9 +97,14 @@ enum FullScreenPage {
                 shown?.setAttribute('\(marker)', '');
                 removal.disconnect();
                 if (shown) removal.observe(document, { childList: true, subtree: true });
-                webkit.messageHandlers.\(messageName).postMessage(shown !== null);
+                if (tellsTheWindow) webkit.messageHandlers.\(messageName).postMessage(shown !== null);
                 tell('fullscreenchange', changed);
               };
+              // A browser leaves full screen when the page is left. WebKit may keep the page as it is then,
+              // for Back to return to. The window knows without being told, as another page takes this
+              // one's place, and where that is another site's, the message could come after it.
+              addEventListener('pagehide', () => show(null, false));
+
               // A browser refuses an element that is not in the document: the page hears a
               // `fullscreenerror`, and the promise it was given fails.
               const enter = element => {
