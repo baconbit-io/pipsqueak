@@ -134,7 +134,8 @@ keys. On Canadian – CSA they are ⌘^ and ⌘ç, the two keys to the right of 
 The shortcuts, and the service's own keys such as Space, act while the player is the window you last
 clicked, or once you have chosen a service. A link that leaves the service on show opens in your
 default browser. One from YouTube to Netflix does too, so a click never puts another service in the
-place of your video.
+place of your video. A link to a mail address opens your mail app, and one to any other app does
+nothing.
 
 Full screen is the window, not the display: the video fills the window where it is, at the size it
 is, in either mode. While it does, the control bar shows and fades as in the mini player.

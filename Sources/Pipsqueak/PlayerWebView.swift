@@ -12,6 +12,9 @@ final class PlayerWebView: WKWebView {
         let configuration = WKWebViewConfiguration()
         // Opening a video is the request to play it.
         configuration.mediaTypesRequiringUserActionForPlayback = []
+        // A new window opens in the Default browser, so a page may ask for one only when it is clicked,
+        // as in Safari. Left on, an ad could open its site there by itself.
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         // Completes the user agent into Safari's. Without it Google turns the sign-in away as coming
         // from an embedded web view.
         let os = ProcessInfo.processInfo.operatingSystemVersion

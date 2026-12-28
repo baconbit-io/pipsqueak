@@ -190,7 +190,7 @@ The app is all in `Sources/Pipsqueak`.
 | `Netflix.swift` | Netflix, as a Service: its name and its addresses, and nothing of its markup |
 | `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to. Every page gets every Service's CSS as it starts, and an attribute of its root element says which one applies, by the name the Service is stored under |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
-| `LinkPolicy.swift` | Which links stay in the player, those of the Service on show, and which open in the default browser |
+| `LinkPolicy.swift` | Which links stay in the player, those of the Service on show, which open in the default browser, and which go nowhere, so that no page can open another app on the Mac |
 | `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |
 | `MainMenu.swift` | The keyboard shortcuts, which of them are Pipsqueak's own and come before the page, which is all but the Edit commands, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |

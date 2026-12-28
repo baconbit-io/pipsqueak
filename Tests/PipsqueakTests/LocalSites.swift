@@ -51,6 +51,8 @@ final class LocalSites {
 
     /// Whether a request gets an answer. A page that gets none fails to load.
     var answer = true
+    /// Where every address leads to from now on, or nil while each is a page of its own.
+    var movedTo: URL?
     /// The path of each request that came, in the order they came.
     private(set) var requestedPaths: [String] = []
     private let listener: NWListener
@@ -104,9 +106,9 @@ final class LocalSites {
                 let path = String(decoding: request, as: UTF8.self).split(separator: " ").dropFirst().first ?? ""
                 self.requestedPaths.append(String(path))
                 guard self.answer else { return connection.cancel() }
-                let status = path.hasPrefix("/moved/")
-                    ? "302 Found\r\nLocation: \(path.dropFirst("/moved".count))"
-                    : "200 OK\r\nContent-Type: text/html"
+                let target = self.movedTo?.absoluteString
+                    ?? (path.hasPrefix("/moved/") ? String(path.dropFirst("/moved".count)) : nil)
+                let status = target.map { "302 Found\r\nLocation: \($0)" } ?? "200 OK\r\nContent-Type: text/html"
                 let answer = """
                     HTTP/1.1 \(status)\r
                     Content-Length: \(Self.page.utf8.count)\r

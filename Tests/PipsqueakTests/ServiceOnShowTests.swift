@@ -101,8 +101,10 @@ struct ServiceOnShowTests {
     }
 
     /// The page that says a load failed has one link, Try again, and what failed may be the other
-    /// Service's. The video it asks for is still for the Player, wherever its address leads to.
-    @Test func tryingAgainStaysInThePlayerWhicheverServiceFailedToLoad() async throws {
+    /// Service's, or a page of neither that a script or a form was on its way to. It is still for the
+    /// Player, wherever its address leads to, and in a window of its own as well.
+    @Test(arguments: ["shows.localhost", "elsewhere.localhost"], ["_self", "_blank"])
+    func tryingAgainStaysInThePlayerWhateverFailedToLoad(host: String, target: String) async throws {
         try await withPlayer { controller, sites in
             let page = controller.webView
             var opened: [URL] = []
@@ -110,15 +112,60 @@ struct ServiceOnShowTests {
             try await sites.show("videos.localhost", "/", in: page)
 
             sites.answer = false
-            controller.show(arrivingVideo: try sites.address("shows.localhost", "/moved/watch/1"))
+            page.load(URLRequest(url: try sites.address(host, "/moved/watch/1")))
             try await eventually("the load has failed") { page.title == "Can’t load page" }
             sites.answer = true
-            _ = try await page.evaluateJavaScript("document.links[0].click(); true")
+            _ = try await page.evaluateJavaScript("""
+                Object.assign(document.links[0], { target: '\(target)' }).click(); true
+                """)
 
-            let video = try sites.address("shows.localhost", "/watch/1")
-            try await eventually("the video shows in the Player") { try await page.shows(video) || !opened.isEmpty }
+            let video = try sites.address(host, "/watch/1")
+            try await eventually("the page shows in the Player") { try await page.shows(video) || !opened.isEmpty }
             #expect(opened == [])
-            #expect(controller.serviceOnShow.name == "Shows")
+            #expect(controller.serviceOnShow.name == (host == "shows.localhost" ? "Shows" : "Videos"))
+        }
+    }
+
+    /// The app hears of both in the order the page asks, so once the second has opened, the first has
+    /// been dealt with.
+    @Test(arguments: ["a link", "window.open"])
+    func aPageCanOpenAMailAddressAndNoOtherApp(asking: String) async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            var opened: [URL] = []
+            controller.openInDefaultBrowser = { opened.append($0) }
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+
+            let mail = try #require(URL(string: "mailto:someone@example.com"))
+            let app = try #require(URL(string: "other-app://watch/1"))
+            for address in [app, mail] {
+                if asking == "window.open" {
+                    _ = try await page.evaluateJavaScript("window.open('\(address)'); true")
+                } else {
+                    try await page.follow(address)
+                }
+            }
+            try await eventually("the link to a mail address opens") { opened.last == mail }
+            #expect(opened == [mail])
+            #expect(try await page.shows(try sites.address("videos.localhost", "/watch/1")))
+        }
+    }
+
+    /// A script that WebKit adds to a page runs with nobody having clicked, unlike one a test evaluates.
+    @Test func aPageOpensNoWindowUntilItIsClicked() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            var opened: [URL] = []
+            controller.openInDefaultBrowser = { opened.append($0) }
+            let elsewhere = try sites.address("elsewhere.localhost", "/")
+            page.configuration.userContentController.addUserScript(WKUserScript(
+                source: "window.open('\(elsewhere)#unasked')", injectionTime: .atDocumentEnd, forMainFrameOnly: true
+            ))
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+
+            _ = try await page.evaluateJavaScript("window.open('\(elsewhere)#clicked'); true")
+            try await eventually("the window that was asked for opens") { opened.last?.fragment() == "clicked" }
+            #expect(opened.map { $0.fragment() } == ["clicked"])
         }
     }
 
@@ -271,6 +318,97 @@ struct ServiceOnShowTests {
             #expect(page.backForwardList.currentItem?.url == first)
             #expect(page.backForwardList.forwardList.map { $0.url.path() } == later)
             #expect(controller.serviceOnShow.name == "Videos")
+        }
+    }
+
+    /// What fails is then the address the page has moved to, and not the one in the history.
+    @Test(arguments: ["Back", "Reload"])
+    func aPageThatHasMovedToOneThatDoesNotLoadLosesNothingOfTheHistoryEither(by way: String) async throws {
+        try await withPlayer(startingOn: ("shows.localhost", "/watch/0")) { controller, sites in
+            let page = controller.webView
+            let first = try sites.address("shows.localhost", "/watch/0")
+            try await eventually("the first video shows") { try await page.shows(first) }
+            let later = (1...8).map { "/watch/\($0)" }
+            for path in later { try await sites.show("videos.localhost", path, in: page) }
+            let start = try #require(page.backForwardList.backList.first)
+
+            let gone = try await LocalSites()
+            defer { gone.close() }
+            gone.answer = false
+            if way == "Reload" {
+                page.go(to: start)
+                try await eventually("the first video shows again") { try await page.shows(first) }
+            }
+            sites.movedTo = try gone.address("accounts.localhost", "/shows/signin")
+            if way == "Reload" { page.reload() } else { page.go(to: start) }
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            #expect(page.backForwardList.backList.isEmpty)
+            #expect(page.backForwardList.forwardList.map { $0.url.path() } == later)
+
+            let requests = gone.requestedPaths.count
+            _ = try await page.evaluateJavaScript("document.links[0].click(); true")
+            try await eventually("the load has failed again") {
+                gone.requestedPaths.count > requests && !page.isLoading && page.title == "Can’t load page"
+            }
+            #expect(page.backForwardList.backList.isEmpty)
+            #expect(page.backForwardList.forwardList.map { $0.url.path() } == later)
+
+            gone.answer = true
+            _ = try await page.evaluateJavaScript("document.links[0].click(); true")
+            let signIn = try gone.address("accounts.localhost", "/shows/signin")
+            try await eventually("trying again shows the page it moved to") {
+                try await page.shows(signIn) && page.title != "Can’t load page"
+            }
+            #expect(page.backForwardList.backList.isEmpty)
+            #expect(page.backForwardList.forwardList.map { $0.url.path() } == later)
+        }
+    }
+
+    @Test func tryingAgainAfterForwardFailedPutsThePageInItsPlace() async throws {
+        try await withPlayer(startingOn: ("videos.localhost", "/watch/0")) { controller, sites in
+            let page = controller.webView
+            let first = try sites.address("videos.localhost", "/watch/0")
+            try await eventually("the first video shows") { try await page.shows(first) }
+            let later = (1...8).map { "/watch/\($0)" }
+            for path in later { try await sites.show("shows.localhost", path, in: page) }
+            // One page at a time, WebKit lets go of the last as it keeps the ones left after it.
+            let last = try #require(page.backForwardList.currentItem)
+            for earlier in page.backForwardList.backList.reversed() {
+                page.goBack()
+                try await eventually("\(earlier.url) shows again") { try await page.shows(earlier.url) }
+            }
+
+            sites.answer = false
+            page.go(to: last)
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            sites.answer = true
+            _ = try await page.evaluateJavaScript("document.links[0].click(); true")
+            try await eventually("the last video shows") {
+                try await page.shows(last.url) && page.title != "Can’t load page"
+            }
+            #expect(page.backForwardList.backList.map { $0.url.path() } == ["/watch/0"] + later.dropLast())
+            #expect(controller.serviceOnShow.name == "Shows")
+        }
+    }
+
+    /// WebKit lets go of the pages after the one on show as another takes their place.
+    @Test func aPageThatFailedToLoadIsForgottenOnceTheHistoryHasNoPlaceForIt() async throws {
+        try await withPlayer(startingOn: ("videos.localhost", "/watch/1")) { controller, sites in
+            let page = controller.webView
+            let showing = try sites.address("videos.localhost", "/watch/1")
+            try await eventually("the video shows") { try await page.shows(showing) }
+            sites.answer = false
+            for _ in 1...3 {
+                MenuBarItem.menu(for: controller).choose("Shows")
+                try await eventually("the load has failed") { page.title == "Can’t load page" }
+                #expect(controller.failedPlaces.count == 1)
+                page.goBack()
+                try await eventually("the video shows again") { try await page.shows(showing) }
+            }
+
+            sites.answer = true
+            try await sites.show("videos.localhost", "/watch/2", in: page)
+            #expect(controller.failedPlaces.isEmpty)
         }
     }
 
