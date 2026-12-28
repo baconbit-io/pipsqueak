@@ -280,7 +280,8 @@ do without. For Pipsqueak links, the Service's `video` says which addresses are 
 one the player shows for each: what it accepts is fixed once a version ships with it. A Move and Open
 link in Pipsqueak take that first, then the Service's hosts and links in `extension/background.js`, a
 module for its page beside `youtube-player.js` and `netflix-player.js`, and the link to build in
-`pipsqueak-link.js`.
+`pipsqueak-link.js`. `moveForPage`, in `background.js`, has to choose the new Service on its hosts:
+until it does, a Move asks the page for YouTube's players, and shows `none`.
 
 A Service that stops working, and that nobody can mend, leaves the list in the next release until
 someone does, so that everything on the list works.
@@ -516,8 +517,9 @@ Then add the Extension from the copy you built, with Install Browser Extension�
   stream arrives at the live point.
 - **A link off YouTube.** On a page that is not YouTube's, an issue here that links a video for
   instance, right-click a link to a YouTube video: Open link in Pipsqueak plays it from the start.
-  The item is not there on a link to a site that is neither YouTube nor Netflix, nor on a watch link
-  that names no video, such as `https://www.youtube.com/watch?pv=1`.
+  The item is not there on a link to a site that is neither YouTube nor Netflix, nor on YouTube's links
+  that are not videos, such as a channel's, or a watch link that names none, like
+  `https://www.youtube.com/watch?pv=1`.
 - **⌥⇧P** makes a Move, as a click does.
 - **No video.** On a YouTube page where no video plays, and on a page of neither YouTube's nor
   Netflix's, a click shows `none` on the button for three seconds, and nothing else happens. A Move
@@ -554,8 +556,9 @@ These take a Netflix account, signed in both in the browser and in Pipsqueak:
   Pipsqueak open and with it quit. The title pauses in the tab, where Netflix's controls show it
   paused, and plays in the mini player from the same second.
 - **A title still loading, and one that has ended.** Click while Netflix loads a title you are partway
-  through: it goes on from the place Netflix saved, and does not start over. Let a title play to its
-  end, then make a Move: it plays from the start.
+  through. Until the page shows its video, the button shows `none`, and another click a moment later
+  works. The title then goes on from the place Netflix saved, and does not start over. Let a title play
+  to its end, then make a Move: it plays from the start.
 - **A preview.** On Netflix's browse page, while a preview plays, a click shows `none`.
 - **An ad on Netflix, and a live event.** Make a Move during an ad, on a plan that has them, and of a
   live event, when there is one. The README says that a Move may be off in both, as nobody has tried
@@ -590,8 +593,11 @@ These take a Netflix account, signed in both in the browser and in Pipsqueak:
   `pipsqueak://open?url=<address>` themselves, and cannot be told of a change. A later version may let
   more through, but a link that gets through keeps the meaning it had: see
   `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` decides which links
-  are read, and each Service's own file which addresses are its videos; nothing else does, and the
-  Extension hands a right-clicked address on as it is.
+  are read, and each Service's own file which addresses are its videos. The Extension hands a
+  right-clicked address on as it is. For a Move, though, `extension/netflix-player.js` says which
+  address plays a title, by the same country and ID as `Netflix.swift`: change both together. Where
+  only the app takes more, a Move from such a page shows `none`. Where only the Extension takes another
+  ID, a Move pauses the tab, and Pipsqueak ignores its link.
 - **Style follows the code around it.** There is no formatter or linter to run.
 - **The README stays true.** If you change a shortcut, a behaviour or a limit, change the README in
   the same pull request. The same goes for what the update check and the download send, which the

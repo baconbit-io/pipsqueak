@@ -157,9 +157,10 @@ the mini player like any other video. A live stream arrives at the live point.
 **On Netflix,** a Move works on the page that plays a title, and not on the previews that play while
 you browse. Sign in to Netflix in Pipsqueak first: until you do, Netflix shows its page about the
 title there, and not the title. The title plays in the profile chosen in Pipsqueak, whichever one the
-tab is in. If Netflix is still loading the title when you click, Netflix decides where it starts. A
-Move may be off during an ad, whose time may be taken for the title's, and on a live event, which may
-not arrive at the live point: nobody has tried either yet.
+tab is in. While Netflix loads a title, the button shows `none` until the video is on the page: click
+again a moment later. From then until the title starts, a click leaves it to Netflix where the title
+goes on from. A Move may be off during an ad, whose time may be taken for the title's, and on a live
+event, which may not arrive at the live point: nobody has tried either yet.
 
 If Pipsqueak is not running, the click opens it on the video, with no home page first, whichever
 service it last showed. If it is, the video takes the place of whatever was showing, without asking,
@@ -169,8 +170,8 @@ stays where it is, with the mini player over it.
 
 Right-click a link to a YouTube video or a Netflix title, on any site, and choose Open link in
 Pipsqueak to play it in the mini player, from the time the link gives. Where it gives none, a YouTube
-video plays from the start, and Netflix decides where a title does. The item shows only on links to
-these two.
+video plays from the start, and Netflix decides where a title does. The item goes by the look of a
+link, so it can show on one that names no video or title after all, which Pipsqueak then ignores.
 
 Where neither a YouTube video nor a Netflix title plays, the button shows `none` for three seconds.
 
