@@ -5,6 +5,10 @@ import Foundation
 struct Service: Sendable {
     /// The name the user knows it by.
     var name: String
+    /// The name it goes by in the app's defaults, which hold the Service last on show. It is fixed once
+    /// a version ships with it, whatever becomes of `name`: under another, everyone whose last Service
+    /// this was would find Pipsqueak open on YouTube.
+    var storedName: String
     /// The page the Player opens on, and goes to when the Service is chosen.
     var home: URL
     /// The domains whose pages are the Service's own, on their subdomains as well.
@@ -26,7 +30,8 @@ struct Service: Sendable {
     /// the link is not one of the Service's videos. Without it the Service takes no Pipsqueak links.
     var video: @Sendable (URL) -> URL? = { _ in nil }
 
-    /// Every Service, in the order they are to be shown.
+    /// Every Service, in the order they are to be shown. Pipsqueak opens on the first until it has
+    /// another to come back to.
     static let all: [Service] = [.youTube, .netflix]
 
     /// Pages on another site that belong to a Service's sign-in.

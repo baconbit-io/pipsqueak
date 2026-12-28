@@ -6,6 +6,7 @@ import Foundation
 extension Service {
     static let youTube = Service(
         name: "YouTube",
+        storedName: "youtube",
         home: URL(string: "https://www.youtube.com/")!,
         domains: ["youtube.com", "youtu.be"],
         // YouTube wraps the outbound links of descriptions and comments in its /redirect page.

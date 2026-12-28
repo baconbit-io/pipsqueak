@@ -40,6 +40,11 @@ struct ServiceTests {
     @Test func noTwoServicesGoByTheSameName() {
         #expect(Set(Service.all.map(\.name)).count == Service.all.count)
     }
+
+    /// Under a name they share, Pipsqueak would come back to the first of them, whichever was on show.
+    @Test func noTwoServicesAreStoredUnderTheSameName() {
+        #expect(Set(Service.all.map(\.storedName)).count == Service.all.count)
+    }
 }
 
 extension Service: CustomTestStringConvertible {
@@ -51,6 +56,7 @@ extension Service {
     /// `.invalid` ever leads anywhere, so nothing a test does with it can reach the network.
     static let madeUp = Service(
         name: "Made up",
+        storedName: "made-up",
         home: .blankPage,
         domains: ["video.invalid"],
         pathsLeadingAway: ["/away"],

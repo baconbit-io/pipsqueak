@@ -50,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // ends in.
         let updater = Updater(surroundings: .real(build: .current))
         self.updater = updater
-        let player = PlayerWindowController(services: Service.all, arrivingVideo: heldVideo)
+        let player = PlayerWindowController(services: Service.all, defaults: .standard, arrivingVideo: heldVideo)
         heldVideo = nil
         player.window?.delegate = self
         player.showWindow(nil)

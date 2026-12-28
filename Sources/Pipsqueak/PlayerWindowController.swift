@@ -42,12 +42,16 @@ final class PlayerWindowController: NSWindowController {
     /// The bar floats over the page, and fades when the pointer rests, while the video has the whole window.
     private var barFloats: Bool { mode == .mini || pageIsFullScreen }
 
-    /// Opens on the home page of the first of `services`, of which there is one at least, in Browser
-    /// mode, or, given a video that came in a Pipsqueak link before the Player was there, on that
-    /// video in the Mini player, without loading the home page first.
-    init(services: [Service], arrivingVideo: URL? = nil) {
+    /// Opens on the home page of the Service last on show, in Browser mode, or, given a video that came
+    /// in a Pipsqueak link before the Player was there, on that video in the Mini player, without
+    /// loading a home page first.
+    ///
+    /// `defaults` is where it reads which Service that was, and keeps which one is from then on, however
+    /// it came to be. With none there, it opens on the first of `services`, of which there is one at
+    /// least. Given no defaults, it does so each time and keeps nothing.
+    init(services: [Service], defaults: UserDefaults?, arrivingVideo: URL? = nil) {
         self.services = services
-        serviceOnShow = services[0]
+        serviceOnShow = defaults?.lastService(of: services) ?? services[0]
         webView = PlayerWebView(services: services)
         content = PlayerContentView(bar: bar, page: webView)
         let window = PlayerWindow()
@@ -61,6 +65,9 @@ final class PlayerWindowController: NSWindowController {
         webView.fullScreen.pageChanged = { [weak self] in self?.pageIsFullScreen = $0 }
         webView.takesEscape = { [weak self] in self?.leaveFullScreen() ?? false }
         connectBar()
+        if let defaults {
+            $serviceOnShow.sink { defaults.keep(lastService: $0) }.store(in: &subscriptions)
+        }
         content.addTrackingArea(NSTrackingArea(
             rect: .zero,
             options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],

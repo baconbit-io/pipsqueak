@@ -107,7 +107,10 @@ pointer rests on the video or leaves.
 | Install a newer version | Install and Relaunch, in the window that tells you of it |
 | Add the Extension to your browser | Install Browser Extension…, under the icon in the menu bar |
 
-Pipsqueak opens on YouTube. To choose a service, click the mouse in the menu bar, Pipsqueak's icon,
+Pipsqueak opens on the home page of the service it last showed, however you came to it. The first
+time, that is YouTube.
+
+To choose a service, click the mouse in the menu bar, Pipsqueak's icon,
 and then YouTube or Netflix: a tick marks the one on show. Pipsqueak comes forward on that service's
 home page, in browser mode, with the keyboard in the page, from whichever app you are in. The page
 takes the place of whatever was showing, without asking, and the back arrow, or ⌘[, returns to it.
@@ -148,11 +151,11 @@ stays open on its page, with the description and the comments. A Move works on a
 YouTube's own small player in the corner while you browse its home page or its search, and on a
 Short, which fills the mini player like any other video. A live stream arrives at the live point.
 
-If Pipsqueak is not running, the click opens it on the video, with no YouTube home page first. If it
-is, the video takes the place of whatever was showing, without asking, and the back arrow, or ⌘[,
-returns to it. In browser mode Pipsqueak switches to the mini player, and each mode keeps its own
-size and place. macOS brings Pipsqueak forward, and a browser in full screen stays where it is, with
-the mini player over it.
+If Pipsqueak is not running, the click opens it on the video, with no home page first, whichever
+service it last showed. If it is, the video takes the place of whatever was showing, without asking,
+and the back arrow, or ⌘[, returns to it. In browser mode Pipsqueak switches to the mini player, and
+each mode keeps its own size and place. macOS brings Pipsqueak forward, and a browser in full screen
+stays where it is, with the mini player over it.
 
 Right-click a link to a YouTube video, on any site, and choose Open link in Pipsqueak to play it in
 the mini player, from the start or from the time the link gives. The item shows only on links to
@@ -256,11 +259,11 @@ whenever you choose Check for Updates… under the icon in the menu bar. When th
 offers Install and Relaunch, Release Notes and Later. Nothing is downloaded until you click Install
 and Relaunch. To stop the check when Pipsqueak opens, clear its box in Settings… (⌘,).
 
-Install and Relaunch downloads the new version, checks it, puts it in place of yours and opens it,
-at YouTube's home page, with your sign-ins and window positions as you left them. Closing the window
-calls the update off: you are left with one whole Pipsqueak, never part of two. An update that
-fails says why, and offers the release's page. Where you added the Extension, the new version
-brings its Extension up to date too, as under [Add the Extension](#add-the-extension).
+Install and Relaunch downloads the new version, checks it, puts it in place of yours and opens it, on
+the home page of the service yours last showed, with your sign-ins and window positions as you left
+them. Closing the window calls the update off: you are left with one whole Pipsqueak, never part of
+two. An update that fails says why, and offers the release's page. Where you added the Extension, the
+new version brings its Extension up to date too, as under [Add the Extension](#add-the-extension).
 
 Where Pipsqueak cannot replace itself, it offers the release's page instead, to update by hand as
 under [Install](#install): when it was opened from where it was unzipped and not from Applications,

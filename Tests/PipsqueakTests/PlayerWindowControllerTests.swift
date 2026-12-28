@@ -146,6 +146,11 @@ extension URL {
 }
 
 extension PlayerWindowController {
+    /// A Player that keeps nothing in any defaults, for the tests of anything but the last Service.
+    convenience init(services: [Service], arrivingVideo: URL? = nil) {
+        self.init(services: services, defaults: nil, arrivingVideo: arrivingVideo)
+    }
+
     /// A Player with one Service, for the tests that need no other. Its window never comes forward,
     /// which would take the keyboard from whoever is at the Mac.
     convenience init(service: Service, arrivingVideo: URL? = nil) {

@@ -280,10 +280,7 @@ struct ServiceOnShowTests {
         defer { forgetSavedFrames() }
         let sites = try await LocalSites()
         defer { sites.close() }
-        var services = services
-        for index in services.indices {
-            services[index].home = try sites.address(services[index].domains[0], "/home")
-        }
+        let services = try sites.withHomePages(services)
         let arrivingVideo = try video.map { try sites.address($0.host, $0.path) }
         let controller = PlayerWindowController(services: services, arrivingVideo: arrivingVideo)
         defer { controller.close() }
