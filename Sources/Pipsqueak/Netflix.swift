@@ -17,11 +17,18 @@ extension Service {
     /// `www.` host, with or without a country before it. The country goes, and a title's own page comes
     /// out as the page that plays the title, since a page to read has no place in the Mini player. With
     /// neither to change, the address comes out as it went in.
+    ///
+    /// The Extension's `netflix-player.js` holds the page a Move is made from to the same country and ID,
+    /// so change both together. Where only this takes more, a Move from such a page shows `none`. Where
+    /// only the Extension takes another ID, a Move pauses the tab, and its link is ignored here.
     private static func netflixVideo(at address: URL) -> URL? {
         guard let scheme = address.scheme?.lowercased(), ["http", "https"].contains(scheme),
               // Netflix's addresses name no user, no password and no port.
               address.user == nil, address.password == nil, address.port == nil,
-              let host = address.normalizedHost, ["netflix.com", "www.netflix.com"].contains(host),
+              // The host as it is written, in any case. `normalizedHost` would undo a percent-encoding
+              // first, and let in a host that Netflix never writes.
+              let host = address.host(percentEncoded: true)?.lowercased(),
+              ["netflix.com", "www.netflix.com"].contains(host),
               var components = URLComponents(url: address, resolvingAgainstBaseURL: false)
         else { return nil }
         var segments = address.path(percentEncoded: true).split(separator: "/", omittingEmptySubsequences: false)

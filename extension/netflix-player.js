@@ -14,14 +14,19 @@
  * to be used: Netflix does not document it, and has changed it without notice. Chrome sends the
  * page this function's source alone, so it may use nothing from outside its own body.
  *
- * @returns {?{ titleId: string, time: ?number, hasEnded: boolean }} The time is null where it is
- *     not known.
+ * @returns {?{ titleId: string, time: ?number, hasEnded: boolean }} The time is never null today.
+ *     Null is kept for an ad and a live event, whose time is not to be sent, for when somebody knows
+ *     what marks them on this page.
  */
 export function reportAndPauseTheTitle() {
     // A title plays at /watch/<id>, behind a country for some, as in /us/watch/<id>. Netflix's
     // other pages play previews by themselves, and a preview is not what the user is watching. The
     // address is read here, at the click, as it changes without a new page when the next episode
     // starts.
+    //
+    // Netflix.swift holds the addresses Pipsqueak plays to the same country and ID, so change both
+    // together. Where only this takes another ID, a Move pauses the tab, and Pipsqueak ignores its
+    // link. Where only Pipsqueak takes more, a Move from such a page shows `none`.
     const titleId = location.pathname.match(
         /^(?:\/[a-zA-Z]{2}(?:-[a-zA-Z]{2})?)?\/watch\/([0-9]+)$/,
     )?.[1];

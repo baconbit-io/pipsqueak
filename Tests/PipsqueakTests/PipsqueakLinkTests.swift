@@ -24,6 +24,7 @@ struct PipsqueakLinkTests {
         "https://www.netflix.com/watch/80057281?t=600",
         // A Moment, as Netflix shares it, and what Netflix's own pages add to a link.
         "https://www.netflix.com/watch/80057281?trackId=255824129&t=133&tctx=0%2C0%2Cabc%3A1&clip=81986431",
+        // On the page that plays a title, a `t=` that is no time is Netflix's to read, and stays.
         "https://www.netflix.com/watch/80057281?t=lin&t=#top",
     ])
     func aVideoComesOutAsTheAddressItWentInAs(_ address: String) throws {
@@ -198,6 +199,11 @@ struct PipsqueakLinkTests {
         "https://m.netflix.com/watch/80057281",
         "https://help.netflix.com/watch/80057281",
         "https://www.www.netflix.com/watch/80057281",
+        // Netflix's hosts, but not as Netflix writes them.
+        "https://www%2Enetflix.com/watch/80057281",
+        "https://%77ww.netflix.com/title/80057281",
+        "https://netflix%2Ecom/watch/80057281",
+        "https://%4Eetflix.com/us/title/80057281",
         "https://notnetflix.com/watch/80057281",
         "https://www.netflix.com.example.net/watch/80057281",
         "https://netflix.com.example.net/title/80057281",
