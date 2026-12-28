@@ -56,9 +56,7 @@ struct MainMenuTests {
         _ = NSApplication.shared
         let recorder = ActionRecorder()
         let menu = MainMenu.make()
-        for item in menu.items.flatMap({ $0.submenu?.items ?? [] }) {
-            item.target = recorder
-        }
+        menu.aimCommands(at: recorder)
         _ = menu.performKeyEquivalent(with: keyDown)
         return recorder.actions
     }
@@ -114,8 +112,18 @@ private final class Listener: NSObject {
     @objc func hear(_ sender: Any?) {}
 }
 
+extension NSMenu {
+    /// Has `target` answer every command of this main menu, in place of the responder chain, which
+    /// starts at the window that has the keyboard: in a test none has.
+    func aimCommands(at target: AnyObject) {
+        for item in items.flatMap({ $0.submenu?.items ?? [] }) {
+            item.target = target
+        }
+    }
+}
+
 /// Answers every action the menu can send, and remembers which ones it was sent.
-private final class ActionRecorder: NSObject {
+final class ActionRecorder: NSObject {
     private(set) var actions: [String] = []
 
     @objc func toggleMiniPlayer(_ sender: Any?) { actions.append(#function) }
