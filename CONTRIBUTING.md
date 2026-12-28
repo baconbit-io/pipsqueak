@@ -214,28 +214,25 @@ that shape it, starting with why the Extension reaches the Player through a link
 ## Adding a Service
 
 A Service is a video site the Player can show. Each is one value, in a file of its own, and
-`YouTube.swift` is the one to start from. Raise a new one in an issue first.
+`YouTube.swift` is the one to start from.
 
-To be in the list, a Service has to do all of this, checked by hand by someone with an account, and
-the pull request says who checked it and on which macOS:
-
-- sign in, and still be signed in after a restart
-- browse, and play a video
-- fill the mini player with the video, with the site's own controls in reach
-- go full screen within the window, from the site's own button, and come back with Esc.
+To be in the list, a Service has to sign in, browse, play, fill the mini player with the video, and
+go full screen within the window. Someone with an account checks that by hand, and the pull request
+says who did.
 
 What to write:
 
 1. A file with the Service in it, as an `extension Service`. The compiler asks for its name, its
    home page and the domains that are its own.
-2. The pages it signs in through, where they are on another site. The app asks `LinkPolicy.swift`
-   about every redirect on the way, so a page that is missing opens in the default browser halfway
-   through signing in. Give the path too where the site does more than sign people in, and list each
-   country's host where they differ.
-3. Its CSS for the mini player, unless the site's player fills its page by itself. Write plain
-   rules: they apply in the mini player alone, and on the Service's own pages alone. Hide the page
-   and show the player, rather than covering one with the other. Where the player will not be pinned
-   to the window, look for a `transform` on something around it.
+2. The pages it signs in through, where they are on another site. Where a clicked link is redirected,
+   the app asks `LinkPolicy.swift` about each redirect as though it were the link, so a page that is
+   missing opens in the default browser halfway through signing in. Give the path too where the other
+   site does more than sign people in, and list each country's host where they differ.
+3. Its CSS for the mini player, unless its player fills the page by itself. The rules apply in the
+   mini player alone, and on the Service's own pages alone. They are nested in a rule for the root
+   element, so write `&` in place of `html`. Hide the page and show the player, rather than covering
+   one with the other. Where the player will not be pinned to the window, look for a `transform` on
+   something around it.
 4. A line in the list, in `Service.swift`. The tests in `ServiceTests.swift` then run on it too.
 
 Move to Pipsqueak and Pipsqueak links are extras, and YouTube alone has them.
@@ -373,8 +370,8 @@ Install Browser Extensionâ€¦ from it, as above.
 
 No test reaches what happens between the Extension's button and the player: Chrome's prompt, macOS
 opening Pipsqueak for a link, and YouTube's players as they are in Chrome. Try what follows by hand
-before a release that changes the Extension, `BrowserExtension.swift`, `PipsqueakLink.swift`, or
-how the app receives a link or shows a video that arrives.
+before a release that changes the Extension, `BrowserExtension.swift`, `PipsqueakLink.swift`,
+`YouTube.swift`, or how the app receives a link or shows a video that arrives.
 
 macOS learns that a copy of Pipsqueak claims the `pipsqueak` scheme when the copy is opened or
 registered, and a link opens in a copy that claims it, which need not be the one you just built.
@@ -474,8 +471,9 @@ Then add the Extension from the copy you built, with Install Browser Extensionâ€
 - **A Pipsqueak link keeps its meaning.** Bookmarklets, Shortcuts and scripts build
   `pipsqueak://open?url=<YouTube address>` themselves, and cannot be told of a change. A later
   version may let more through, but a link that gets through keeps the meaning it had: see
-  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` alone decides what
-  gets through; the Extension hands addresses on as they are.
+  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` decides which
+  links are read, and `YouTube.swift` which addresses are its videos; nothing else does, and the
+  Extension hands addresses on as they are.
 - **Style follows the code around it.** There is no formatter or linter to run.
 - **The README stays true.** If you change a shortcut, a behaviour or a limit, change the README in
   the same pull request. The same goes for what the update check and the download send, which the

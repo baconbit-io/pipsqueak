@@ -13,11 +13,13 @@ final class PlayerWindowController: NSWindowController {
 
     /// The Service the Player shows.
     private let service: Service
-    let webView = PlayerWebView()
+    let webView: PlayerWebView
     private let bar = ControlBar()
     private let content: PlayerContentView
     private var subscriptions: Set<AnyCancellable> = []
     private(set) var mode = PlayerMode.browser
+    /// Whether the page on show is one of the Service's own, and not, say, one it signs in through.
+    private var pageIsServicesOwn = false
     /// Whether the page has put an element, such as the video, in full screen. See `FullScreenPage`.
     private(set) var pageIsFullScreen = false {
         didSet {
@@ -33,6 +35,7 @@ final class PlayerWindowController: NSWindowController {
     /// the home page first.
     init(service: Service, arrivingVideo: URL? = nil) {
         self.service = service
+        webView = PlayerWebView(miniPlayerStylesheet: service.miniPlayerStylesheet)
         content = PlayerContentView(bar: bar, page: webView)
         let window = PlayerWindow()
         window.contentView = content
@@ -119,23 +122,11 @@ final class PlayerWindowController: NSWindowController {
     }
 
     private func applyModeToPage() {
-        webView.evaluateJavaScript(MiniPlayerPage.script(showing: mode)) { _, error in
+        // The Service's CSS is written for its own pages, and is not to touch anybody else's.
+        let script = MiniPlayerPage.script(applyingStylesheet: mode == .mini && pageIsServicesOwn)
+        webView.evaluateJavaScript(script) { _, error in
             if let error {
                 Self.log.error("Could not put the page in its mode: \(error.localizedDescription, privacy: .public)")
-            }
-        }
-    }
-
-    /// Gives the page that has just arrived the Service's CSS for the Mini player, unless the page is
-    /// somebody else's, such as one the Service signs in through.
-    private func addMiniPlayerStylesheet() {
-        guard let stylesheet = service.miniPlayerStylesheet, let page = webView.url, service.owns(page) else { return }
-        // Handed over as an argument, the CSS arrives as it was written, whatever it holds.
-        webView.callAsyncJavaScript(
-            MiniPlayerPage.addingStylesheet, arguments: ["stylesheet": stylesheet], in: nil, in: .page
-        ) { result in
-            if case .failure(let error) = result {
-                Self.log.error("Could not give the page its stylesheet: \(error.localizedDescription, privacy: .public)")
             }
         }
     }
@@ -216,7 +207,7 @@ extension PlayerWindowController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        addMiniPlayerStylesheet()
+        pageIsServicesOwn = webView.url.map(service.owns) ?? false
         // A new document starts out without the mode's class on its root element, and out of full screen.
         applyModeToPage()
         pageIsFullScreen = false

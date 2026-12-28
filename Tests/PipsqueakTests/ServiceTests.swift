@@ -5,7 +5,7 @@ import Testing
 /// What holds for every Service in the list, whichever it is.
 struct ServiceTests {
     @Test(arguments: Service.all)
-    func itsHomePageItsSitesAndItsSignInStayInThePlayer(_ service: Service) throws {
+    func itsHomePageItsDomainsAndItsSignInStayInThePlayer(_ service: Service) throws {
         #expect(LinkPolicy.destination(for: service.home, on: service) == .player)
         for domain in service.domains {
             for link in ["https://\(domain)/", "https://www.\(domain)/some/page"] {
@@ -20,8 +20,8 @@ struct ServiceTests {
 
     @Test(arguments: Service.all)
     func addressesThatOnlyLookLikeItsOwnOpenInTheDefaultBrowser(_ service: Service) throws {
-        let paths = service.signInPages.map { ($0.host, $0.path) } + service.domains.map { ($0, "/") }
-        for (host, path) in paths {
+        let pages = service.signInPages.map { ($0.host, $0.path) } + service.domains.map { ($0, "/") }
+        for (host, path) in pages {
             for link in ["https://not\(host)\(path)", "https://\(host).example.net\(path)", "https://example.net/\(host)\(path)"] {
                 #expect(LinkPolicy.destination(for: try #require(URL(string: link)), on: service) == .defaultBrowser, "\(link)")
             }
@@ -46,8 +46,8 @@ extension Service {
         domains: ["video.invalid"],
         pathsLeadingAway: ["/away"],
         signInPages: [SignInPage(host: "shop.invalid", path: "/ap")],
-        // For the page in `MiniPlayerTests`, whose player has a colon in its class: CSS as sites need
-        // it can hold a backslash.
+        // For the page in `MiniPlayerTests`, whose player has a colon in its class: the CSS a Service
+        // needs can hold a backslash.
         miniPlayerStylesheet: #"""
             body { visibility: hidden !important; }
             .player\:main {

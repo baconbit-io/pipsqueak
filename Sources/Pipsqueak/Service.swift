@@ -12,21 +12,21 @@ struct Service: Sendable {
     /// The paths on those domains that lead away from the Service, such as a page that only forwards
     /// to another site.
     var pathsLeadingAway: Set<String> = []
-    /// The pages on other sites that signing in goes through. The link policy is asked about each
-    /// redirect as though it were the link that was clicked, so one that is missing here opens in the
-    /// Default browser halfway through signing in.
+    /// The pages on other sites that signing in goes through. Where a clicked link is redirected, the
+    /// link policy is asked about each redirect as though it were the link, so one that is missing here
+    /// opens in the Default browser halfway through signing in.
     var signInPages: [SignInPage] = []
     /// CSS that has the video fill the window, with nothing else of the page showing. It applies in the
     /// Mini player alone, and on the Service's own pages alone. Without it the Mini player shows the
-    /// page as it is, which is all it takes where the site's player fills its page by itself.
+    /// page as it is, which is all it takes where the Service's player fills its page by itself.
     ///
-    /// The rules are nested in one for the root element, which is `&` to them.
+    /// The rules are nested in one for the root element, so a rule for `html` itself is written `&`.
     var miniPlayerStylesheet: String?
     /// The address the Player shows for a video a Pipsqueak link asks for, or nil where the address in
     /// the link is not one of the Service's videos. Without it the Service takes no Pipsqueak links.
     var video: @Sendable (URL) -> URL? = { _ in nil }
 
-    /// Every Service, in the order they are shown.
+    /// Every Service, in the order they are to be shown.
     static let all: [Service] = [.youTube]
 
     /// Pages on another site that belong to a Service's sign-in.
@@ -56,6 +56,7 @@ struct Service: Sendable {
     }
 }
 
-private extension URL {
+extension URL {
+    /// The host as it is compared with another, whatever case the address is written in.
     var normalizedHost: String? { host(percentEncoded: false)?.lowercased() }
 }

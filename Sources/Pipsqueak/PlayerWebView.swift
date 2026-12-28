@@ -7,7 +7,8 @@ final class PlayerWebView: WKWebView {
     /// Offered Esc before the page gets it, and answers whether it took the key from the page.
     var takesEscape: () -> Bool = { false }
 
-    init() {
+    /// `miniPlayerStylesheet` is the Service's CSS for the Mini player, where it has any.
+    init(miniPlayerStylesheet: String? = nil) {
         let configuration = WKWebViewConfiguration()
         // Opening a video is the request to play it.
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -15,6 +16,9 @@ final class PlayerWebView: WKWebView {
         // from an embedded web view.
         let os = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Safari/605.1.15"
+        if let miniPlayerStylesheet {
+            configuration.userContentController.addUserScript(MiniPlayerPage.script(adding: miniPlayerStylesheet))
+        }
         fullScreen = FullScreenPage.install(in: configuration.userContentController)
         super.init(frame: .zero, configuration: configuration)
         allowsBackForwardNavigationGestures = true

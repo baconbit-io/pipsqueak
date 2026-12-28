@@ -14,7 +14,7 @@ enum PipsqueakLink {
     /// of one of the Services gets through, and the Service says which addresses are its videos.
     static func video(for link: URL) -> URL? {
         guard link.scheme?.lowercased() == "pipsqueak",
-              link.host(percentEncoded: false)?.lowercased() == "open",
+              link.normalizedHost == "open",
               link.user == nil, link.password == nil, link.port == nil, link.fragment == nil,
               ["", "/"].contains(link.path(percentEncoded: true)),
               let parameters = URLComponents(url: link, resolvingAgainstBaseURL: false)?.queryItems,

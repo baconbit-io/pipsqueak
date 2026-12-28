@@ -47,7 +47,7 @@ extension Service {
         guard let scheme = address.scheme?.lowercased(), ["http", "https"].contains(scheme),
               // YouTube's addresses name no user and no port.
               address.user == nil, address.port == nil,
-              let host = address.host(percentEncoded: false)?.lowercased(),
+              let host = address.normalizedHost,
               var components = URLComponents(url: address, resolvingAgainstBaseURL: false)
         else { return nil }
         let path = address.path(percentEncoded: true)

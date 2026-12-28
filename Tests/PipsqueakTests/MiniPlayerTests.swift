@@ -32,6 +32,20 @@ struct MiniPlayerTests {
         }
     }
 
+    /// A page may forbid the styles that anything adds to it. The Service's CSS has to be there before
+    /// the page has its say, as the page starts and not once it has arrived.
+    @Test func aPageThatForbidsAddedStylesIsFilledToo() async throws {
+        try await withPlayer(of: .madeUp) { controller, page in
+            try await page.show("https://video.invalid/watch/1", head: """
+                <meta http-equiv="Content-Security-Policy" content="style-src 'self'">
+                """)
+            controller.toggleMiniPlayer(nil)
+            try await eventually("the player fills the window", within: .seconds(5)) {
+                try await page.holds(.playerFillsViewport)
+            }
+        }
+    }
+
     /// The page is the same each time, so that only its address can tell the CSS to stay away.
     @Test(arguments: ["https://shop.invalid/ap/signin", "https://other.invalid/watch/1"])
     func aPageThatIsNotTheServicesOwnShowsAsItIs(address: String) async throws {
@@ -54,10 +68,12 @@ struct MiniPlayerTests {
         service.miniPlayerStylesheet = nil
         try await withPlayer(of: service) { controller, page in
             try await page.show("https://video.invalid/watch/1")
-            controller.toggleMiniPlayer(nil)
-            #expect(controller.mode == .mini)
-            #expect(try await page.holds(.playerIsItsOwnSize))
-            #expect(try await !page.holds(.restOfThePageIsHidden))
+            for mode in [PlayerMode.mini, .browser] {
+                controller.toggleMiniPlayer(nil)
+                #expect(controller.mode == mode)
+                #expect(try await page.holds(.playerIsItsOwnSize))
+                #expect(try await !page.holds(.restOfThePageIsHidden))
+            }
         }
     }
 
@@ -93,9 +109,10 @@ private enum PageFact: String {
 
 private extension WKWebView {
     /// Shows the tests' page under `address`, as though it had come from there.
-    func show(_ address: String) async throws {
+    func show(_ address: String, head: String = "") async throws {
         loadHTMLString("""
             <!doctype html>
+            \(head)
             <body style="margin: 40px">
             <div id="player" class="player:main" style="width: 100px; height: 50px"></div>
             <p id="comments">First!</p>

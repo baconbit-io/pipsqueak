@@ -28,6 +28,7 @@ struct LinkPolicyTests {
         let url = try #require(URL(string: link))
         #expect(LinkPolicy.destination(for: url, on: .youTube) == .defaultBrowser)
     }
+
     /// A Service may sign in on a site that has other uses, so its sign-in pages go by path too.
     @Test(arguments: [
         "https://video.invalid/watch/1",
