@@ -470,18 +470,30 @@ follows by hand before a release that changes the Extension, `BrowserExtension.s
 video that arrives.
 
 macOS learns that a copy of Pipsqueak claims the `pipsqueak` scheme when the copy is opened or
-registered, and a link opens in a copy that claims it, which need not be the one you just built.
-Build the app, and register it so that the scheme points at it:
+registered, and gives a link to one copy among those that claim it, which need not be the one you
+just built: a copy in Applications gets the links even while a build is running. Quit the copy you
+use, then build the app, take the claim from the copy in Applications, which leaves the app itself as
+it is, and register the build:
 
     ./scripts/bundle.sh debug
     lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+    "$lsregister" -u /Applications/Pipsqueak.app
     "$lsregister" -f build/Pipsqueak.app
     "$lsregister" -dump | grep -i pipsqueak
 
 The dump lists every copy of Pipsqueak that macOS knows of, each by its path, with a line of
-claimed schemes that holds `pipsqueak:` under each copy that claims it. About, under the icon in the
-menu bar, gives the commit of the copy that opened. When you are done, register the copy you use in
-the same way.
+claimed schemes that holds `pipsqueak:` under each copy that claims it. To see which one gets the
+links, send one that names no video, which every copy ignores:
+
+    open 'pipsqueak://open?url=https%3A%2F%2Fexample.com'
+
+About, under the icon in the menu bar, gives the commit of the copy that opened. Until you are done,
+leave the copy in Applications closed: opening it gives it the links back, and puts its own Extension
+in place of the build's where its own is newer.
+
+When you are done, quit the build, register the copy you use, with `-f` as above, and open it.
+Registering it is not enough: until it is opened, the dump has `launch-disabled` among its flags, and
+the links go to another build where macOS knows of one.
 
 Then add the Extension from the copy you built, with Install Browser Extension…, as the README's
 [Add the Extension](README.md#add-the-extension) tells, and try each of these:
