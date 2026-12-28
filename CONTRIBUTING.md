@@ -54,8 +54,9 @@ copy: see [Trying the Extension](#trying-the-extension).
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
 the address each comes out as, what holds for every Service in the list, the two modes and their
 window frames, a video arriving in the mini player, the mini player filled by a Service's CSS on the
-Service's own pages and on no others, the keyboard shortcuts, dragging the window by the bar, full
-screen, the menu bar icon with what About shows, and the checkbox in Settings. They cover the
+Service's own pages and on no others, the keyboard shortcuts, which of them Pipsqueak gets before the
+page and which after it, dragging the window by the bar, full screen, the menu bar icon with what
+About shows, and the checkbox in Settings. They cover the
 Extension's folder too: what Install Browser Extensionâ€¦ puts there and what its window says, and
 when a newer Pipsqueak puts its own Extension in place of the one there, all on folders of the
 test's own, and never on yours. They cover the updater as well: how versions compare, what the check
@@ -65,6 +66,10 @@ asks GitHub is set up. And they cover the install: where Pipsqueak can replace i
 cannot, each of its six steps and each way a download is refused, a swap that fails with the disk in
 each state macOS can leave it in, what the window says while an install is under way and when one
 fails, calling one off, what the shell that opens the new copy is handed, and a debug build's feed.
+
+A test's window never has the keyboard, so a test of who gets a key first, in `ShortcutTests.swift`,
+does what `NSApplication` would: it offers the key to the window, then to the menu, with the menu's
+commands aimed at the player. Its page takes every key it hears, as Netflix's player takes M.
 
 The updater is tested without GitHub, a browser or a window on screen. It is handed what it needs
 of the world as one value, `UpdaterSurroundings`, and a test hands it `UpdaterSurroundings.test`,
@@ -153,14 +158,14 @@ The app is all in `Sources/Pipsqueak`.
 | `PlayerMode.swift` | The modes themselves and where each first appears |
 | `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it |
 | `ControlBar.swift` | The bar: its buttons, its title, and dragging the window by it |
-| `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, and Esc out of full screen |
+| `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, Esc out of full screen, and offering a key held with Command to Pipsqueak's own shortcuts before the page gets it |
 | `Service.swift` | What a Service is: its name, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
 | `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
 | `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
 | `LinkPolicy.swift` | Which links stay in the player and which open in the default browser |
 | `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |
-| `MainMenu.swift` | The keyboard shortcuts, and the commands under the icon in the menu bar |
+| `MainMenu.swift` | The keyboard shortcuts, which of them are Pipsqueak's own and come before the page, which is all but the Edit commands, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
 | `MenuBarItem.swift` | The icon in the menu bar |
 | `AuxiliaryWindow.swift` | The window that About, Settings and the updater each open in, at the player's level so that the player does not cover it |
@@ -466,7 +471,8 @@ Then add the Extension from the copy you built, with Install Browser Extensionâ€
   as the reason for a workaround.
 - **Tests come with the change.** They use Swift Testing, and each is named for the behaviour it
   checks, like `eachModeComesBackToTheFrameItWasLeftIn`. A new shortcut goes in `MainMenu.swift` and
-  gets a case in `MainMenuTests.swift`. The Extension's tests use Node's own test runner, and are
+  gets a case in `MainMenuTests.swift`, and one in `ShortcutTests.swift` for whether it comes before
+  the page. The Extension's tests use Node's own test runner, and are
   named the same way, like `a Move carries on from the whole second it was in`.
 - **A Pipsqueak link keeps its meaning.** Bookmarklets, Shortcuts and scripts build
   `pipsqueak://open?url=<YouTube address>` themselves, and cannot be told of a change. A later

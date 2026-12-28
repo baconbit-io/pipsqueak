@@ -6,10 +6,12 @@ import WebKit
 /// first of its menus does show: it is the one under the icon in the menu bar.
 @MainActor
 enum MainMenu {
+    private static let editTitle = "Edit"
+
     static func make() -> NSMenu {
         let menu = NSMenu()
         menu.addItem(submenu("Pipsqueak", appItems()))
-        menu.addItem(submenu("Edit", [
+        menu.addItem(submenu(editTitle, [
             item("Undo", Selector(("undo:")), "z"),
             item("Redo", Selector(("redo:")), "Z"),
             .separator(),
@@ -46,6 +48,15 @@ enum MainMenu {
             .separator(),
             item("Quit Pipsqueak", #selector(NSApplication.terminate(_:)), "q"),
         ]
+    }
+
+    /// Performs the command of Pipsqueak's own that `keyDown` is the shortcut of, and answers whether
+    /// it did: not where there is none, nor where it is switched off, as Back is with nothing to go
+    /// back to. The Edit commands are left out. A page may have an undo or a copy of its own, so they
+    /// get only what the page leaves.
+    static func performOwnCommand(for keyDown: NSEvent) -> Bool {
+        let menus = NSApp.mainMenu?.items.compactMap(\.submenu) ?? []
+        return menus.contains { $0.title != editTitle && $0.performKeyEquivalent(with: keyDown) }
     }
 
     private static func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {

@@ -37,6 +37,13 @@ final class PlayerWebView: WKWebView {
     // (pause, pick a video) instead of only focusing the window.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+    // A key pressed with Command comes through here before the menu gets it, and WebKit gives it to
+    // the page, which can keep it: Netflix's player keeps M, and would mute on ⇧⌘M.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.contains(.command), MainMenu.performOwnCommand(for: event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
     // A key pressed without Command comes through here before the page gets it, whichever of the
     // page's frames has the keyboard. With Command it goes to the page as a key equivalent, so ⌘.
     // does not leave full screen.

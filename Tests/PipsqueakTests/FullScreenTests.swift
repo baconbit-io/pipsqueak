@@ -405,16 +405,21 @@ private extension WKWebView {
 }
 
 extension PlayerWindowController {
-    /// Presses Esc with the keyboard in the page, from where the window passes a key press on.
+    /// Presses Esc with the keyboard in the page.
     func pressEscape() throws {
+        try type("\u{1B}", keyCode: 53)
+    }
+
+    /// Presses a key on its own with the keyboard in the page, from where the window passes a key
+    /// press on. `characters` is what the key types.
+    func type(_ characters: String, keyCode: UInt16) throws {
         let window = try #require(window)
         // A window gives the page the keyboard when it shows, which in a test it never does.
         try #require(window.makeFirstResponder(webView))
-        let escape = "\u{1B}"
         window.sendEvent(try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: window.windowNumber, context: nil, characters: escape, charactersIgnoringModifiers: escape,
-            isARepeat: false, keyCode: 53
+            windowNumber: window.windowNumber, context: nil, characters: characters,
+            charactersIgnoringModifiers: characters, isARepeat: false, keyCode: keyCode
         )))
     }
 }
