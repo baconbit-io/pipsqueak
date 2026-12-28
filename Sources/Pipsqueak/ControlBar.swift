@@ -7,12 +7,26 @@ final class ControlBar: NSVisualEffectView {
     let closeButton = ControlBar.makeButton()
     let backButton = ControlBar.makeButton()
     let forwardButton = ControlBar.makeButton()
+    /// Has the name of the Service on show, and lists the Services to choose from.
+    let serviceButton = ControlBar.makeServiceButton()
     let modeButton = ControlBar.makeButton()
     private let titleLabel = NSTextField(labelWithString: "")
 
     var title: String {
         get { titleLabel.stringValue }
         set { titleLabel.stringValue = newValue }
+    }
+
+    /// The name of the Service on show.
+    var serviceName: String {
+        get { serviceButton.title }
+        set { serviceButton.setTitle(newValue) }
+    }
+
+    /// Whether the bar names the Service on show, with the list to choose another from.
+    var namesService: Bool {
+        get { !serviceButton.isHidden }
+        set { serviceButton.isHidden = !newValue }
     }
 
     /// Whether the pointer is over the bar right now.
@@ -40,7 +54,7 @@ final class ControlBar: NSVisualEffectView {
         titleLabel.setContentHuggingPriority(.init(1), for: .horizontal)
         titleLabel.setContentCompressionResistancePriority(.init(1), for: .horizontal)
 
-        let stack = NSStackView(views: [closeButton, backButton, forwardButton, titleLabel, modeButton])
+        let stack = NSStackView(views: [closeButton, backButton, forwardButton, serviceButton, titleLabel, modeButton])
         stack.spacing = 12
         stack.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -84,11 +98,31 @@ final class ControlBar: NSVisualEffectView {
         return hit is NSButton ? hit : self
     }
 
+    /// Puts `items`, one for each Service, in the list under the button that names the one on show.
+    func listServices(_ items: [NSMenuItem]) {
+        for item in items {
+            serviceButton.menu?.addItem(item)
+        }
+    }
+
     private static func makeButton() -> NSButton {
         let button = NSButton()
         button.isBordered = false
         button.refusesFirstResponder = true
         button.setContentHuggingPriority(.required, for: .horizontal)
+        return button
+    }
+
+    private static func makeServiceButton() -> NSPopUpButton {
+        // One that pulls down shows the title it is given, and not the item chosen last, which may be
+        // of a page that is yet to load, or that never does. AppKit takes that title from the first
+        // item, and leaves the item out of the list.
+        let button = NSPopUpButton(frame: .zero, pullsDown: true)
+        button.addItem(withTitle: "")
+        button.isBordered = false
+        button.refusesFirstResponder = true
+        button.font = .systemFont(ofSize: 11, weight: .medium)
+        button.toolTip = "Choose a Service"
         return button
     }
 }

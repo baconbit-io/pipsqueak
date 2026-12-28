@@ -230,7 +230,7 @@ func eventually(
             // The page can be between documents; ask again.
             lastError = error
         }
-        try await Task.sleep(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(25))
     }
     throw TimedOut(description: "Gave up waiting until \(outcome)" + (lastError.map { ": \($0)" } ?? ""))
 }

@@ -31,22 +31,29 @@ struct MainMenuTests {
         }
     }
 
-    @Test func menuUnderTheMenuBarIconOffersAboutCheckForUpdatesInstallBrowserExtensionSettingsAndQuit() throws {
-        let commands = MainMenu.appItems().filter { !$0.isSeparatorItem }
-        #expect(commands.map(\.title) == [
-            "About Pipsqueak", "Check for Updates…", "Install Browser Extension…", "Settings…", "Quit Pipsqueak",
+    @Test func menuUnderTheMenuBarIconOffersTheServicesAboveSettingsAndEveryCommandInItIsAnswered() throws {
+        // Started on a video, so that no Service's home page is asked for.
+        let player = PlayerWindowController(services: Service.all, arrivingVideo: .blankPage)
+        let menu = MenuBarItem.menu(for: player)
+        #expect(menu.items.map { $0.isSeparatorItem ? "-" : $0.title } == [
+            "About Pipsqueak", "Check for Updates…", "Install Browser Extension…", "-",
+            "YouTube", "Netflix", "-",
+            "Settings…", "-",
+            "Quit Pipsqueak",
         ])
-        // Of the five, About, Check for Updates… and Install Browser Extension… are chosen from the
-        // menu alone.
-        #expect(commands.map(\.keyEquivalent) == ["", "", "", ",", "q"])
+        // All but the last two are chosen from the menu alone.
+        let commands = menu.items.filter { !$0.isSeparatorItem }
+        #expect(commands.map(\.keyEquivalent) == ["", "", "", "", "", ",", "q"])
 
         // The menu is used from other apps, where the app and its delegate are all there is to
-        // answer a command, and a command that nobody answers is greyed out.
+        // answer a command that is sent to nobody in particular, and a command that nobody answers is
+        // greyed out.
         let app = NSApplication.shared
         let delegate = AppDelegate()
         for command in commands {
             let action = try #require(command.action)
-            #expect(app.responds(to: action) || delegate.responds(to: action), "\(command.title)")
+            let answers: [AnyObject] = command.target.map { [$0] } ?? [app, delegate]
+            #expect(answers.contains { $0.responds(to: action) }, "\(command.title)")
         }
     }
 
@@ -56,9 +63,7 @@ struct MainMenuTests {
         _ = NSApplication.shared
         let recorder = ActionRecorder()
         let menu = MainMenu.make()
-        for item in menu.items.flatMap({ $0.submenu?.items ?? [] }) {
-            item.target = recorder
-        }
+        menu.aimCommands(at: recorder)
         _ = menu.performKeyEquivalent(with: keyDown)
         return recorder.actions
     }
@@ -114,8 +119,18 @@ private final class Listener: NSObject {
     @objc func hear(_ sender: Any?) {}
 }
 
+extension NSMenu {
+    /// Has `target` answer every command of this main menu, in place of the responder chain, which
+    /// starts at the window that has the keyboard: in a test none has.
+    func aimCommands(at target: AnyObject) {
+        for item in items.flatMap({ $0.submenu?.items ?? [] }) {
+            item.target = target
+        }
+    }
+}
+
 /// Answers every action the menu can send, and remembers which ones it was sent.
-private final class ActionRecorder: NSObject {
+final class ActionRecorder: NSObject {
     private(set) var actions: [String] = []
 
     @objc func toggleMiniPlayer(_ sender: Any?) { actions.append(#function) }

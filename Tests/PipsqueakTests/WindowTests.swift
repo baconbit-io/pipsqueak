@@ -48,10 +48,7 @@ struct WindowTests {
         let closes = CloseRecorder()
         window.delegate = closes
         let menu = MainMenu.make()
-        // In place of the responder chain, which leads to the window that has the keyboard.
-        for item in menu.items.flatMap({ $0.submenu?.items ?? [] }) {
-            item.target = window
-        }
+        menu.aimCommands(at: window)
 
         let keyDown = try #require(try KeyPress(key: "w").keyDowns().first)
         _ = menu.performKeyEquivalent(with: keyDown)

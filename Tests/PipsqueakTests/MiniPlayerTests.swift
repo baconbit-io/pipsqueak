@@ -6,6 +6,7 @@ import WebKit
 /// The Mini player on pages of a Service the tests made up, which need no network: each is loaded
 /// from a string, under an address that leads nowhere. `LiveYouTubeTests` checks YouTube's.
 @MainActor
+@Suite(.serialized)
 struct MiniPlayerTests {
     @Test func theVideoFillsTheWindowInTheMiniPlayerAndIsBackInThePageInBrowserMode() async throws {
         try await withPlayer(of: .madeUp) { controller, page in
@@ -40,7 +41,7 @@ struct MiniPlayerTests {
                 <meta http-equiv="Content-Security-Policy" content="style-src 'self'">
                 """)
             controller.toggleMiniPlayer(nil)
-            try await eventually("the player fills the window", within: .seconds(5)) {
+            try await eventually("the player fills the window") {
                 try await page.holds(.playerFillsViewport)
             }
         }

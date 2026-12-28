@@ -2,10 +2,16 @@ import Foundation
 
 /// A video site the Player can show: everything the app knows about it, in one value that the rest
 /// of the app reads. Each Service is defined in a file of its own, as `YouTube.swift` defines YouTube.
-struct Service: Sendable {
+struct Service: Sendable, Identifiable {
     /// The name the user knows it by.
     var name: String
-    /// The page the Player opens on.
+    /// The name it goes by in the app's defaults, which hold the Service last on show. It is fixed once
+    /// a version ships with it, whatever becomes of `name`: under another, everyone whose last Service
+    /// this was would find Pipsqueak open on YouTube.
+    var storedName: String
+    /// What the app tells Services apart by.
+    var id: String { storedName }
+    /// The page the Player opens on, and goes to when the Service is chosen.
     var home: URL
     /// The domains whose pages are the Service's own, on their subdomains as well.
     var domains: [String]
@@ -26,8 +32,9 @@ struct Service: Sendable {
     /// the link is not one of the Service's videos. Without it the Service takes no Pipsqueak links.
     var video: @Sendable (URL) -> URL? = { _ in nil }
 
-    /// Every Service, in the order they are to be shown.
-    static let all: [Service] = [.youTube]
+    /// Every Service, in the order they are to be shown. Pipsqueak opens on the first until it has
+    /// another to come back to.
+    static let all: [Service] = [.youTube, .netflix]
 
     /// Pages on another site that belong to a Service's sign-in.
     struct SignInPage: Sendable {

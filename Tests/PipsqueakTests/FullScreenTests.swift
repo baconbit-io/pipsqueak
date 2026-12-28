@@ -6,6 +6,7 @@ import WebKit
 /// Full screen within the window, on a page of the tests' own that needs no network.
 /// `LiveYouTubeTests` checks it with YouTube's player.
 @MainActor
+@Suite(.serialized)
 struct FullScreenTests {
     @Test func elementInFullScreenHasTheWholeWindow() async throws {
         try await withStagePage { controller, page in
@@ -38,7 +39,7 @@ struct FullScreenTests {
             try await eventually("the page is in full screen") { controller.pageIsFullScreen }
 
             try controller.pressEscape()
-            try await eventually("the page has left full screen", within: .seconds(5)) { !controller.pageIsFullScreen }
+            try await eventually("the page has left full screen") { !controller.pageIsFullScreen }
             #expect(try await page.holds(.nothingIsInFullScreen))
             #expect(try await page.holds(.pageSawNoKey))
         }
@@ -48,7 +49,7 @@ struct FullScreenTests {
     @Test func escapeOutOfFullScreenGoesToThePage() async throws {
         try await withStagePage { controller, page in
             try controller.pressEscape()
-            try await eventually("the page gets the key", within: .seconds(5)) { try await page.holds(.pageSawEscape) }
+            try await eventually("the page gets the key") { try await page.holds(.pageSawEscape) }
         }
     }
 
@@ -83,6 +84,36 @@ struct FullScreenTests {
             }
             #expect(!controller.pageIsFullScreen)
         }
+    }
+
+    /// As in a browser, a page that is left leaves full screen. WebKit may keep the page as it is then,
+    /// for Back to return to, whichever site it was left for.
+    @Test(arguments: ["videos.localhost", "shows.localhost"])
+    func backReturnsToAPageOutOfFullScreenThatEscapeStillTakesOutOfIt(leftFor host: String) async throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+        let sites = try await LocalSites()
+        defer { sites.close() }
+        let controller = PlayerWindowController(services: [.videos, .shows])
+        defer { controller.close() }
+        let page = controller.webView
+        try await sites.show("videos.localhost", "/watch/1", in: page)
+        let enter = "document.getElementById('videos').requestFullscreen()"
+        try await page.run(enter)
+        try await eventually("the page is in full screen") { controller.pageIsFullScreen }
+
+        try await sites.show(host, "/", in: page)
+        page.goBack()
+        let left = try sites.address("videos.localhost", "/watch/1")
+        try await eventually("the page is back") { try await page.shows(left) }
+        #expect(try await page.holds(.nothingIsInFullScreen))
+        #expect(!controller.pageIsFullScreen)
+
+        try await page.run(enter)
+        try await eventually("the page is in full screen again") { controller.pageIsFullScreen }
+        try controller.pressEscape()
+        try await eventually("the page has left full screen") { !controller.pageIsFullScreen }
+        #expect(try await page.holds(.nothingIsInFullScreen))
     }
 
     /// As in a browser, taking the element in full screen out of the document leaves full screen,
@@ -152,7 +183,7 @@ struct FullScreenTests {
 
             try await page.run("framed.requestFullscreen()")
             try await eventually("the page is in full screen") { controller.pageIsFullScreen }
-            try await eventually("the frame's page has the whole window", within: .seconds(5)) {
+            try await eventually("the frame's page has the whole window") {
                 try await page.holds(.framedPageHasTheViewport)
             }
         }
@@ -233,8 +264,7 @@ struct FullScreenTests {
     /// In the mini player the bar floats already. Full screen moves nothing, so the bar has no reason to show.
     @Test func fullScreenInTheMiniPlayerLeavesTheBarFaded() async throws {
         try await withStagePage { controller, page in
-            let content = try #require(controller.window?.contentView)
-            let bar = try #require(content.subviews.compactMap { $0 as? ControlBar }.first)
+            let bar = try controller.controlBar
             controller.toggleMiniPlayer(nil)
             controller.mouseExited(with: try pointerLeaving(controller))
             try #require(bar.alphaValue == 0)
@@ -246,6 +276,39 @@ struct FullScreenTests {
             try await page.run("document.exitFullscreen()")
             try await eventually("the page has left full screen") { !controller.pageIsFullScreen }
             #expect(bar.alphaValue == 0)
+        }
+    }
+
+    /// The bar names the Service on show only where it is docked above the page, so that over a video no
+    /// more shows than its other buttons and its title.
+    @Test func theServicesNameIsOnTheBarOnlyWhileTheBarIsDocked() async throws {
+        try await withStagePage { controller, page in
+            let service = try controller.controlBar.serviceButton
+            #expect(!service.isHidden)
+
+            try await page.run("stage.requestFullscreen()")
+            try await eventually("the page is in full screen in Browser mode") { controller.pageIsFullScreen }
+            #expect(service.isHidden)
+            try await page.run("document.exitFullscreen()")
+            try await eventually("the page has left full screen") { !controller.pageIsFullScreen }
+            #expect(!service.isHidden)
+
+            controller.toggleMiniPlayer(nil)
+            #expect(service.isHidden)
+            try await page.run("stage.requestFullscreen()")
+            try await eventually("the page is in full screen in the mini player") { controller.pageIsFullScreen }
+            #expect(service.isHidden)
+
+            // Each of the two keeps the bar over the video by itself.
+            controller.toggleMiniPlayer(nil)
+            #expect(service.isHidden)
+            controller.toggleMiniPlayer(nil)
+            try await page.run("document.exitFullscreen()")
+            try await eventually("the page has left full screen in the mini player") { !controller.pageIsFullScreen }
+            #expect(service.isHidden)
+
+            controller.toggleMiniPlayer(nil)
+            #expect(!service.isHidden)
         }
     }
 
@@ -405,16 +468,21 @@ private extension WKWebView {
 }
 
 extension PlayerWindowController {
-    /// Presses Esc with the keyboard in the page, from where the window passes a key press on.
+    /// Presses Esc with the keyboard in the page.
     func pressEscape() throws {
+        try type("\u{1B}", keyCode: 53)
+    }
+
+    /// Presses a key on its own with the keyboard in the page, from where the window passes a key
+    /// press on. `characters` is what the key types.
+    func type(_ characters: String, keyCode: UInt16) throws {
         let window = try #require(window)
         // A window gives the page the keyboard when it shows, which in a test it never does.
         try #require(window.makeFirstResponder(webView))
-        let escape = "\u{1B}"
         window.sendEvent(try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: window.windowNumber, context: nil, characters: escape, charactersIgnoringModifiers: escape,
-            isARepeat: false, keyCode: 53
+            windowNumber: window.windowNumber, context: nil, characters: characters,
+            charactersIgnoringModifiers: characters, isARepeat: false, keyCode: keyCode
         )))
     }
 }

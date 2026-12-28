@@ -1,23 +1,26 @@
 import WebKit
 
-/// The web view that shows the Service.
+/// The web view that shows the Services' pages.
 final class PlayerWebView: WKWebView {
     /// Hears the page enter and leave full screen. See `FullScreenPage`.
     let fullScreen: FullScreenListener
     /// Offered Esc before the page gets it, and answers whether it took the key from the page.
     var takesEscape: () -> Bool = { false }
 
-    /// `miniPlayerStylesheet` is the Service's CSS for the Mini player, where it has any.
-    init(miniPlayerStylesheet: String? = nil) {
+    /// Every page gets the CSS that `services` have for the Mini player, for `MiniPlayerPage` to apply.
+    init(services: [Service] = []) {
         let configuration = WKWebViewConfiguration()
         // Opening a video is the request to play it.
         configuration.mediaTypesRequiringUserActionForPlayback = []
+        // A new window opens in the Default browser, so a page may ask for one only when it is clicked,
+        // as in Safari. Left on, an ad could open its site there by itself.
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         // Completes the user agent into Safari's. Without it Google turns the sign-in away as coming
         // from an embedded web view.
         let os = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Safari/605.1.15"
-        if let miniPlayerStylesheet {
-            configuration.userContentController.addUserScript(MiniPlayerPage.script(adding: miniPlayerStylesheet))
+        for script in services.compactMap(MiniPlayerPage.script(addingStylesheetOf:)) {
+            configuration.userContentController.addUserScript(script)
         }
         fullScreen = FullScreenPage.install(in: configuration.userContentController)
         super.init(frame: .zero, configuration: configuration)
@@ -36,6 +39,13 @@ final class PlayerWebView: WKWebView {
     // The player is usually clicked while another app is active; that click should reach the page
     // (pause, pick a video) instead of only focusing the window.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    // A key pressed with Command comes through here before the menu gets it, and WebKit gives it to
+    // the page, which can keep it: Netflix's player keeps M, and would mute on ⇧⌘M.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.contains(.command), MainMenu.performOwnCommand(for: event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
 
     // A key pressed without Command comes through here before the page gets it, whichever of the
     // page's frames has the keyboard. With Command it goes to the page as a key equivalent, so ⌘.

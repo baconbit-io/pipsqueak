@@ -28,8 +28,22 @@ struct ServiceTests {
         }
     }
 
+    /// The Player goes by a page's address to tell which Service is on show.
+    @Test(arguments: Service.all)
+    func noOtherServiceTakesItsPagesForItsOwn(_ service: Service) throws {
+        for address in try [service.home] + service.domains.map({ try #require(URL(string: "https://\($0)/")) }) {
+            #expect(Service.all.filter { $0.owns(address) }.map(\.name) == [service.name], "\(address)")
+        }
+    }
+
+    /// The user tells Services apart by their names.
     @Test func noTwoServicesGoByTheSameName() {
         #expect(Set(Service.all.map(\.name)).count == Service.all.count)
+    }
+
+    /// The Player tells Services apart by it, and so does Pipsqueak when it opens again.
+    @Test func noTwoServicesAreStoredUnderTheSameName() {
+        #expect(Set(Service.all.map(\.storedName)).count == Service.all.count)
     }
 }
 
@@ -42,6 +56,7 @@ extension Service {
     /// `.invalid` ever leads anywhere, so nothing a test does with it can reach the network.
     static let madeUp = Service(
         name: "Made up",
+        storedName: "made-up",
         home: .blankPage,
         domains: ["video.invalid"],
         pathsLeadingAway: ["/away"],

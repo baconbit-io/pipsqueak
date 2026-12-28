@@ -2,9 +2,11 @@ import AppKit
 
 /// The window's content: the page, with the control bar docked above it or floating over its top edge.
 final class PlayerContentView: NSView {
+    private let bar: ControlBar
     private let pageBelowBar: NSLayoutConstraint
 
-    init(bar: NSView, page: NSView) {
+    init(bar: ControlBar, page: NSView) {
+        self.bar = bar
         pageBelowBar = page.topAnchor.constraint(equalTo: bar.bottomAnchor)
         super.init(frame: .zero)
 
@@ -40,8 +42,12 @@ final class PlayerContentView: NSView {
     }
 
     /// Whether the bar floats over the page, which then has the whole window, or is docked above it.
+    /// It names the Service on show only where it is docked: over a video, as little shows as can.
     var barFloats: Bool {
         get { !pageBelowBar.isActive }
-        set { pageBelowBar.isActive = !newValue }
+        set {
+            pageBelowBar.isActive = !newValue
+            bar.namesService = !newValue
+        }
     }
 }

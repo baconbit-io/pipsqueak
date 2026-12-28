@@ -3,13 +3,15 @@ import WebKit
 
 /// The app's keyboard shortcuts. As an agent app Pipsqueak shows no menu bar, but AppKit still
 /// matches key presses against the main menu, so this is where the shortcuts are declared. The
-/// first of its menus does show: it is the one under the icon in the menu bar.
+/// commands of the first of its menus do show, under the icon in the menu bar, with the Services.
 @MainActor
 enum MainMenu {
+    private static let editTitle = "Edit"
+
     static func make() -> NSMenu {
         let menu = NSMenu()
         menu.addItem(submenu("Pipsqueak", appItems()))
-        menu.addItem(submenu("Edit", [
+        menu.addItem(submenu(editTitle, [
             item("Undo", Selector(("undo:")), "z"),
             item("Redo", Selector(("redo:")), "Z"),
             .separator(),
@@ -34,18 +36,31 @@ enum MainMenu {
         return menu
     }
 
-    /// The commands of the app itself, which the menu under the icon in the menu bar offers too.
-    /// Each use needs items of its own, as an item goes in one menu only.
-    static func appItems() -> [NSMenuItem] {
+    /// The commands of the app itself, which the menu under the icon in the menu bar offers too. Each use
+    /// needs items of its own, as an item goes in one menu only.
+    ///
+    /// That menu also has `services`, the items that choose a Service, in a group above Settings…. They
+    /// have no shortcuts, so the main menu, which nobody sees, does without them.
+    static func appItems(services: [NSMenuItem] = []) -> [NSMenuItem] {
         [
             item("About Pipsqueak", #selector(AppDelegate.showAbout(_:)), ""),
             item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)), ""),
             item("Install Browser Extension…", #selector(AppDelegate.installBrowserExtension(_:)), ""),
             .separator(),
+        ] + (services.isEmpty ? [] : services + [.separator()]) + [
             item("Settings…", #selector(AppDelegate.showSettings(_:)), ","),
             .separator(),
             item("Quit Pipsqueak", #selector(NSApplication.terminate(_:)), "q"),
         ]
+    }
+
+    /// Performs the command of Pipsqueak's own that `keyDown` is the shortcut of, and answers whether
+    /// it did: not where there is none, nor where it is switched off, as Back is with nothing to go
+    /// back to. The Edit commands are left out. A page may have an undo or a copy of its own, so they
+    /// get only what the page leaves.
+    static func performOwnCommand(for keyDown: NSEvent) -> Bool {
+        let menus = NSApp.mainMenu?.items.compactMap(\.submenu) ?? []
+        return menus.contains { $0.title != editTitle && $0.performKeyEquivalent(with: keyDown) }
     }
 
     private static func submenu(_ title: String, _ items: [NSMenuItem]) -> NSMenuItem {

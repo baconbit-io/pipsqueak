@@ -71,6 +71,9 @@ struct PipsqueakLinkTests {
         "ftp://www.youtube.com/watch?v=jNQXAC9IVRw",
         "file:///watch?v=jNQXAC9IVRw",
         "javascript:alert(1)//www.youtube.com/watch?v=jNQXAC9IVRw",
+        // Netflix, whose videos no link asks for yet.
+        "https://www.netflix.com/watch/80057281",
+        "https://www.netflix.com/title/80057281",
         // Somewhere else, under a YouTube address.
         "https://someone@www.youtube.com/watch?v=jNQXAC9IVRw",
         "https://www.youtube.com:8443/watch?v=jNQXAC9IVRw",

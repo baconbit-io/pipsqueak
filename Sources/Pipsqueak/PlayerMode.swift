@@ -2,7 +2,7 @@ import AppKit
 
 /// The two shapes the player window takes.
 enum PlayerMode: String, CaseIterable {
-    /// A small browser for the Service: the control bar sits above the page.
+    /// A small browser for the Service on show: the control bar sits above the page.
     case browser
     /// A bare video surface: the video fills the window and the control bar shows only under the pointer.
     case mini
