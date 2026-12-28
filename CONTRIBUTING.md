@@ -85,6 +85,9 @@ that no browser opens. A Player with every Service in the list, YouTube and Netf
 blank page as though a video had arrived, and a test chooses neither: a home page of theirs would go
 over the network.
 
+A suite whose tests each open a page is marked `.serialized`, to open one at a time. All at once,
+they are more than GitHub's runner keeps up with, and some give up waiting.
+
 Every test makes its Player with an initializer of the tests' own, in
 `PlayerWindowControllerTests.swift`. It sets `bringForward`, so that choosing a Service does not show
 the player on your screen and take the keyboard from you. The Player keeps the Service last on show

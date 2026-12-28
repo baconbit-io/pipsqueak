@@ -5,6 +5,7 @@ import WebKit
 
 /// The Service Pipsqueak opens on, which is the one it last showed, kept in defaults of each test's own.
 @MainActor
+@Suite(.serialized)
 struct LastServiceTests {
     // MARK: Every Service in the list
 

@@ -6,6 +6,7 @@ import WebKit
 /// Full screen within the window, on a page of the tests' own that needs no network.
 /// `LiveYouTubeTests` checks it with YouTube's player.
 @MainActor
+@Suite(.serialized)
 struct FullScreenTests {
     @Test func elementInFullScreenHasTheWholeWindow() async throws {
         try await withStagePage { controller, page in
@@ -38,7 +39,7 @@ struct FullScreenTests {
             try await eventually("the page is in full screen") { controller.pageIsFullScreen }
 
             try controller.pressEscape()
-            try await eventually("the page has left full screen", within: .seconds(5)) { !controller.pageIsFullScreen }
+            try await eventually("the page has left full screen") { !controller.pageIsFullScreen }
             #expect(try await page.holds(.nothingIsInFullScreen))
             #expect(try await page.holds(.pageSawNoKey))
         }
@@ -48,7 +49,7 @@ struct FullScreenTests {
     @Test func escapeOutOfFullScreenGoesToThePage() async throws {
         try await withStagePage { controller, page in
             try controller.pressEscape()
-            try await eventually("the page gets the key", within: .seconds(5)) { try await page.holds(.pageSawEscape) }
+            try await eventually("the page gets the key") { try await page.holds(.pageSawEscape) }
         }
     }
 
@@ -109,9 +110,9 @@ struct FullScreenTests {
         #expect(!controller.pageIsFullScreen)
 
         try await page.run(enter)
-        try await eventually("the page is in full screen again", within: .seconds(5)) { controller.pageIsFullScreen }
+        try await eventually("the page is in full screen again") { controller.pageIsFullScreen }
         try controller.pressEscape()
-        try await eventually("the page has left full screen", within: .seconds(5)) { !controller.pageIsFullScreen }
+        try await eventually("the page has left full screen") { !controller.pageIsFullScreen }
         #expect(try await page.holds(.nothingIsInFullScreen))
     }
 
@@ -182,7 +183,7 @@ struct FullScreenTests {
 
             try await page.run("framed.requestFullscreen()")
             try await eventually("the page is in full screen") { controller.pageIsFullScreen }
-            try await eventually("the frame's page has the whole window", within: .seconds(5)) {
+            try await eventually("the frame's page has the whole window") {
                 try await page.holds(.framedPageHasTheViewport)
             }
         }

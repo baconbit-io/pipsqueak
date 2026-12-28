@@ -6,6 +6,7 @@ import WebKit
 /// Who gets a key press first, Pipsqueak or the page, on a page that takes every key it hears, as
 /// Netflix's player takes M. `MainMenuTests` checks which command each shortcut is.
 @MainActor
+@Suite(.serialized)
 struct ShortcutTests {
     @Test func miniPlayerShortcutSwitchesModesWithoutThePageHearingIt() async throws {
         try await withPageThatTakesEveryKey { controller in
@@ -121,7 +122,7 @@ private extension PlayerWindowController {
     func keysHeardByThePage() async throws -> [String] {
         try type("0", keyCode: 29)
         var heard: [String] = []
-        try await eventually("the page hears the last key", within: .seconds(5)) {
+        try await eventually("the page hears the last key") {
             heard = try #require(try await webView.evaluateJavaScript("heard") as? [String])
             return heard.last == "0"
         }
