@@ -3,7 +3,7 @@ import Testing
 import WebKit
 @testable import Pipsqueak
 
-/// Checks the mini player against the real YouTube, whose markup `MiniPlayerPage` depends on, and
+/// Checks the mini player against the real YouTube, whose markup its stylesheet depends on, and
 /// full screen against YouTube's player, which `FullScreenPage` has to satisfy.
 /// It needs the network, so it only runs on request:
 ///
@@ -117,7 +117,7 @@ struct LiveYouTubeTests {
     ) async throws {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
-        let controller = PlayerWindowController(home: .blankPage)
+        let controller = PlayerWindowController(service: .youTube.openingOnABlankPage)
         defer { controller.close() }
         let page = controller.webView
         page.configuration.userContentController.addUserScript(.silencingAllMedia)

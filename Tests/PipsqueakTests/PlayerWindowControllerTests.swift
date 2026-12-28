@@ -8,7 +8,7 @@ struct PlayerWindowControllerTests {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
 
-        let controller = PlayerWindowController(home: .blankPage)
+        let controller = PlayerWindowController(service: .madeUp)
         let window = try #require(controller.window)
         let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
         #expect(controller.mode == .browser)
@@ -33,7 +33,7 @@ struct PlayerWindowControllerTests {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
 
-        let controller = PlayerWindowController(home: .blankPage)
+        let controller = PlayerWindowController(service: .madeUp)
         let window = try #require(controller.window)
         let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
         let miniFrame = NSRect(x: screen.minX + 10, y: screen.minY + 30, width: 320, height: 180)
@@ -55,7 +55,7 @@ struct PlayerWindowControllerTests {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
 
-        let controller = PlayerWindowController(home: .blankPage)
+        let controller = PlayerWindowController(service: .madeUp)
         let window = try #require(controller.window)
         let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
         controller.toggleMiniPlayer(nil)
@@ -72,7 +72,7 @@ struct PlayerWindowControllerTests {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
 
-        let controller = PlayerWindowController(home: .blankPage, arrivingVideo: .blankPage)
+        let controller = PlayerWindowController(service: .madeUp, arrivingVideo: .blankPage)
         let window = try #require(controller.window)
         let screen = try #require(window.screen ?? NSScreen.main).visibleFrame
         #expect(controller.mode == .mini)
@@ -80,6 +80,17 @@ struct PlayerWindowControllerTests {
 
         controller.toggleMiniPlayer(nil)
         #expect(window.frame == PlayerMode.browser.defaultFrame(in: screen))
+    }
+
+    @Test func aPlayerOpensOnTheHomePageOfItsServiceUnlessAVideoArrivedFirst() throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+        var service = Service.madeUp
+        service.home = try #require(URL(string: "about:blank#home"))
+        let video = try #require(URL(string: "about:blank#video"))
+
+        #expect(PlayerWindowController(service: service).webView.url == service.home)
+        #expect(PlayerWindowController(service: service, arrivingVideo: video).webView.url == video)
     }
 
     @Test func modeButtonSaysWhatPressingItDoes() {

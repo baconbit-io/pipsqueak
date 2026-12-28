@@ -5,12 +5,14 @@ import WebKit
 
 /// Runs the player window: arranges the control bar and the page for the current mode, gives each
 /// mode its own window frame, gives a page in full screen the whole window until Esc, reveals the bar
-/// under the pointer, and keeps navigation on YouTube.
+/// under the pointer, and keeps navigation on the Service.
 final class PlayerWindowController: NSWindowController {
     /// How long the bar stays once the pointer rests, while it floats over the video.
     private static let barLinger: TimeInterval = 2.5
     private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "player")
 
+    /// The Service the Player shows.
+    private let service: Service
     let webView = PlayerWebView()
     private let bar = ControlBar()
     private let content: PlayerContentView
@@ -26,9 +28,11 @@ final class PlayerWindowController: NSWindowController {
     /// The bar floats over the page, and fades when the pointer rests, while the video has the whole window.
     private var barFloats: Bool { mode == .mini || pageIsFullScreen }
 
-    /// Opens on `home` in Browser mode, or, given a video that came in a Pipsqueak link before the
-    /// Player was there, on that video in the Mini player, without loading `home` first.
-    init(home: URL = URL(string: "https://www.youtube.com/")!, arrivingVideo: URL? = nil) {
+    /// Opens on the home page of `service` in Browser mode, or, given a video that came in a
+    /// Pipsqueak link before the Player was there, on that video in the Mini player, without loading
+    /// the home page first.
+    init(service: Service, arrivingVideo: URL? = nil) {
+        self.service = service
         content = PlayerContentView(bar: bar, page: webView)
         let window = PlayerWindow()
         window.contentView = content
@@ -48,7 +52,7 @@ final class PlayerWindowController: NSWindowController {
         ))
         if arrivingVideo != nil { mode = .mini }
         applyModeToWindow()
-        webView.load(URLRequest(url: arrivingVideo ?? home))
+        webView.load(URLRequest(url: arrivingVideo ?? service.home))
     }
 
     @available(*, unavailable)
@@ -122,6 +126,20 @@ final class PlayerWindowController: NSWindowController {
         }
     }
 
+    /// Gives the page that has just arrived the Service's CSS for the Mini player, unless the page is
+    /// somebody else's, such as one the Service signs in through.
+    private func addMiniPlayerStylesheet() {
+        guard let stylesheet = service.miniPlayerStylesheet, let page = webView.url, service.owns(page) else { return }
+        // Handed over as an argument, the CSS arrives as it was written, whatever it holds.
+        webView.callAsyncJavaScript(
+            MiniPlayerPage.addingStylesheet, arguments: ["stylesheet": stylesheet], in: nil, in: .page
+        ) { result in
+            if case .failure(let error) = result {
+                Self.log.error("Could not give the page its stylesheet: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
     // MARK: Full screen
 
     /// Takes the page out of full screen, and answers whether it was in it. This is what Esc does
@@ -191,13 +209,14 @@ extension PlayerWindowController: WKNavigationDelegate {
         guard navigationAction.navigationType == .linkActivated,
               navigationAction.targetFrame?.isMainFrame == true,
               let url = navigationAction.request.url,
-              LinkPolicy.destination(for: url) == .defaultBrowser
+              LinkPolicy.destination(for: url, on: service) == .defaultBrowser
         else { return .allow }
         NSWorkspace.shared.open(url)
         return .cancel
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        addMiniPlayerStylesheet()
         // A new document starts out without the mode's class on its root element, and out of full screen.
         applyModeToPage()
         pageIsFullScreen = false
@@ -217,7 +236,7 @@ extension PlayerWindowController: WKNavigationDelegate {
 }
 
 extension PlayerWindowController: WKUIDelegate {
-    /// Links that ask for a new window: there is only this one, so YouTube's open here and the rest in the Default browser.
+    /// Links that ask for a new window: there is only this one, so the Service's open here and the rest in the Default browser.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
@@ -225,7 +244,7 @@ extension PlayerWindowController: WKUIDelegate {
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         guard let url = navigationAction.request.url else { return nil }
-        switch LinkPolicy.destination(for: url) {
+        switch LinkPolicy.destination(for: url, on: service) {
         case .player: webView.load(navigationAction.request)
         case .defaultBrowser: NSWorkspace.shared.open(url)
         }
