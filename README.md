@@ -370,6 +370,8 @@ the live check above says so. No check watches Netflix's, as that takes an accou
 - A Move of a Netflix title takes the title and its time, and not the language, the subtitles, the
   speed or the profile it plays in.
 - Protected video, such as Netflix's, shows black in screenshots and recordings.
+- Netflix sounds as it does in Safari, and can be quieter than in Chrome or Brave: it gives Safari's
+  engine, which Pipsqueak runs on, a different soundtrack.
 - Full screen never covers the display. For that, make the window as large as the display.
 - A mode's window position is saved when you switch modes and when you quit, so a force-quit loses
   the last move.
