@@ -7,12 +7,12 @@ import WebKit
 extension Service {
     /// Two Services whose pages `LocalSites` answers for.
     static let videos = Service(
-        name: "Videos", home: .blankPage, domains: ["videos.localhost"],
+        name: "Videos", storedName: "videos", home: .blankPage, domains: ["videos.localhost"],
         signInPages: [SignInPage(host: "accounts.localhost", path: "/videos")],
         miniPlayerStylesheet: filling("#videos")
     )
     static let shows = Service(
-        name: "Shows", home: .blankPage, domains: ["shows.localhost"],
+        name: "Shows", storedName: "shows", home: .blankPage, domains: ["shows.localhost"],
         signInPages: [SignInPage(host: "accounts.localhost", path: "/shows")],
         miniPlayerStylesheet: filling("#shows")
     )
@@ -50,6 +50,8 @@ final class LocalSites {
 
     /// Whether a request gets an answer. A page that gets none fails to load.
     var answer = true
+    /// The path of each request that came, in the order they came.
+    private(set) var requestedPaths: [String] = []
     private let listener: NWListener
 
     init() async throws {
@@ -72,6 +74,15 @@ final class LocalSites {
         return url
     }
 
+    /// `services`, with the home page of each at `/home` on the first of its domains.
+    func withHomePages(_ services: [Service]) throws -> [Service] {
+        try services.map { service in
+            var service = service
+            service.home = try address(service.domains[0], "/home")
+            return service
+        }
+    }
+
     /// Loads `path` on `host` in `page`, and waits until it is there.
     func show(_ host: String, _ path: String, in page: WKWebView) async throws {
         let address = try address(host, path)
@@ -87,9 +98,11 @@ final class LocalSites {
         connection.start(queue: .main)
         connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] request, _, _, _ in
             MainActor.assumeIsolated {
-                guard let self, self.answer, let request else { return connection.cancel() }
+                guard let self, let request else { return connection.cancel() }
                 // A request starts with a line such as "GET /watch/1 HTTP/1.1".
                 let path = String(decoding: request, as: UTF8.self).split(separator: " ").dropFirst().first ?? ""
+                self.requestedPaths.append(String(path))
+                guard self.answer else { return connection.cancel() }
                 let status = path.hasPrefix("/moved/")
                     ? "302 Found\r\nLocation: \(path.dropFirst("/moved".count))"
                     : "200 OK\r\nContent-Type: text/html"

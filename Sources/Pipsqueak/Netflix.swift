@@ -6,6 +6,7 @@ import Foundation
 extension Service {
     static let netflix = Service(
         name: "Netflix",
+        storedName: "netflix",
         home: URL(string: "https://www.netflix.com/")!,
         domains: ["netflix.com"]
     )
