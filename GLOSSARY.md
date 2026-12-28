@@ -40,11 +40,12 @@ need not be the Browser a video comes from.
 _Avoid_: the browser, when the default one is meant
 
 **Extension**:
-Pipsqueak's companion in the Browser: it starts a Move, or opens a YouTube link in the Player.
+Pipsqueak's companion in the Browser: it starts a Move, or opens a link to a Service's video in the
+Player.
 _Avoid_: plugin, add-on
 
 **Pipsqueak link**:
-A `pipsqueak://` link that asks the Player to show a YouTube video: the way the Extension, or
+A `pipsqueak://` link that asks the Player to show a Service's video: the way the Extension, or
 anything else, reaches it.
 _Avoid_: deep link, URL scheme, protocol
 

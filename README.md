@@ -142,15 +142,24 @@ is, in either mode. While it does, the control bar shows and fades as in the min
 
 ## Move to Pipsqueak
 
-The Extension, for Chrome, Brave or Edge, takes the YouTube video playing in a tab into Pipsqueak.
-It needs Pipsqueak 0.4.0 or later, and works with YouTube only.
+The Extension, for Chrome, Brave or Edge, takes the YouTube video or the Netflix title playing in a
+tab into Pipsqueak. It needs Pipsqueak 0.4.0 or later, and a version later than 0.5.0 for Netflix.
 
-On a YouTube page where a video plays, click Move to Pipsqueak, the mouse in the browser's toolbar,
-or press ⌥⇧P. The video pauses in the tab and carries on in the mini player from the same second,
-with its playlist: that is a Move. It plays when it arrives, even if you had paused it, and the tab
-stays open on its page, with the description and the comments. A Move works on a watch page, on
-YouTube's own small player in the corner while you browse its home page or its search, and on a
-Short, which fills the mini player like any other video. A live stream arrives at the live point.
+On a page where one plays, click Move to Pipsqueak, the mouse in the browser's toolbar, or press
+⌥⇧P. The video pauses in the tab and carries on in the mini player from the same second: that is a
+Move. It plays when it arrives, even if you had paused it, and plays again from the start if it had
+ended. The tab stays open on its page.
+
+**On YouTube,** a Move brings the video's playlist along. It works on a watch page, on YouTube's own
+small player in the corner while you browse its home page or its search, and on a Short, which fills
+the mini player like any other video. A live stream arrives at the live point.
+
+**On Netflix,** a Move works on the page that plays a title, and not on the previews that play while
+you browse. Sign in to Netflix in Pipsqueak first: until you do, Netflix shows its page about the
+title there, and not the title. The title plays in the profile chosen in Pipsqueak, whichever one the
+tab is in. If Netflix is still loading the title when you click, Netflix decides where it starts. A
+Move may be off during an ad, whose time may be taken for the title's, and on a live event, which may
+not arrive at the live point: nobody has tried either yet.
 
 If Pipsqueak is not running, the click opens it on the video, with no home page first, whichever
 service it last showed. If it is, the video takes the place of whatever was showing, without asking,
@@ -158,17 +167,19 @@ and the back arrow, or ⌘[, returns to it. In browser mode Pipsqueak switches t
 each mode keeps its own size and place. macOS brings Pipsqueak forward, and a browser in full screen
 stays where it is, with the mini player over it.
 
-Right-click a link to a YouTube video, on any site, and choose Open link in Pipsqueak to play it in
-the mini player, from the start or from the time the link gives. The item shows only on links to
-YouTube videos.
+Right-click a link to a YouTube video or a Netflix title, on any site, and choose Open link in
+Pipsqueak to play it in the mini player, from the time the link gives. Where it gives none, a YouTube
+video plays from the start, and Netflix decides where a title does. The item shows only on links to
+these two.
 
-Where no YouTube video plays, on YouTube or off it, the button shows `none` for three seconds.
+Where neither a YouTube video nor a Netflix title plays, the button shows `none` for three seconds.
 
 The Extension asks for no access to your sites. It reads the tab you click in, when you click, and
 hands the video to Pipsqueak on your Mac through a [Pipsqueak link](#pipsqueak-links): it sends
-nothing over the network. Pipsqueak keeps its own YouTube sign-in, apart from the browser's: a video
-that needs you signed in shows YouTube's sign-in in Pipsqueak, and YouTube may play an ad there
-before the video.
+nothing over the network. On Netflix's page it reads the address and how far the title has played,
+pauses it, and changes nothing else. Pipsqueak keeps sign-ins of its own, apart from the browser's: a
+YouTube video that needs you signed in shows YouTube's sign-in in Pipsqueak, and YouTube may play an
+ad there before the video.
 
 ### Add the Extension
 
@@ -207,7 +218,8 @@ reloading the Extension, or loading it from another folder, does not ask again. 
 does. Edge may ask each time.
 
 When Pipsqueak is not installed, or is older than 0.4.0, a Move only pauses the video in the tab,
-Open link in Pipsqueak does nothing, and the Extension has no way to tell.
+Open link in Pipsqueak does nothing, and the Extension has no way to tell. Pipsqueak 0.4.0 and 0.5.0
+play YouTube's videos, and ignore a Netflix title without a word.
 
 **The shortcut.** ⌥⇧P does what a click does. To change it, or to set one where another extension
 had ⌥⇧P first, go to `chrome://extensions/shortcuts`, or `brave://` or `edge://` in place of
@@ -215,8 +227,8 @@ had ⌥⇧P first, go to `chrome://extensions/shortcuts`, or `brave://` or `edge
 
 **Incognito.** The Extension is off in incognito and other private windows unless you switch it on,
 in its details on the extensions page. A Move from a private window is not private in Pipsqueak:
-the video plays in the YouTube account Pipsqueak is signed into, and goes into that account's
-history.
+the video plays in the YouTube account Pipsqueak is signed into, or in the Netflix profile chosen
+there, and goes into that account's or that profile's history.
 
 ### Pipsqueak links
 
@@ -224,11 +236,13 @@ The Extension reaches Pipsqueak through a link of Pipsqueak's own, which Pipsque
 understand. Anything else on your Mac can open one too: a bookmarklet, Shortcuts, Raycast or
 Terminal.
 
-    pipsqueak://open?url=<YouTube address>
+    pipsqueak://open?url=<address>
 
-The YouTube address is the link's one parameter, percent-encoded as JavaScript's
-`encodeURIComponent` encodes it. Pipsqueak plays it in the mini player when it is a YouTube video,
-over http or https, on `youtube.com`, `www.youtube.com`, `m.youtube.com` or `youtu.be`:
+The address is the link's one parameter, percent-encoded as JavaScript's `encodeURIComponent` encodes
+it. Pipsqueak plays it in the mini player when it is a YouTube video or a Netflix title, over http or
+https.
+
+A YouTube video is on `youtube.com`, `www.youtube.com`, `m.youtube.com` or `youtu.be`:
 
 - a watch page, `/watch?v=<id>`
 - a live stream, `/live/<id>`
@@ -236,22 +250,42 @@ over http or https, on `youtube.com`, `www.youtube.com`, `m.youtube.com` or `you
 - `youtu.be/<id>`
 
 The rest of the address goes along as it is, YouTube's `t=` for where to start and `list=` for a
-playlist among it. Pipsqueak ignores every other link, and it changes nothing: YouTube's pages that
-are not a video, such as its home page, a channel, a search or a playlist, YouTube Music, Netflix and
-other sites, and a link with anything in it besides the address. A link that Pipsqueak plays now means
+playlist among it.
+
+A Netflix title is on `netflix.com` or `www.netflix.com`, and takes a Pipsqueak later than 0.5.0 that
+is signed in to Netflix:
+
+- the page that plays a title, `/watch/<id>`, whose address goes along as it is
+- the title's own page, `/title/<id>`, where Netflix's Share button leads, which Pipsqueak opens as
+  the page that plays the title
+- either one behind a country, such as `/us/title/<id>` or `/fr-en/watch/<id>`, which Pipsqueak opens
+  as the same address without it
+
+The ID is digits alone, with nothing after it in the path, not even a slash. Netflix's own `t=` says
+where to start, in seconds, as in `/title/<id>?t=600`. It is all that Pipsqueak keeps of what follows
+a `/title/` address, and only where it is a whole number. Without it Netflix decides where to start,
+and with a link to a series, which episode to play.
+
+Pipsqueak ignores every other link, and it changes nothing: YouTube's pages that are not a video, such
+as its home page, a channel, a search or a playlist, and YouTube Music; Netflix's pages that are not a
+title, such as its home page, a search, or a title opened over the page you browse, `/browse?jbv=<id>`;
+other sites; and a link with anything in it besides the address. A link that Pipsqueak plays now means
 the same in every later version.
 
-From Terminal, this plays Big Buck Bunny from 1:30:
+From Terminal, the first of these plays Big Buck Bunny from 1:30, and the second an episode on Netflix
+from 10:00:
 
     open 'pipsqueak://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Daqz-KE-bpKQ%26t%3D90s'
+    open 'pipsqueak://open?url=https%3A%2F%2Fwww.netflix.com%2Fwatch%2F80077368%3Ft%3D600'
 
 In a browser without the Extension, such as Safari or Firefox, a bookmarklet opens the page's video
 in Pipsqueak. Bookmark any page, and change the bookmark's address to this line:
 
     javascript:void(location.href='pipsqueak://open?url='+encodeURIComponent(location.href))
 
-It hands over the page's own address, so the video plays from the start, and the tab goes on
-playing until you pause it. The browser may ask each time before it opens Pipsqueak.
+It hands over the page's own address, and not the second the tab is at. So a YouTube video plays from
+the start, while a Netflix title may go on from where Netflix saved it. The tab goes on playing until
+you pause it. The browser may ask each time before it opens Pipsqueak.
 
 ## Updates
 
@@ -331,7 +365,9 @@ the live check above says so. No check watches Netflix's, as that takes an accou
 - The mini player fills the window on YouTube's watch pages, and on Netflix while a title plays. Shorts
   and every other page show as they are.
 - [Move to Pipsqueak](#move-to-pipsqueak), Open link in Pipsqueak and
-  [Pipsqueak links](#pipsqueak-links) are for YouTube only.
+  [Pipsqueak links](#pipsqueak-links) are for YouTube videos and Netflix titles only.
+- A Move of a Netflix title takes the title and its time, and not the language, the subtitles, the
+  speed or the profile it plays in.
 - Protected video, such as Netflix's, shows black in screenshots and recordings.
 - Full screen never covers the display. For that, make the window as large as the display.
 - A mode's window position is saved when you switch modes and when you quit, so a force-quit loses
