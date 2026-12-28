@@ -1,18 +1,22 @@
 # Pipsqueak
 
-YouTube in one small window that floats above everything else on a Mac, and the browser extension
-that brings videos to it from the web browser the user browses in.
+Streaming video in one small window that floats above everything else on a Mac, and the browser
+extension that brings videos to it from the web browser the user browses in.
 
 ## Language
 
 ### The app
 
 **Player**:
-Pipsqueak's one window, showing YouTube in Browser mode or as the Mini player.
+Pipsqueak's one window, showing a Service in Browser mode or as the Mini player.
 _Avoid_: main window, PiP window
 
+**Service**:
+A video site the Player can show, such as YouTube or Netflix.
+_Avoid_: platform, provider, site, channel (YouTube has channels of its own)
+
 **Browser mode**:
-The Player's mode for finding a video: YouTube's pages, whole.
+The Player's mode for finding a video: the Service's pages, whole.
 _Avoid_: browser (on its own), page mode
 
 **Mini player**:
@@ -26,8 +30,8 @@ The web browser the user browses in, such as Chrome, apart from Pipsqueak.
 _Avoid_: using it for Browser mode
 
 **Default browser**:
-The browser macOS opens links in: where the Player sends links that leave YouTube. It need not be
-the Browser a video comes from.
+The browser macOS opens links in: where the Player sends links that leave the Service. It need not
+be the Browser a video comes from.
 _Avoid_: the browser, when the default one is meant
 
 **Extension**:

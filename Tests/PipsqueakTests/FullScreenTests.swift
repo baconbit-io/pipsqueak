@@ -275,7 +275,7 @@ struct FullScreenTests {
     ) async throws {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
-        let controller = PlayerWindowController(home: .blankPage)
+        let controller = PlayerWindowController(service: .madeUp)
         defer { controller.close() }
         let page = controller.webView
         page.loadHTMLString(stagePage, baseURL: nil)

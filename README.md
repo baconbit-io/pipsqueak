@@ -35,7 +35,7 @@ a video, press ⇧⌘M, and the window becomes the video and nothing else.
 - **One click is enough.** A click on the player acts at once, even while you are working in another
   app.
 - **Stays on YouTube.** A link that leads anywhere else opens in your default browser.
-- **Small enough to read.** Fewer than thirty short Swift files on what comes with macOS, with no
+- **Small enough to read.** About thirty short Swift files on what comes with macOS, with no
   dependencies. It has no server, and all it sends anywhere itself is a
   [check for a new version](#updates), which you can switch off, and the download of that version
   when you ask for it; your sign-in is kept on your Mac, as it would be in a browser.
@@ -269,13 +269,13 @@ address, as any site does. The download goes over the same connection and carrie
 ## How the mini player works
 
 Pipsqueak shows the real YouTube watch page. For the mini player it puts a class on the page's root
-element, and a stylesheet it adds to every page then hides everything but the video player and pins
-the player to the window.
+element, and a stylesheet it adds to YouTube's pages then hides everything but the video player and
+pins the player to the window.
 
 Everything Pipsqueak knows about YouTube's markup is in
-[`Sources/Pipsqueak/MiniPlayerPage.swift`](Sources/Pipsqueak/MiniPlayerPage.swift). When YouTube
-changes its page and the mini player stops filling the window, that is the file to fix. This checks
-it against the live site:
+[`Sources/Pipsqueak/YouTube.swift`](Sources/Pipsqueak/YouTube.swift), with the addresses that are
+YouTube's. When YouTube changes its page and the mini player stops filling the window, that is the
+file to fix. This checks it against the live site:
 
     PIPSQUEAK_LIVE=1 swift test --filter LiveYouTube
 

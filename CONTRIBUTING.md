@@ -1,8 +1,7 @@
 # Contributing to Pipsqueak
 
 Thank you for taking an interest. Pipsqueak is a small app and means to stay one, which makes it
-quick to get into: fewer than thirty short Swift files, no dependencies, and tests that run in
-seconds.
+quick to get into: about thirty short Swift files, no dependencies, and tests that run in seconds.
 
 ## What helps most
 
@@ -53,19 +52,19 @@ copy: see [Trying the Extension](#trying-the-extension).
     swift test
 
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
-the address each comes out as, the two modes and their window frames, a video arriving in the mini
-player, the keyboard shortcuts, dragging the window by the bar, full screen, the menu bar icon with
-what About shows, and the checkbox in Settings. They cover the Extension's folder too: what
-Install Browser Extension… puts there and what its window says, and when a newer Pipsqueak puts its
-own Extension in place of the one there, all on folders of the test's own, and never on yours. They
-cover the updater as well: how versions compare,
-what the check makes of each answer GitHub can give or fail to give, what the update window then
-says and offers, when Pipsqueak checks by itself as it opens, what marks a release build, and how
-the session that asks GitHub is set up. And they cover the install: where Pipsqueak can replace
-itself and where it cannot, each of its six steps and each way a download is refused, a swap that
-fails with the disk in each state macOS can leave it in, what the window says while an install is
-under way and when one fails, calling one off, what the shell that opens the new copy is handed, and
-a debug build's feed.
+the address each comes out as, what holds for every Service in the list, the two modes and their
+window frames, a video arriving in the mini player, the mini player filled by a Service's CSS on the
+Service's own pages and on no others, the keyboard shortcuts, dragging the window by the bar, full
+screen, the menu bar icon with what About shows, and the checkbox in Settings. They cover the
+Extension's folder too: what Install Browser Extension… puts there and what its window says, and
+when a newer Pipsqueak puts its own Extension in place of the one there, all on folders of the
+test's own, and never on yours. They cover the updater as well: how versions compare, what the check
+makes of each answer GitHub can give or fail to give, what the update window then says and offers,
+when Pipsqueak checks by itself as it opens, what marks a release build, and how the session that
+asks GitHub is set up. And they cover the install: where Pipsqueak can replace itself and where it
+cannot, each of its six steps and each way a download is refused, a swap that fails with the disk in
+each state macOS can leave it in, what the window says while an install is under way and when one
+fails, calling one off, what the shell that opens the new copy is handed, and a debug build's feed.
 
 The updater is tested without GitHub, a browser or a window on screen. It is handed what it needs
 of the world as one value, `UpdaterSurroundings`, and a test hands it `UpdaterSurroundings.test`,
@@ -104,11 +103,12 @@ No test downloads from GitHub either. The real download is run on a feed of file
 
     PIPSQUEAK_LIVE=1 swift test --filter LiveYouTube
 
-checks the mini player and YouTube's full-screen button against the real YouTube, and that a
-video arriving in a Pipsqueak link with `t=90s` plays in the mini player from about 1:30, the one
-thing a Move depends on of YouTube. It needs a connection, plays videos with the sound off and takes
-about fifteen seconds. Run it whenever you change `MiniPlayerPage.swift`, `FullScreenPage.swift`,
-how the player shows a video that arrives, or anything else that acts on the page.
+checks the mini player and YouTube's full-screen button against the real YouTube, and that a video
+arriving in a Pipsqueak link with `t=90s` plays in the mini player from about 1:30, the one thing a
+Move depends on of YouTube. It needs a connection, plays videos with the sound off and takes about
+fifteen seconds. Run it whenever you change `YouTube.swift`, `MiniPlayerPage.swift`,
+`FullScreenPage.swift`, how the player shows a video that arrives, or anything else that acts on the
+page.
 
     PIPSQUEAK_LIVE=1 swift test --filter LiveGitHub
 
@@ -149,15 +149,17 @@ The app is all in `Sources/Pipsqueak`.
 | --- | --- |
 | `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, putting the Extension in its folder when Install Browser Extension… is chosen and bringing it up to date as a newer Pipsqueak opens, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
-| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on YouTube |
+| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on the Service |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
 | `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it |
 | `ControlBar.swift` | The bar: its buttons, its title, and dragging the window by it |
 | `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, and Esc out of full screen |
-| `MiniPlayerPage.swift` | Everything the app knows about YouTube's markup |
+| `Service.swift` | What a Service is: its name, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
+| `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
+| `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
 | `LinkPolicy.swift` | Which links stay in the player and which open in the default browser |
-| `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones let a YouTube video through to the player, and the address the player shows for each, the watch page in place of a Short. Other tools build these links, so a link that gets through never comes to mean something else |
+| `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |
 | `MainMenu.swift` | The keyboard shortcuts, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
 | `MenuBarItem.swift` | The icon in the menu bar |
@@ -209,6 +211,35 @@ are. `GLOSSARY.md` gives the words for what Pipsqueak is made of and does, the P
 Extension, a Move and the rest: use them in code, tests and copy. `docs/adr` records the decisions
 that shape it, starting with why the Extension reaches the Player through a link.
 
+## Adding a Service
+
+A Service is a video site the Player can show. Each is one value, in a file of its own, and
+`YouTube.swift` is the one to start from.
+
+To be in the list, a Service has to sign in, browse, play, fill the mini player with the video, and
+go full screen within the window. Someone with an account checks that by hand, and the pull request
+says who did.
+
+What to write:
+
+1. A file with the Service in it, as an `extension Service`. The compiler asks for its name, its
+   home page and the domains that are its own.
+2. The pages it signs in through, where they are on another site. Where a clicked link is redirected,
+   the app asks `LinkPolicy.swift` about each redirect as though it were the link, so a page that is
+   missing opens in the default browser halfway through signing in. Give the path too where the other
+   site does more than sign people in, and list each country's host where they differ.
+3. Its CSS for the mini player, unless its player fills the page by itself. The rules apply in the
+   mini player alone, and on the Service's own pages alone. They are nested in a rule for the root
+   element, so write `&` in place of `html`. Hide the page and show the player, rather than covering
+   one with the other. Where the player will not be pinned to the window, look for a `transform` on
+   something around it.
+4. A line in the list, in `Service.swift`. The tests in `ServiceTests.swift` then run on it too.
+
+Move to Pipsqueak and Pipsqueak links are extras, and YouTube alone has them.
+
+A Service that stops working, and that nobody can mend, leaves the list in the next release until
+someone does, so that everything on the list works.
+
 ## When the mini player breaks
 
 The mini player works by hiding everything on YouTube's watch page except the video player. When
@@ -217,10 +248,10 @@ page shows around it.
 
 1. Run the live tests against YouTube. A failure there tells you it is the markup and not your Mac.
 2. Build with `./scripts/bundle.sh debug`, open a video, and attach Safari's Web Inspector.
-3. Find what has become of the elements named at the top of `MiniPlayerPage.swift`: `ytd-app`, the
+3. Find what has become of the elements named at the top of `YouTube.swift`: `ytd-app`, the
    whole page; `ytd-watch-flexy`, the watch page; `#movie_player`, the video player; and
    `ytd-popup-container`, which holds YouTube's dialogs.
-4. Change the stylesheet in `MiniPlayerPage.swift`. The live tests name the same elements in
+4. Change the stylesheet in `YouTube.swift`. The live tests name the same elements in
    `Tests/PipsqueakTests/LiveYouTubeTests.swift`, so change them there too.
 5. Run the live tests again.
 
@@ -339,8 +370,8 @@ Install Browser Extension… from it, as above.
 
 No test reaches what happens between the Extension's button and the player: Chrome's prompt, macOS
 opening Pipsqueak for a link, and YouTube's players as they are in Chrome. Try what follows by hand
-before a release that changes the Extension, `BrowserExtension.swift`, `PipsqueakLink.swift`, or
-how the app receives a link or shows a video that arrives.
+before a release that changes the Extension, `BrowserExtension.swift`, `PipsqueakLink.swift`,
+`YouTube.swift`, or how the app receives a link or shows a video that arrives.
 
 macOS learns that a copy of Pipsqueak claims the `pipsqueak` scheme when the copy is opened or
 registered, and a link opens in a copy that claims it, which need not be the one you just built.
@@ -428,9 +459,9 @@ Then add the Extension from the copy you built, with Install Browser Extension�
   for the updater Foundation's networking, CryptoKit, the Security framework, and tools every Mac
   has, `ditto` and `open` among them. The Extension is plain JavaScript that the browser loads as
   it is, with no build step. If a change seems to need a package, raise it in an issue first.
-- **YouTube's markup stays in one file on each side.** No selector or element name of YouTube's
-  belongs anywhere in `Sources` but `MiniPlayerPage.swift`, nor anywhere in `extension` but
-  `youtube-player.js`.
+- **A Service's markup and addresses stay in its own file.** No selector, element name or address
+  of YouTube's belongs anywhere in `Sources` but `YouTube.swift`, and no selector or element name
+  anywhere in `extension` but `youtube-player.js`.
 - **Comments say why.** The code says what it does; a comment is for what the code cannot say, such
   as the reason for a workaround.
 - **Tests come with the change.** They use Swift Testing, and each is named for the behaviour it
@@ -440,8 +471,9 @@ Then add the Extension from the copy you built, with Install Browser Extension�
 - **A Pipsqueak link keeps its meaning.** Bookmarklets, Shortcuts and scripts build
   `pipsqueak://open?url=<YouTube address>` themselves, and cannot be told of a change. A later
   version may let more through, but a link that gets through keeps the meaning it had: see
-  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` alone decides what
-  gets through; the Extension hands addresses on as they are.
+  `docs/adr/0001-pipsqueak-links-not-native-messaging.md`. `PipsqueakLink.swift` decides which
+  links are read, and `YouTube.swift` which addresses are its videos; nothing else does, and the
+  Extension hands addresses on as they are.
 - **Style follows the code around it.** There is no formatter or linter to run.
 - **The README stays true.** If you change a shortcut, a behaviour or a limit, change the README in
   the same pull request. The same goes for what the update check and the download send, which the

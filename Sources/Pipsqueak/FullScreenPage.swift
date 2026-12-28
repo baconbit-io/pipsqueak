@@ -21,7 +21,7 @@ enum FullScreenPage {
     /// root element is the one in full screen, none of it applies.
     ///
     /// A browser lifts the element into a layer above the page. A page cannot, so the rest of the page
-    /// is hidden instead, as `MiniPlayerPage` hides it: covering it would leave it showing through the
+    /// is hidden instead, as the mini player hides it: covering it would leave it showing through the
     /// element wherever the element is transparent, as YouTube's player is beside a narrow video.
     private static let stylesheet = """
         [\(marker)]:not(:root) {

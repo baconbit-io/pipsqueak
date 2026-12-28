@@ -13,7 +13,7 @@ struct LinkPolicyTests {
     ])
     func youTubeAndItsSignInStayInThePlayer(_ link: String) throws {
         let url = try #require(URL(string: link))
-        #expect(LinkPolicy.destination(for: url) == .player)
+        #expect(LinkPolicy.destination(for: url, on: .youTube) == .player)
     }
 
     @Test(arguments: [
@@ -26,6 +26,36 @@ struct LinkPolicyTests {
     ])
     func everythingElseOpensInTheDefaultBrowser(_ link: String) throws {
         let url = try #require(URL(string: link))
-        #expect(LinkPolicy.destination(for: url) == .defaultBrowser)
+        #expect(LinkPolicy.destination(for: url, on: .youTube) == .defaultBrowser)
+    }
+
+    /// A Service may sign in on a site that has other uses, so its sign-in pages go by path too.
+    @Test(arguments: [
+        "https://video.invalid/watch/1",
+        "https://www.video.invalid/",
+        "http://video.invalid/",
+        "https://shop.invalid/ap/signin?step=2",
+        "https://shop.invalid/ap",
+    ])
+    func aServicesOwnPagesAndItsSignInPagesStayInThePlayer(_ link: String) throws {
+        let url = try #require(URL(string: link))
+        #expect(LinkPolicy.destination(for: url, on: .madeUp) == .player)
+    }
+
+    @Test(arguments: [
+        "https://shop.invalid/",
+        "https://shop.invalid/apparel",
+        "https://shop.invalid/basket/ap/signin",
+        "https://other.shop.invalid/ap/signin",
+        "https://shop.invalid.example.net/ap/signin",
+        "https://video.invalid/away",
+        "https://notvideo.invalid/",
+        "ftp://video.invalid/watch/1",
+        "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        "https://accounts.google.com/ServiceLogin?service=youtube",
+    ])
+    func theRestOfItsSignInSiteAndOtherServicesOpenInTheDefaultBrowser(_ link: String) throws {
+        let url = try #require(URL(string: link))
+        #expect(LinkPolicy.destination(for: url, on: .madeUp) == .defaultBrowser)
     }
 }

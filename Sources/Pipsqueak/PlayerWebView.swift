@@ -1,13 +1,14 @@
 import WebKit
 
-/// The web view that shows YouTube.
+/// The web view that shows the Service.
 final class PlayerWebView: WKWebView {
     /// Hears the page enter and leave full screen. See `FullScreenPage`.
     let fullScreen: FullScreenListener
     /// Offered Esc before the page gets it, and answers whether it took the key from the page.
     var takesEscape: () -> Bool = { false }
 
-    init() {
+    /// `miniPlayerStylesheet` is the Service's CSS for the Mini player, where it has any.
+    init(miniPlayerStylesheet: String? = nil) {
         let configuration = WKWebViewConfiguration()
         // Opening a video is the request to play it.
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -15,12 +16,14 @@ final class PlayerWebView: WKWebView {
         // from an embedded web view.
         let os = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Safari/605.1.15"
-        configuration.userContentController.addUserScript(MiniPlayerPage.stylesheetScript)
+        if let miniPlayerStylesheet {
+            configuration.userContentController.addUserScript(MiniPlayerPage.script(adding: miniPlayerStylesheet))
+        }
         fullScreen = FullScreenPage.install(in: configuration.userContentController)
         super.init(frame: .zero, configuration: configuration)
         allowsBackForwardNavigationGestures = true
         #if DEBUG
-        // Lets Safari's Web Inspector attach, for when YouTube's markup changes.
+        // Lets Safari's Web Inspector attach, for when a Service's markup changes.
         isInspectable = true
         #endif
     }
