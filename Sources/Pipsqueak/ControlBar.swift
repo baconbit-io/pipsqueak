@@ -23,6 +23,12 @@ final class ControlBar: NSVisualEffectView {
         set { serviceButton.setTitle(newValue) }
     }
 
+    /// Whether the bar names the Service on show, with the list to choose another from.
+    var namesService: Bool {
+        get { !serviceButton.isHidden }
+        set { serviceButton.isHidden = !newValue }
+    }
+
     /// Whether the pointer is over the bar right now.
     var isUnderPointer: Bool {
         guard let window else { return false }

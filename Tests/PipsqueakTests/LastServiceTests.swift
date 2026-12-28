@@ -35,7 +35,7 @@ struct LastServiceTests {
     func pipsqueakComesBackToTheServiceThatWasOnShow(_ service: Service) async throws {
         try await withDefaultsOfItsOwn { defaults in
             // The other Service is the last one, so that this one has to take its place.
-            let other = try #require(Service.all.first { $0.name != service.name })
+            let other = try #require(Service.all.first { $0.id != service.id })
             defaults.set(other.storedName, forKey: "LastService")
             try await withPlayer(keepingIn: defaults) { controller in
                 // The page is a string, under the address of the Service's home page.
@@ -133,9 +133,7 @@ struct LastServiceTests {
     ) async rethrows {
         forgetSavedFrames()
         defer { forgetSavedFrames() }
-        let controller = PlayerWindowController(services: services, defaults: defaults, arrivingVideo: video)
-        // The window would take the keyboard from whoever is at the Mac.
-        controller.bringForward = { _ in }
+        let controller = PlayerWindowController(services: services, keepingIn: defaults, arrivingVideo: video)
         defer { controller.close() }
         try await body(controller)
     }

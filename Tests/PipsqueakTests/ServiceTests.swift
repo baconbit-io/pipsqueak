@@ -36,12 +36,12 @@ struct ServiceTests {
         }
     }
 
-    /// The Player tells Services apart by their names.
+    /// The user tells Services apart by their names.
     @Test func noTwoServicesGoByTheSameName() {
         #expect(Set(Service.all.map(\.name)).count == Service.all.count)
     }
 
-    /// Under a name they share, Pipsqueak would come back to the first of them, whichever was on show.
+    /// The Player tells Services apart by it, and so does Pipsqueak when it opens again.
     @Test func noTwoServicesAreStoredUnderTheSameName() {
         #expect(Set(Service.all.map(\.storedName)).count == Service.all.count)
     }

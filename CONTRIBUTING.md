@@ -81,16 +81,17 @@ to go back to, and a video that arrives is asked for at its address, so the test
 answers for the tests' two Services, `.videos` and `.shows`, and for any other host whose name ends
 in `.localhost`. macOS answers for such a name by itself, so none of it goes over the network. A test
 that clicks a link that leaves the player sets `openInDefaultBrowser` on the window controller, so
-that no browser opens. One that chooses a Service sets `bringForward`, so that the player does not
-show on your screen and take the keyboard from you. A Player with every Service in the list, YouTube
-and Netflix, is started on a blank page as though a video had arrived, and a test chooses neither: a
-home page of theirs would go over the network.
+that no browser opens. A Player with every Service in the list, YouTube and Netflix, is started on a
+blank page as though a video had arrived, and a test chooses neither: a home page of theirs would go
+over the network.
 
-The Player keeps the Service last on show in the defaults it is handed. A test of that, in
-`LastServiceTests.swift`, hands it defaults of the test's own, and gives YouTube and Netflix blank
-pages for home pages. Every other test makes its Player with an initializer of the tests' own, in
-`PlayerWindowControllerTests.swift`, which hands it none, so that nothing is kept: no test may write
-`LastService` in the defaults of whatever runs the tests.
+Every test makes its Player with an initializer of the tests' own, in
+`PlayerWindowControllerTests.swift`. It sets `bringForward`, so that choosing a Service does not show
+the player on your screen and take the keyboard from you. The Player keeps the Service last on show
+in the defaults it is handed, and this initializer hands it none, so that nothing is kept: no test
+may write `LastService` in the defaults of whatever runs the tests. A test of what is kept, in
+`LastServiceTests.swift`, gives it defaults of the test's own, and gives YouTube and Netflix blank
+pages for home pages.
 
 The updater is tested without GitHub, a browser or a window on screen. It is handed what it needs
 of the world as one value, `UpdaterSurroundings`, and a test hands it `UpdaterSurroundings.test`,
@@ -184,7 +185,7 @@ The app is all in `Sources/Pipsqueak`.
 | `Service.swift` | What a Service is: its name, the one it is stored under, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
 | `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
 | `Netflix.swift` | Netflix, as a Service: its name and its addresses, and nothing of its markup |
-| `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to. Every page gets every Service's CSS as it starts, and an attribute of its root element names the one that applies |
+| `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to. Every page gets every Service's CSS as it starts, and an attribute of its root element says which one applies, by the name the Service is stored under |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
 | `LinkPolicy.swift` | Which links stay in the player, those of the Service on show, and which open in the default browser |
 | `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |

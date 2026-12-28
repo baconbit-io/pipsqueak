@@ -2,13 +2,15 @@ import Foundation
 
 /// A video site the Player can show: everything the app knows about it, in one value that the rest
 /// of the app reads. Each Service is defined in a file of its own, as `YouTube.swift` defines YouTube.
-struct Service: Sendable {
+struct Service: Sendable, Identifiable {
     /// The name the user knows it by.
     var name: String
     /// The name it goes by in the app's defaults, which hold the Service last on show. It is fixed once
     /// a version ships with it, whatever becomes of `name`: under another, everyone whose last Service
     /// this was would find Pipsqueak open on YouTube.
     var storedName: String
+    /// What the app tells Services apart by.
+    var id: String { storedName }
     /// The page the Player opens on, and goes to when the Service is chosen.
     var home: URL
     /// The domains whose pages are the Service's own, on their subdomains as well.

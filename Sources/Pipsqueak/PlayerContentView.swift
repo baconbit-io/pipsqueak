@@ -47,7 +47,7 @@ final class PlayerContentView: NSView {
         get { !pageBelowBar.isActive }
         set {
             pageBelowBar.isActive = !newValue
-            bar.serviceButton.isHidden = newValue
+            bar.namesService = !newValue
         }
     }
 }

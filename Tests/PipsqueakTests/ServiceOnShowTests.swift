@@ -394,8 +394,6 @@ struct ServiceOnShowTests {
         let arrivingVideo = try video.map { try sites.address($0.host, $0.path) }
         let controller = PlayerWindowController(services: services, arrivingVideo: arrivingVideo)
         defer { controller.close() }
-        // The window would take the keyboard from whoever is at the Mac.
-        controller.bringForward = { _ in }
         try await body(controller, sites)
     }
 }

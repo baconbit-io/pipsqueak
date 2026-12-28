@@ -266,7 +266,7 @@ extension PlayerWindowController: NSMenuItemValidation {
     /// Asked of each command the Player answers as its menu opens, which is when a tick is needed.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if let service = menuItem.representedObject as? Service {
-            menuItem.state = service.name == serviceOnShow.name ? .on : .off
+            menuItem.state = service.id == serviceOnShow.id ? .on : .off
         }
         return true
     }
@@ -302,8 +302,8 @@ extension PlayerWindowController: WKNavigationDelegate {
         }
         showsLoadFailure = place.map(failedPlaces.contains) ?? false
         serviceOfPage = showsLoadFailure ? nil : webView.url.flatMap { url in services.first { $0.owns(url) } }
-        if let serviceOfPage, serviceOfPage.name != serviceOnShow.name { serviceOnShow = serviceOfPage }
-        // A new document starts out without a Service's name on its root element, and out of full screen.
+        if let serviceOfPage, serviceOfPage.id != serviceOnShow.id { serviceOnShow = serviceOfPage }
+        // A new document starts out without a Service's mark on its root element, and out of full screen.
         applyModeToPage()
         pageIsFullScreen = false
     }
