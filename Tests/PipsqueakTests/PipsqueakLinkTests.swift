@@ -16,6 +16,15 @@ struct PipsqueakLinkTests {
         "https://youtube.com/live/jfKfPfyJRdk?si=Hk2kxkZgQ3xU0yEb",
         "https://m.youtube.com/live/jfKfPfyJRdk",
         "https://WWW.YouTube.com/watch?v=jNQXAC9IVRw#comments",
+        "https://www.netflix.com/watch/80057281",
+        "https://netflix.com/watch/80057281",
+        "http://www.netflix.com/watch/80057281",
+        "http://netflix.com/watch/80057281",
+        "https://WWW.Netflix.com/watch/80057281",
+        "https://www.netflix.com/watch/80057281?t=600",
+        // A Moment, as Netflix shares it, and what Netflix's own pages add to a link.
+        "https://www.netflix.com/watch/80057281?trackId=255824129&t=133&tctx=0%2C0%2Cabc%3A1&clip=81986431",
+        "https://www.netflix.com/watch/80057281?t=lin&t=#top",
     ])
     func aVideoComesOutAsTheAddressItWentInAs(_ address: String) throws {
         let link = try #require(URL(string: pipsqueakLink(to: address)))
@@ -35,6 +44,66 @@ struct PipsqueakLinkTests {
     func aShortComesOutAsTheWatchPageForTheSameVideo(_ short: String, _ watchPage: String) throws {
         let link = try #require(URL(string: pipsqueakLink(to: short)))
         #expect(PipsqueakLink.video(for: link)?.absoluteString == watchPage)
+    }
+
+    /// A page about a title has no place in the Mini player.
+    @Test(arguments: [
+        ("https://www.netflix.com/title/80057281", "https://www.netflix.com/watch/80057281"),
+        ("https://netflix.com/title/80057281", "https://netflix.com/watch/80057281"),
+        ("http://www.netflix.com/title/80057281", "http://www.netflix.com/watch/80057281"),
+        ("http://netflix.com/title/80057281", "http://netflix.com/watch/80057281"),
+        ("https://WWW.Netflix.com/title/80057281", "https://WWW.Netflix.com/watch/80057281"),
+        ("https://www.netflix.com/title/80057281?s=i&trkid=258593161&vlang=en", "https://www.netflix.com/watch/80057281"),
+        ("https://www.netflix.com/title/80057281#top", "https://www.netflix.com/watch/80057281"),
+    ])
+    func aTitlesOwnPageComesOutAsThePageThatPlaysTheTitle(_ page: String, _ watchPage: String) throws {
+        let link = try #require(URL(string: pipsqueakLink(to: page)))
+        #expect(PipsqueakLink.video(for: link)?.absoluteString == watchPage)
+    }
+
+    /// The start time is the one thing in the address of a title's page that says how to play it.
+    @Test(arguments: [
+        ("t=600", "?t=600"),
+        ("t=0", "?t=0"),
+        ("s=i&trkid=258593161&t=600&vlang=en&clip=81986431", "?t=600"),
+        ("t=600#top", "?t=600"),
+        // Of several, the first that is a time.
+        ("t=600&t=700", "?t=600"),
+        ("t=lin&t=600", "?t=600"),
+        // Not a time in whole seconds. Netflix's own share links have been seen with `t=lin`.
+        ("t=lin", ""),
+        ("t=", ""),
+        ("t", ""),
+        ("t=90s", ""),
+        ("t=1.5", ""),
+        ("t=-600", ""),
+        ("t=%D9%A6%D9%A0%D9%A0", ""),
+        ("t=%36%30%30", ""),
+        ("T=600", ""),
+        ("start=600", ""),
+    ])
+    func ofATitlesOwnPageOnlyTheStartTimeIsKept(_ query: String, _ kept: String) throws {
+        let link = try #require(URL(string: pipsqueakLink(to: "https://www.netflix.com/title/80057281?" + query)))
+        #expect(PipsqueakLink.video(for: link)?.absoluteString == "https://www.netflix.com/watch/80057281" + kept)
+    }
+
+    /// Netflix puts the country of whoever shares a link in it, with the language where there are several.
+    @Test(arguments: [
+        ("https://www.netflix.com/us/title/80057281", "https://www.netflix.com/watch/80057281"),
+        ("https://www.netflix.com/fr-en/title/80057281?s=i&t=600", "https://www.netflix.com/watch/80057281?t=600"),
+        ("https://www.netflix.com/gb/watch/80057281", "https://www.netflix.com/watch/80057281"),
+        ("https://www.netflix.com/fr-en/watch/80057281", "https://www.netflix.com/watch/80057281"),
+        ("https://www.netflix.com/GB/watch/80057281", "https://www.netflix.com/watch/80057281"),
+        ("https://www.netflix.com/Fr-EN/title/80057281", "https://www.netflix.com/watch/80057281"),
+        ("http://NETFLIX.com/us/watch/80057281", "http://NETFLIX.com/watch/80057281"),
+        (
+            "https://www.netflix.com/us/watch/80057281?trackId=255824129&t=lin&tctx=0%2C0%2Cabc%3A1&t=#top",
+            "https://www.netflix.com/watch/80057281?trackId=255824129&t=lin&tctx=0%2C0%2Cabc%3A1&t=#top"
+        ),
+    ])
+    func anAddressWithACountryComesOutAsTheSameOneWithout(_ address: String, _ withoutCountry: String) throws {
+        let link = try #require(URL(string: pipsqueakLink(to: address)))
+        #expect(PipsqueakLink.video(for: link)?.absoluteString == withoutCountry)
     }
 
     @Test(arguments: [
@@ -71,14 +140,82 @@ struct PipsqueakLinkTests {
         "ftp://www.youtube.com/watch?v=jNQXAC9IVRw",
         "file:///watch?v=jNQXAC9IVRw",
         "javascript:alert(1)//www.youtube.com/watch?v=jNQXAC9IVRw",
-        // Netflix, whose videos no link asks for yet.
-        "https://www.netflix.com/watch/80057281",
-        "https://www.netflix.com/title/80057281",
         // Somewhere else, under a YouTube address.
         "https://someone@www.youtube.com/watch?v=jNQXAC9IVRw",
         "https://www.youtube.com:8443/watch?v=jNQXAC9IVRw",
+        // Netflix's pages that are not titles.
+        "https://www.netflix.com",
+        "https://www.netflix.com/",
+        "https://www.netflix.com/browse",
+        "https://www.netflix.com/browse?jbv=80057281",
+        "https://www.netflix.com/us/browse?jbv=80057281",
+        "https://www.netflix.com/search?q=80057281",
+        "https://www.netflix.com/browse/genre/83",
+        "https://www.netflix.com/80057281",
+        // No ID, or one that is not digits as they are.
+        "https://www.netflix.com/watch",
+        "https://www.netflix.com/watch/",
+        "https://www.netflix.com/title/",
+        "https://www.netflix.com/us/watch",
+        "https://www.netflix.com/us/title/",
+        "https://www.netflix.com/watch?v=80057281",
+        "https://www.netflix.com/watch/80057281a",
+        "https://www.netflix.com/title/stranger-things",
+        "https://www.netflix.com/watch/-80057281",
+        "https://www.netflix.com/watch/..",
+        "https://www.netflix.com/title/..",
+        "https://www.netflix.com/us/watch/..",
+        "https://www.netflix.com/watch/%2E%2E",
+        "https://www.netflix.com/watch/%38%30057281",
+        "https://www.netflix.com/title/80057281%2F..%2Fbrowse",
+        "https://www.netflix.com/watch%2F80057281",
+        "https://www.netflix.com/watch/%D9%A8%D9%A0%D9%A0",
+        "https://www.netflix.com/title/%EF%BC%98%EF%BC%90",
+        // More in the path than Netflix puts there, or in another case.
+        "https://www.netflix.com/watch/80057281/",
+        "https://www.netflix.com/title/80057281/",
+        "https://www.netflix.com/us/title/80057281/",
+        "https://www.netflix.com//watch/80057281",
+        "https://www.netflix.com/watch//80057281",
+        "https://www.netflix.com/watch/80057281/episodes",
+        "https://www.netflix.com/title/80057281/trailers",
+        "https://www.netflix.com/browse/watch/80057281",
+        "https://www.netflix.com/Watch/80057281",
+        "https://www.netflix.com/TITLE/80057281",
+        // Not a country, or more than one.
+        "https://www.netflix.com/us/en/watch/80057281",
+        "https://www.netflix.com/u/watch/80057281",
+        "https://www.netflix.com/usa/watch/80057281",
+        "https://www.netflix.com/12/watch/80057281",
+        "https://www.netflix.com/fr-/title/80057281",
+        "https://www.netflix.com/-en/title/80057281",
+        "https://www.netflix.com/fr_en/title/80057281",
+        "https://www.netflix.com/fr-eng/title/80057281",
+        "https://www.netflix.com/fr-en-us/title/80057281",
+        "https://www.netflix.com/%75s/title/80057281",
+        "https://www.netflix.com/%C3%A9%C3%A9/title/80057281",
+        // Netflix's other hosts, other sites and other schemes.
+        "https://m.netflix.com/watch/80057281",
+        "https://help.netflix.com/watch/80057281",
+        "https://www.www.netflix.com/watch/80057281",
+        "https://notnetflix.com/watch/80057281",
+        "https://www.netflix.com.example.net/watch/80057281",
+        "https://netflix.com.example.net/title/80057281",
+        "https://example.com/watch/80057281",
+        "https://www.youtube.com/watch/80057281",
+        "ftp://www.netflix.com/watch/80057281",
+        "file:///watch/80057281",
+        "javascript:alert(1)//www.netflix.com/watch/80057281",
+        "//www.netflix.com/watch/80057281",
+        // Somewhere else, under a Netflix address.
+        "https://someone@www.netflix.com/watch/80057281",
+        "https://someone:secret@www.netflix.com/title/80057281",
+        "https://:secret@www.netflix.com/watch/80057281",
+        "https://www.netflix.com@example.net/watch/80057281",
+        "https://www.netflix.com:8443/watch/80057281",
+        "https://www.netflix.com:443/title/80057281",
     ])
-    func anAddressThatIsNotAYouTubeVideoIsIgnored(_ address: String) throws {
+    func anAddressThatIsNotAVideoOfAServiceIsIgnored(_ address: String) throws {
         let link = try #require(URL(string: pipsqueakLink(to: address)))
         #expect(PipsqueakLink.video(for: link) == nil)
     }
