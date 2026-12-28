@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func receivePipsqueakLink(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
         let text = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue
         guard let video = text.flatMap(URL.init(string:)).flatMap(PipsqueakLink.video(for:)) else {
-            Self.log.notice("Ignored a link that names no YouTube video: \(text ?? "nothing", privacy: .private)")
+            Self.log.notice("Ignored a link that names no video of a Service: \(text ?? "nothing", privacy: .private)")
             return
         }
         if let player {

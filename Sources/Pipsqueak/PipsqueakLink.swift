@@ -1,9 +1,9 @@
 import Foundation
 
-/// A Pipsqueak link, `pipsqueak://open?url=<YouTube address>`, with the address percent-encoded as
-/// its one parameter: how the Extension, a bookmarklet, Shortcuts or Terminal asks the Player to
-/// show a YouTube video. The start time and the playlist travel inside the address as YouTube's own
-/// `t=` and `list=`, so Pipsqueak needs to read neither.
+/// A Pipsqueak link, `pipsqueak://open?url=<address>`, with the address of a Service's video
+/// percent-encoded as its one parameter: how the Extension, a bookmarklet, Shortcuts or Terminal asks
+/// the Player to show the video. What says how to play it, such as the start time or the playlist,
+/// travels inside the address as the Service's own parameters, so it needs none in the link.
 ///
 /// Other tools depend on the format, so what a link means, once Pipsqueak accepts it, never changes.
 /// That is why a link with anything beside the address, another path or another parameter, a
