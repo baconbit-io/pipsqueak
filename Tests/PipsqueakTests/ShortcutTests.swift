@@ -75,6 +75,30 @@ struct ShortcutTests {
         }
     }
 
+    /// Netflix's player pauses on Space without saying that it took the key, so WebKit sends the key
+    /// through the app again. AppKit beeps at one that comes to the end of the responder chain.
+    @Test func aKeyThatThePageLeavesToTheAppMakesNoBeep() async throws {
+        try await withPageThatTakesEveryKey { controller in
+            _ = try await controller.webView.evaluateJavaScript("Event.prototype.preventDefault = () => {}; true")
+            let endOfTheChain = KeyRecorder()
+            controller.nextResponder = endOfTheChain
+            // The app sends a key to the window that has the keyboard, which a test's never does.
+            var sentAgain = 0
+            let sending = try #require(NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                guard event.window === controller.window else { return event }
+                sentAgain += 1
+                event.window?.sendEvent(event)
+                return nil
+            })
+            defer { NSEvent.removeMonitor(sending) }
+
+            try controller.type(" ", keyCode: 49)
+            try await eventually("WebKit sends the key again") { sentAgain == 1 }
+            #expect(endOfTheChain.keys == [])
+            #expect(try await controller.webView.evaluateJavaScript("heard") as? [String] == [" "])
+        }
+    }
+
     /// Opens the player on a page that notes each key it hears and leaves none to the app, runs
     /// `body`, and cleans up.
     private func withPageThatTakesEveryKey(
@@ -127,5 +151,14 @@ private extension PlayerWindowController {
             return heard.last == "0"
         }
         return heard.dropLast()
+    }
+}
+
+/// Notes the keys that nobody before it in the responder chain took.
+private final class KeyRecorder: NSResponder {
+    private(set) var keys: [String] = []
+
+    override func keyDown(with event: NSEvent) {
+        keys.append(event.charactersIgnoringModifiers ?? "")
     }
 }

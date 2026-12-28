@@ -119,6 +119,10 @@ final class PlayerWindowController: NSWindowController {
         button.action = action
     }
 
+    // A key that nobody took ends up here, and AppKit would beep at it. The page has had it by then, and
+    // may have acted on it without saying so, as Netflix's player does when Space pauses it.
+    override func keyDown(with event: NSEvent) {}
+
     // MARK: Commands
 
     @objc func toggleMiniPlayer(_ sender: Any?) {
