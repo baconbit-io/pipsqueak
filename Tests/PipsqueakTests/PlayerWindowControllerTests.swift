@@ -106,6 +106,13 @@ extension URL {
     static let blankPage = URL(string: "about:blank")!
 }
 
+extension PlayerWindowController {
+    /// A Player with one Service, for the tests that need no other.
+    convenience init(service: Service, arrivingVideo: URL? = nil) {
+        self.init(services: [service], arrivingVideo: arrivingVideo)
+    }
+}
+
 /// Window frames are saved in the test runner's own defaults; start and leave without any.
 @MainActor
 func forgetSavedFrames() {

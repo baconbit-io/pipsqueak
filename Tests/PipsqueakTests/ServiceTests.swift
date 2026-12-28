@@ -28,6 +28,15 @@ struct ServiceTests {
         }
     }
 
+    /// The Player goes by a page's address to tell which Service is on show.
+    @Test(arguments: Service.all)
+    func noOtherServiceTakesItsPagesForItsOwn(_ service: Service) throws {
+        for address in try [service.home] + service.domains.map({ try #require(URL(string: "https://\($0)/")) }) {
+            #expect(Service.all.filter { $0.owns(address) }.map(\.name) == [service.name], "\(address)")
+        }
+    }
+
+    /// The Player tells Services apart by their names.
     @Test func noTwoServicesGoByTheSameName() {
         #expect(Set(Service.all.map(\.name)).count == Service.all.count)
     }

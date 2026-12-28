@@ -1,14 +1,14 @@
 import WebKit
 
-/// The web view that shows the Service.
+/// The web view that shows the Services' pages.
 final class PlayerWebView: WKWebView {
     /// Hears the page enter and leave full screen. See `FullScreenPage`.
     let fullScreen: FullScreenListener
     /// Offered Esc before the page gets it, and answers whether it took the key from the page.
     var takesEscape: () -> Bool = { false }
 
-    /// `miniPlayerStylesheet` is the Service's CSS for the Mini player, where it has any.
-    init(miniPlayerStylesheet: String? = nil) {
+    /// Every page gets the CSS that `services` have for the Mini player, for `MiniPlayerPage` to apply.
+    init(services: [Service] = []) {
         let configuration = WKWebViewConfiguration()
         // Opening a video is the request to play it.
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -16,8 +16,8 @@ final class PlayerWebView: WKWebView {
         // from an embedded web view.
         let os = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Safari/605.1.15"
-        if let miniPlayerStylesheet {
-            configuration.userContentController.addUserScript(MiniPlayerPage.script(adding: miniPlayerStylesheet))
+        for script in services.compactMap(MiniPlayerPage.script(addingStylesheetOf:)) {
+            configuration.userContentController.addUserScript(script)
         }
         fullScreen = FullScreenPage.install(in: configuration.userContentController)
         super.init(frame: .zero, configuration: configuration)

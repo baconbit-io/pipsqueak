@@ -1,0 +1,203 @@
+import AppKit
+import Combine
+import Testing
+import WebKit
+@testable import Pipsqueak
+
+/// A Player with two Services, on pages that `LocalSites` answers for, with no network: which of the
+/// two is on show, and what follows it.
+@MainActor
+struct ServiceOnShowTests {
+    @Test func itIsTheOneWhosePageLoadedLastWithBackAndForwardToo() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            #expect(controller.serviceOnShow.name == "Videos")
+
+            try await sites.show("shows.localhost", "/watch/1", in: page)
+            #expect(controller.serviceOnShow.name == "Shows")
+            try await sites.show("www.videos.localhost", "/watch/2", in: page)
+            #expect(controller.serviceOnShow.name == "Videos")
+
+            page.goBack()
+            try await eventually("Shows is on show again") { controller.serviceOnShow.name == "Shows" }
+            page.goForward()
+            try await eventually("Videos is on show again") { controller.serviceOnShow.name == "Videos" }
+        }
+    }
+
+    @Test func aPageThatBelongsToNeitherLeavesItAsItWas() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            try await sites.show("shows.localhost", "/watch/1", in: page)
+
+            try await sites.show("other.localhost", "/", in: page)
+            #expect(controller.serviceOnShow.name == "Shows")
+
+            page.load(URLRequest(url: .blankPage))
+            try await eventually("the page is blank") { try await page.shows(.blankPage) }
+            #expect(controller.serviceOnShow.name == "Shows")
+
+            // The page that says a load failed takes the place of the other Service's.
+            sites.answer = false
+            page.load(URLRequest(url: try sites.address("videos.localhost", "/watch/1")))
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            #expect(controller.serviceOnShow.name == "Shows")
+        }
+    }
+
+    @Test func whoeverListensHearsOfItToBeginWithAndEachTimeItChanges() async throws {
+        try await withPlayer { controller, sites in
+            var heard: [String] = []
+            let listening = controller.$serviceOnShow.sink { heard.append($0.name) }
+            defer { listening.cancel() }
+            #expect(heard == ["Videos"])
+
+            for (host, path) in [
+                ("videos.localhost", "/"), ("shows.localhost", "/"), ("shows.localhost", "/watch/1"),
+                ("other.localhost", "/"), ("shows.localhost", "/watch/2"), ("videos.localhost", "/watch/1"),
+            ] {
+                try await sites.show(host, path, in: controller.webView)
+            }
+            #expect(heard == ["Videos", "Shows", "Videos"])
+        }
+    }
+
+    /// A link may ask for a window of its own, and is judged the same. The page a Service signs in
+    /// through belongs to neither, so there the Service on show is still the one that signs in.
+    @Test(arguments: ["_self", "_blank"])
+    func aLinkStaysInThePlayerOnlyIfItIsOfTheServiceOnShow(target: String) async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            var opened: [URL] = []
+            controller.openInDefaultBrowser = { opened.append($0) }
+
+            for (service, other) in [("shows", "videos"), ("videos", "shows")] {
+                try await sites.show("\(service).localhost", "/", in: page)
+                let others = try sites.address("\(other).localhost", "/watch/1")
+                let leaving = [
+                    others,
+                    try sites.address("accounts.localhost", "/\(other)/signin"),
+                    try sites.address("elsewhere.localhost", "/"),
+                ]
+                opened = []
+                for link in leaving {
+                    try await page.follow(link, target: target)
+                    try await eventually("\(link) opens in the Default browser") { opened.last == link }
+                }
+
+                let signIn = try sites.address("accounts.localhost", "/\(service)/signin")
+                try await page.follow(signIn, target: target)
+                try await eventually("\(signIn) shows in the Player") { try await page.shows(signIn) }
+                try await page.follow(others, target: target)
+                try await eventually("\(others) opens in the Default browser") { opened.last == others }
+
+                let own = try sites.address("www.\(service).localhost", "/watch/1")
+                try await page.follow(own, target: target)
+                try await eventually("\(own) shows in the Player") { try await page.shows(own) }
+                #expect(opened == leaving + [others])
+            }
+        }
+    }
+
+    /// The page that says a load failed has one link, Try again, and what failed may be the other
+    /// Service's. The video it asks for is still for the Player, wherever its address leads to.
+    @Test func tryingAgainStaysInThePlayerWhicheverServiceFailedToLoad() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            var opened: [URL] = []
+            controller.openInDefaultBrowser = { opened.append($0) }
+            try await sites.show("videos.localhost", "/", in: page)
+
+            sites.answer = false
+            controller.show(arrivingVideo: try sites.address("shows.localhost", "/moved/watch/1"))
+            try await eventually("the load has failed") { page.title == "Can’t load page" }
+            sites.answer = true
+            _ = try await page.evaluateJavaScript("document.links[0].click(); true")
+
+            let video = try sites.address("shows.localhost", "/watch/1")
+            try await eventually("the video shows in the Player") { try await page.shows(video) || !opened.isEmpty }
+            #expect(opened == [])
+            #expect(controller.serviceOnShow.name == "Shows")
+        }
+    }
+
+    // MARK: The Mini player
+
+    @Test func inTheMiniPlayerEachServicesPageIsFilledByItsOwnCSSAndNotTheOthers() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            controller.toggleMiniPlayer(nil)
+            for service in ["videos", "shows", "videos"] {
+                try await sites.show("\(service).localhost", "/watch/1", in: page)
+                try await eventually("the player of \(service) alone fills the window") {
+                    try await page.playersFillingTheWindow() == [service]
+                }
+            }
+
+            // A page that Back brings back may be as it was left, with what was done to it.
+            page.goBack()
+            try await eventually("the player of shows alone fills the window") {
+                try await page.playersFillingTheWindow() == ["shows"]
+            }
+        }
+    }
+
+    @Test func aServiceWithNoCSSShowsItsPageAsItIsAfterOneThatHasSome() async throws {
+        var shows = Service.shows
+        shows.miniPlayerStylesheet = nil
+        try await withPlayer(of: [.videos, shows]) { controller, sites in
+            let page = controller.webView
+            controller.toggleMiniPlayer(nil)
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+            try await eventually("the player of videos fills the window") {
+                try await page.playersFillingTheWindow() == ["videos"]
+            }
+
+            try await sites.show("shows.localhost", "/watch/1", in: page)
+            #expect(try await page.playersFillingTheWindow() == [])
+            #expect(try await page.evaluateJavaScript("getComputedStyle(document.body).visibility") as? String == "visible")
+
+            page.goBack()
+            try await eventually("the player of videos fills the window again") {
+                try await page.playersFillingTheWindow() == ["videos"]
+            }
+        }
+    }
+
+    @Test func aVideoThatArrivesForTheOtherServiceFillsTheWindow() async throws {
+        try await withPlayer { controller, sites in
+            for service in ["shows", "videos"] {
+                controller.show(arrivingVideo: try sites.address("\(service).localhost", "/watch/1"))
+                try await eventually("the player of \(service) alone fills the window") {
+                    try await controller.webView.playersFillingTheWindow() == [service]
+                }
+                controller.toggleMiniPlayer(nil)
+            }
+        }
+    }
+
+    /// A Pipsqueak link that starts Pipsqueak may be to a video of any Service, and not only of the
+    /// one the Player would have opened on.
+    @Test func aVideoOfTheOtherServiceThatThePlayerStartsOnFillsTheWindow() async throws {
+        try await withPlayer(startingOn: ("shows.localhost", "/watch/1")) { controller, sites in
+            try await eventually("the player of shows alone fills the window") {
+                try await controller.webView.playersFillingTheWindow() == ["shows"]
+            }
+            #expect(controller.serviceOnShow.name == "Shows")
+        }
+    }
+
+    private func withPlayer(
+        of services: [Service] = [.videos, .shows], startingOn video: (host: String, path: String)? = nil,
+        _ body: @MainActor (PlayerWindowController, LocalSites) async throws -> Void
+    ) async throws {
+        forgetSavedFrames()
+        defer { forgetSavedFrames() }
+        let sites = try await LocalSites()
+        defer { sites.close() }
+        let arrivingVideo = try video.map { try sites.address($0.host, $0.path) }
+        let controller = PlayerWindowController(services: services, arrivingVideo: arrivingVideo)
+        defer { controller.close() }
+        try await body(controller, sites)
+    }
+}

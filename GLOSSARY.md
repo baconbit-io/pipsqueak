@@ -15,6 +15,11 @@ _Avoid_: main window, PiP window
 A video site the Player can show, such as YouTube or Netflix.
 _Avoid_: platform, provider, site, channel (YouTube has channels of its own)
 
+**Service on show**:
+The Service that the page the Player last loaded belongs to. A page that belongs to none, such as a
+sign-in page on another site, leaves it as it was.
+_Avoid_: current service, active service, selected service
+
 **Browser mode**:
 The Player's mode for finding a video: the Service's pages, whole.
 _Avoid_: browser (on its own), page mode

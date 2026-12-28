@@ -6,9 +6,9 @@ enum LinkDestination: Equatable {
     case defaultBrowser
 }
 
-/// Keeps the Player on the Service it shows. The Service's own pages and those it signs in through
-/// stay in the Player; every other link, such as one in a video description, opens in the Default
-/// browser.
+/// Keeps the Player on the Service on show. That Service's own pages and those it signs in through
+/// stay in the Player; every other link, such as one in a video description or one to another
+/// Service, opens in the Default browser.
 enum LinkPolicy {
     static func destination(for url: URL, on service: Service) -> LinkDestination {
         guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return .defaultBrowser }

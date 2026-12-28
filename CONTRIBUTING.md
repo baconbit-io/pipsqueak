@@ -52,7 +52,8 @@ copy: see [Trying the Extension](#trying-the-extension).
     swift test
 
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
-the address each comes out as, what holds for every Service in the list, the two modes and their
+the address each comes out as, what holds for every Service in the list, which of two Services is on
+show and what follows it, the two modes and their
 window frames, a video arriving in the mini player, the mini player filled by a Service's CSS on the
 Service's own pages and on no others, the keyboard shortcuts, dragging the window by the bar, full
 screen, the menu bar icon with what About shows, and the checkbox in Settings. They cover the
@@ -65,6 +66,14 @@ asks GitHub is set up. And they cover the install: where Pipsqueak can replace i
 cannot, each of its six steps and each way a download is refused, a swap that fails with the disk in
 each state macOS can leave it in, what the window says while an install is under way and when one
 fails, calling one off, what the shell that opens the new copy is handed, and a debug build's feed.
+
+Most tests of a page load it from a string, under an address that leads nowhere. That leaves nothing
+to go back to, and a video that arrives is asked for at its address, so the tests of two Services, in
+`ServiceOnShowTests.swift`, load their pages from `LocalSites`: a small server on your Mac, which
+answers for the tests' two Services, `.videos` and `.shows`, and for any other host whose name ends
+in `.localhost`. macOS answers for such a name by itself, so none of it goes over the network. A test
+that clicks a link that leaves the player sets `openInDefaultBrowser` on the window controller, so
+that no browser opens.
 
 The updater is tested without GitHub, a browser or a window on screen. It is handed what it needs
 of the world as one value, `UpdaterSurroundings`, and a test hands it `UpdaterSurroundings.test`,
@@ -149,16 +158,16 @@ The app is all in `Sources/Pipsqueak`.
 | --- | --- |
 | `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, putting the Extension in its folder when Install Browser Extension… is chosen and bringing it up to date as a newer Pipsqueak opens, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
-| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and keeping navigation on the Service |
+| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
 | `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it |
 | `ControlBar.swift` | The bar: its buttons, its title, and dragging the window by it |
 | `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, and Esc out of full screen |
 | `Service.swift` | What a Service is: its name, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
 | `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
-| `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to |
+| `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to. Every page gets every Service's CSS as it starts, and an attribute of its root element names the one that applies |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
-| `LinkPolicy.swift` | Which links stay in the player and which open in the default browser |
+| `LinkPolicy.swift` | Which links stay in the player, those of the Service on show, and which open in the default browser |
 | `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |
 | `MainMenu.swift` | The keyboard shortcuts, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |

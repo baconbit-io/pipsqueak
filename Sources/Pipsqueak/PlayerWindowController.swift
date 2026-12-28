@@ -5,21 +5,31 @@ import WebKit
 
 /// Runs the player window: arranges the control bar and the page for the current mode, gives each
 /// mode its own window frame, gives a page in full screen the whole window until Esc, reveals the bar
-/// under the pointer, and keeps navigation on the Service.
+/// under the pointer, and works out from each page which Service is on show, to keep links on it.
 final class PlayerWindowController: NSWindowController {
     /// How long the bar stays once the pointer rests, while it floats over the video.
     private static let barLinger: TimeInterval = 2.5
     private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Pipsqueak", category: "player")
 
-    /// The Service the Player shows.
-    private let service: Service
+    /// The Services whose pages the Player shows.
+    private let services: [Service]
+    /// The Service on show: the one that the page the Player last loaded belongs to. A page that
+    /// belongs to none, such as one a Service signs in through or the page shown when a load fails,
+    /// leaves it as it was.
+    ///
+    /// `$serviceOnShow` tells of it, to begin with and each time it changes. It does so just before
+    /// this property changes, so go by the Service it hands over.
+    @Published private(set) var serviceOnShow: Service
+    /// Opens a link that leaves the Player in the Default browser.
+    var openInDefaultBrowser: (URL) -> Void = { NSWorkspace.shared.open($0) }
     let webView: PlayerWebView
     private let bar = ControlBar()
     private let content: PlayerContentView
     private var subscriptions: Set<AnyCancellable> = []
     private(set) var mode = PlayerMode.browser
-    /// Whether the page on show is one of the Service's own, and not, say, one it signs in through.
-    private var pageIsServicesOwn = false
+    /// The Service that the page on show is one of the own pages of, or nil where it belongs to none, as
+    /// one that a Service signs in through does.
+    private var serviceOfPage: Service?
     /// Whether the page has put an element, such as the video, in full screen. See `FullScreenPage`.
     private(set) var pageIsFullScreen = false {
         didSet {
@@ -30,12 +40,13 @@ final class PlayerWindowController: NSWindowController {
     /// The bar floats over the page, and fades when the pointer rests, while the video has the whole window.
     private var barFloats: Bool { mode == .mini || pageIsFullScreen }
 
-    /// Opens on the home page of `service` in Browser mode, or, given a video that came in a
-    /// Pipsqueak link before the Player was there, on that video in the Mini player, without loading
-    /// the home page first.
-    init(service: Service, arrivingVideo: URL? = nil) {
-        self.service = service
-        webView = PlayerWebView(miniPlayerStylesheet: service.miniPlayerStylesheet)
+    /// Opens on the home page of the first of `services`, of which there is one at least, in Browser
+    /// mode, or, given a video that came in a Pipsqueak link before the Player was there, on that
+    /// video in the Mini player, without loading the home page first.
+    init(services: [Service], arrivingVideo: URL? = nil) {
+        self.services = services
+        serviceOnShow = services[0]
+        webView = PlayerWebView(services: services)
         content = PlayerContentView(bar: bar, page: webView)
         let window = PlayerWindow()
         window.contentView = content
@@ -55,7 +66,7 @@ final class PlayerWindowController: NSWindowController {
         ))
         if arrivingVideo != nil { mode = .mini }
         applyModeToWindow()
-        webView.load(URLRequest(url: arrivingVideo ?? service.home))
+        webView.load(URLRequest(url: arrivingVideo ?? serviceOnShow.home))
     }
 
     @available(*, unavailable)
@@ -122,8 +133,8 @@ final class PlayerWindowController: NSWindowController {
     }
 
     private func applyModeToPage() {
-        // The Service's CSS is written for its own pages, and is not to touch anybody else's.
-        let script = MiniPlayerPage.script(applyingStylesheet: mode == .mini && pageIsServicesOwn)
+        // A Service's CSS is written for its own pages, and is not to touch anybody else's.
+        let script = MiniPlayerPage.script(applyingStylesheetOf: mode == .mini ? serviceOfPage : nil)
         webView.evaluateJavaScript(script) { _, error in
             if let error {
                 Self.log.error("Could not put the page in its mode: \(error.localizedDescription, privacy: .public)")
@@ -199,16 +210,20 @@ extension PlayerWindowController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard navigationAction.navigationType == .linkActivated,
               navigationAction.targetFrame?.isMainFrame == true,
-              let url = navigationAction.request.url,
-              LinkPolicy.destination(for: url, on: service) == .defaultBrowser
+              let url = navigationAction.request.url
         else { return .allow }
-        NSWorkspace.shared.open(url)
+        // Try again, on the page shown when a load fails, is for a page that was on its way to the
+        // Player already, such as a video that arrived, and so it may be of any Service.
+        let judges = navigationAction.isFromLoadFailurePage ? services : [serviceOnShow]
+        if judges.contains(where: { LinkPolicy.destination(for: url, on: $0) == .player }) { return .allow }
+        openInDefaultBrowser(url)
         return .cancel
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        pageIsServicesOwn = webView.url.map(service.owns) ?? false
-        // A new document starts out without the mode's class on its root element, and out of full screen.
+        serviceOfPage = webView.url.flatMap { url in services.first { $0.owns(url) } }
+        if let serviceOfPage, serviceOfPage.name != serviceOnShow.name { serviceOnShow = serviceOfPage }
+        // A new document starts out without a Service's name on its root element, and out of full screen.
         applyModeToPage()
         pageIsFullScreen = false
     }
@@ -235,10 +250,18 @@ extension PlayerWindowController: WKUIDelegate {
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         guard let url = navigationAction.request.url else { return nil }
-        switch LinkPolicy.destination(for: url, on: service) {
+        switch LinkPolicy.destination(for: url, on: serviceOnShow) {
         case .player: webView.load(navigationAction.request)
-        case .defaultBrowser: NSWorkspace.shared.open(url)
+        case .defaultBrowser: openInDefaultBrowser(url)
         }
         return nil
+    }
+}
+
+private extension WKNavigationAction {
+    /// Whether what is asked for is a link on the page shown when a load fails, or where that link is
+    /// redirected to. It is the one page the Player shows that has a link and no address.
+    var isFromLoadFailurePage: Bool {
+        sourceFrame.isMainFrame && sourceFrame.request.url?.scheme == "about"
     }
 }
