@@ -33,8 +33,8 @@ its own builds the app to use.
 
 With [just](https://just.systems) installed, `just run debug` does the last two steps, and quits any
 copy of Pipsqueak that is running before it opens the new one. That copy can be the one you use:
-every copy goes by the same identifier, and shares the YouTube sign-in and the window positions kept
-under it.
+every copy goes by the same identifier, and shares the sign-ins and the window positions kept under
+it.
 
 The app has no Dock icon and no menus, only an icon in the menu bar. To quit it, choose Quit
 Pipsqueak under that icon, press ⌘Q while its window is the one you last clicked, or click the ✕ on
@@ -53,7 +53,8 @@ copy: see [Trying the Extension](#trying-the-extension).
 
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
 the address each comes out as, what holds for every Service in the list, which of two Services is on
-show and what follows it, the two modes and their window frames, a video arriving in the mini
+show and what follows it, choosing one from the menu under the menu bar icon, its tick and the way
+back to what was showing, the two modes and their window frames, a video arriving in the mini
 player, the mini player filled by a Service's CSS on the Service's own pages and on no others, the
 keyboard shortcuts, which of them Pipsqueak gets before the page and which after it, dragging the
 window by the bar, full screen, the menu bar icon with what About shows, and the checkbox in
@@ -74,11 +75,15 @@ commands aimed at the player. Its page takes every key it hears, as Netflix's pl
 
 Most tests of a page load it from a string, under an address that leads nowhere. That leaves nothing
 to go back to, and a video that arrives is asked for at its address, so the tests of two Services, in
-`ServiceOnShowTests.swift`, load their pages from `LocalSites`: a small server on your Mac, which
+`ServiceOnShowTests.swift`, and the one of Back to a page that was left in full screen, in
+`FullScreenTests.swift`, load their pages from `LocalSites`: a small server on your Mac, which
 answers for the tests' two Services, `.videos` and `.shows`, and for any other host whose name ends
 in `.localhost`. macOS answers for such a name by itself, so none of it goes over the network. A test
 that clicks a link that leaves the player sets `openInDefaultBrowser` on the window controller, so
-that no browser opens.
+that no browser opens. One that chooses a Service sets `bringForward`, so that the player does not
+show on your screen and take the keyboard from you. A Player with every Service in the list, YouTube
+and Netflix, is started on a blank page as though a video had arrived, and a test chooses neither: a
+home page of theirs would go over the network.
 
 The updater is tested without GitHub, a browser or a window on screen. It is handed what it needs
 of the world as one value, `UpdaterSurroundings`, and a test hands it `UpdaterSurroundings.test`,
@@ -163,21 +168,22 @@ The app is all in `Sources/Pipsqueak`.
 | --- | --- |
 | `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, putting the Extension in its folder when Install Browser Extension… is chosen and bringing it up to date as a newer Pipsqueak opens, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
 | `PlayerWindow.swift` | The borderless window that floats above the others |
-| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
+| `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, choosing a Service, which is one command, `choose(_:)`, with the items that a menu offers it by, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
 | `PlayerContentView.swift` | How the bar and the page are laid out: the bar docked above the page, or floating over it |
 | `ControlBar.swift` | The bar: its buttons, its title, and dragging the window by it |
 | `PlayerWebView.swift` | How the web view is set up, the Safari user agent included, Esc out of full screen, and offering a key held with Command to Pipsqueak's own shortcuts before the page gets it |
 | `Service.swift` | What a Service is: its name, its home page, the addresses that are its own, those it signs in through, its CSS for the mini player and the videos it takes from Pipsqueak links. The list of every Service is here |
 | `YouTube.swift` | YouTube, as a Service: everything the app knows about its addresses and its markup |
+| `Netflix.swift` | Netflix, as a Service: its name and its addresses, and nothing of its markup |
 | `MiniPlayerPage.swift` | Putting a page in the mini player and back, with the CSS of whichever Service it belongs to. Every page gets every Service's CSS as it starts, and an attribute of its root element names the one that applies |
 | `FullScreenPage.swift` | The stand-in for the Fullscreen API that keeps full screen inside the window |
 | `LinkPolicy.swift` | Which links stay in the player, those of the Service on show, and which open in the default browser |
 | `PipsqueakLink.swift` | Pipsqueak links, `pipsqueak://open?url=<YouTube address>`: which ones are read, and the video of a Service that each lets through to the player. Which addresses are its videos, and that a Short is shown as its watch page, is YouTube's to say, in `YouTube.swift`. Other tools build these links, so a link that gets through never comes to mean something else |
 | `MainMenu.swift` | The keyboard shortcuts, which of them are Pipsqueak's own and come before the page, which is all but the Edit commands, and the commands under the icon in the menu bar |
 | `LoadFailurePage.swift` | The page shown when one cannot be loaded |
-| `MenuBarItem.swift` | The icon in the menu bar |
-| `AuxiliaryWindow.swift` | The window that About, Settings and the updater each open in, at the player's level so that the player does not cover it |
+| `MenuBarItem.swift` | The icon in the menu bar, and the menu under it, with the Services to choose from |
+| `AuxiliaryWindow.swift` | The window that About, Settings and the updater each open in, at the player's level so that the player does not cover it, and how any window, the player's included, comes forward from another app |
 | `AboutView.swift`, `BuildInfo.swift` | What About shows: the version and the commit, read from `Info.plist`, as is the marker of a release build |
 | `SettingsView.swift` | What Settings shows: one checkbox, for the check on start. A new setting goes here |
 | `BrowserExtension.swift` | The Extension inside the bundle and the folder a browser loads it from, `~/Library/Application Support/Pipsqueak/Extension`: putting the Extension there in one rename, and when a newer Pipsqueak replaces the one there, which is never with an older one. The folder's path is stored in every browser that loads it, so it is not free to change |
@@ -247,7 +253,10 @@ What to write:
    element, so write `&` in place of `html`. Hide the page and show the player, rather than covering
    one with the other. Where the player will not be pinned to the window, look for a `transform` on
    something around it.
-4. A line in the list, in `Service.swift`. The tests in `ServiceTests.swift` then run on it too.
+4. A line in the list, in `Service.swift`. The menu under the icon in the menu bar is built from the
+   list, so that line is all it takes to open the new Service: run the app and choose it there. The
+   tests in `ServiceTests.swift` run on it too, and the one in `MainMenuTests.swift` that spells the
+   menu out needs its name.
 
 Move to Pipsqueak and Pipsqueak links are extras, and YouTube alone has them.
 
@@ -281,6 +290,30 @@ page plays its trailer in. It asks the one on show for its video, its time and i
 whether it has ended or an ad plays (the player's `ad-showing` class), and pauses it. When a Move shows `none` where a video plays, or leaves
 the video playing in the tab, that is the file to fix. No test runs it against YouTube: try a Move
 by hand, as under [Trying the Extension](#trying-the-extension).
+
+## Trying Netflix
+
+Netflix plays for its members alone, so no test signs in to it, and a change on its side is found by
+someone using it. Try what follows by hand, with an account of yours, before a release that changes
+`Netflix.swift`, `PlayerWebView.swift`, `PlayerWindowController.swift`, `FullScreenPage.swift`,
+`MainMenu.swift`, or anything else that acts on the page:
+
+- **Choosing a service.** Switch between YouTube and Netflix from the menu under the icon in the menu
+  bar, with another app in front, then type without clicking: the keys reach the page. Then Back
+  returns to what was showing.
+- **The sign-in.** Sign in, quit, open Pipsqueak again and choose Netflix: you are still signed in.
+- **The shortcut, and Netflix's own keys.** Play a title. ⇧⌘M switches to the mini player and back,
+  and the sound stays as it was; M alone mutes.
+- **The mini player.** At its default size, the video fills the window, and Netflix's controls show
+  over it and can be used.
+- **Full screen.** Netflix's full-screen button gives the video the whole window, and Esc brings it
+  back.
+- **A Move while Netflix plays.** Make a Move from the Browser: the YouTube video plays in the mini
+  player and fills it, and Back returns to Netflix. This one needs the Extension, as under
+  [Trying the Extension](#trying-the-extension).
+
+A screenshot or a recording of a title comes out black, as its video is protected. Say in the pull
+request what you saw instead.
 
 ## Watching an update
 
@@ -333,7 +366,7 @@ The player opens, and after it the update window: Pipsqueak 9.9.9 is available, 
 version 0.1.0. Click Install and Relaunch. The window says that it is downloading, then that it is
 installing, and Pipsqueak quits. What to watch for is what no test shows. Pipsqueak opens again by
 itself, once, and macOS has nothing to say about it. About Pipsqueak gives version 9.9.9. The
-YouTube sign-in and the window's positions are as they were.
+sign-ins and the window's positions are as they were.
 
 If the update window does not come, the check on start was not made. A debug build shares the
 defaults of the copy you use: it obeys the checkbox in Settings, and it does not check within a day
@@ -474,8 +507,11 @@ Then add the Extension from the copy you built, with Install Browser Extension�
   has, `ditto` and `open` among them. The Extension is plain JavaScript that the browser loads as
   it is, with no build step. If a change seems to need a package, raise it in an issue first.
 - **A Service's markup and addresses stay in its own file.** No selector, element name or address
-  of YouTube's belongs anywhere in `Sources` but `YouTube.swift`, and no selector or element name
-  anywhere in `extension` but `youtube-player.js`.
+  of YouTube's belongs anywhere in `Sources` but `YouTube.swift`, no address of Netflix's but in
+  `Netflix.swift`, and no selector or element name anywhere in `extension` but `youtube-player.js`.
+- **Netflix's pages stay as Netflix made them.** Its terms of use forbid altering or obscuring its
+  interface, so Pipsqueak hides and restyles nothing there, and Netflix has no CSS for the mini
+  player.
 - **Comments say why.** The code says what it does; a comment is for what the code cannot say, such
   as the reason for a workaround.
 - **Tests come with the change.** They use Swift Testing, and each is named for the behaviour it

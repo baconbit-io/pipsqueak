@@ -29,9 +29,17 @@ final class AuxiliaryWindow: NSWindow {
         if !isVisible {
             center()
         }
-        // The menu bar icon is used from other apps, and a window of an app that is not the active
-        // one gets no keyboard: ⌘W would go to the app in front. `activate()` only asks to be the
-        // active app, and macOS 27 was seen to refuse an app that the user is not in already.
+        bringForward()
+    }
+}
+
+extension NSWindow {
+    /// Shows the window in front of every app's, with the keyboard, for a command of the menu under the
+    /// icon in the menu bar.
+    func bringForward() {
+        // That menu is used from other apps, and a window of an app that is not the active one gets no
+        // keyboard: what is typed would go to the app in front. `activate()` only asks to be the active
+        // app, and macOS 27 was seen to refuse an app that the user is not in already.
         NSApp.activate(ignoringOtherApps: true)
         makeKeyAndOrderFront(nil)
     }

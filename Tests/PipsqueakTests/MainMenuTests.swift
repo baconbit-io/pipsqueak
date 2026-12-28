@@ -31,22 +31,29 @@ struct MainMenuTests {
         }
     }
 
-    @Test func menuUnderTheMenuBarIconOffersAboutCheckForUpdatesInstallBrowserExtensionSettingsAndQuit() throws {
-        let commands = MainMenu.appItems().filter { !$0.isSeparatorItem }
-        #expect(commands.map(\.title) == [
-            "About Pipsqueak", "Check for Updates…", "Install Browser Extension…", "Settings…", "Quit Pipsqueak",
+    @Test func menuUnderTheMenuBarIconOffersTheServicesAboveSettingsAndEveryCommandInItIsAnswered() throws {
+        // Started on a video, so that no Service's home page is asked for.
+        let player = PlayerWindowController(services: Service.all, arrivingVideo: .blankPage)
+        let menu = MenuBarItem.menu(for: player)
+        #expect(menu.items.map { $0.isSeparatorItem ? "-" : $0.title } == [
+            "About Pipsqueak", "Check for Updates…", "Install Browser Extension…", "-",
+            "YouTube", "Netflix", "-",
+            "Settings…", "-",
+            "Quit Pipsqueak",
         ])
-        // Of the five, About, Check for Updates… and Install Browser Extension… are chosen from the
-        // menu alone.
-        #expect(commands.map(\.keyEquivalent) == ["", "", "", ",", "q"])
+        // All but the last two are chosen from the menu alone.
+        let commands = menu.items.filter { !$0.isSeparatorItem }
+        #expect(commands.map(\.keyEquivalent) == ["", "", "", "", "", ",", "q"])
 
         // The menu is used from other apps, where the app and its delegate are all there is to
-        // answer a command, and a command that nobody answers is greyed out.
+        // answer a command that is sent to nobody in particular, and a command that nobody answers is
+        // greyed out.
         let app = NSApplication.shared
         let delegate = AppDelegate()
         for command in commands {
             let action = try #require(command.action)
-            #expect(app.responds(to: action) || delegate.responds(to: action), "\(command.title)")
+            let answers: [AnyObject] = command.target.map { [$0] } ?? [app, delegate]
+            #expect(answers.contains { $0.responds(to: action) }, "\(command.title)")
         }
     }
 

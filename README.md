@@ -5,8 +5,8 @@
 <h1 align="center">Pipsqueak</h1>
 
 <p align="center">
-  <strong>YouTube in a small window that floats above everything else on your Mac.</strong><br>
-  A Picture-in-Picture player that you can also browse YouTube in.
+  <strong>YouTube and Netflix in a small window that floats above everything else on your Mac.</strong><br>
+  A Picture-in-Picture player that you can also browse them in.
 </p>
 
 <p align="center">
@@ -20,21 +20,21 @@
 </p>
 
 Keep a video in the corner of your screen while you work. Pipsqueak is one small window with no
-title bar, no Dock icon and no menus, only a small icon in the menu bar. Browse YouTube in it, pick
-a video, press ⇧⌘M, and the window becomes the video and nothing else.
+title bar, no Dock icon and no menus, only a small icon in the menu bar. Browse YouTube or Netflix in
+it, pick a video, press ⇧⌘M, and the window becomes the video and nothing else.
 
 - **Always on top.** It stays above your other apps on every Space, an app in full screen included.
 - **A browser and a mini player in one window.** ⇧⌘M switches between them, and each remembers its
   own size and place.
 - **Nothing in the way.** In the mini player the control bar shows while the pointer moves over the
   window and fades once it rests.
-- **Full screen that stays put.** YouTube's full-screen button gives the video the whole window, not
-  the whole display.
-- **The real YouTube.** Not an embed: sign in once and your subscriptions, playlists and history are
-  there, along with YouTube's own keyboard shortcuts.
+- **Full screen that stays put.** YouTube's full-screen button, or Netflix's, gives the video the
+  whole window, not the whole display.
+- **The real YouTube and the real Netflix.** Not an embed: sign in once to each, and what you follow,
+  your lists and your history are there, along with each one's own controls and keyboard shortcuts.
 - **One click is enough.** A click on the player acts at once, even while you are working in another
   app.
-- **Stays on YouTube.** A link that leads anywhere else opens in your default browser.
+- **Stays on the service you chose.** A link that leads anywhere else opens in your default browser.
 - **Small enough to read.** About thirty short Swift files on what comes with macOS, with no
   dependencies. It has no server, and all it sends anywhere itself is a
   [check for a new version](#updates), which you can switch off, and the download of that version
@@ -45,7 +45,7 @@ a video, press ⇧⌘M, and the window becomes the video and nothing else.
 | Browser | Mini player |
 | :---: | :---: |
 | <img src="docs/screenshots/browser.png" width="440" alt="Browser mode: YouTube's page for a video, with Pipsqueak's slim control bar above it"> | <img src="docs/screenshots/mini-player.png" width="230" alt="Mini player: the same video fills the whole window, with no controls showing"> |
-| YouTube with a slim control bar above it.<br>Search, sign in, pick a video. | The video fills the window.<br>The bar comes back when the pointer moves. |
+| YouTube or Netflix with a slim control bar above it.<br>Search, sign in, pick a video. | The video fills the window.<br>The bar comes back when the pointer moves. |
 
 <sub>The video in the screenshots is [Big Buck Bunny](https://peach.blender.org/), © 2008 Blender
 Foundation, shown under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
@@ -82,7 +82,7 @@ Move `build/Pipsqueak.app` to `/Applications` to keep it. The bundle is signed f
 and never updates itself: to update it, build it again.
 
 Run the bundle, not `swift run`: the bundle's `Info.plist` is what makes Pipsqueak an agent app and
-gives it the identifier under which the YouTube sign-in and the window positions are kept.
+gives it the identifier under which your sign-ins and the window positions are kept.
 
 ## Using it
 
@@ -95,7 +95,8 @@ pointer rests on the video or leaves.
 | To | Do |
 | --- | --- |
 | Switch modes | the button at the right end of the bar, or ⇧⌘M |
-| Give the video the whole window | YouTube's full-screen button or F; the same again, or Esc, to go back |
+| Choose YouTube or Netflix | its name, under the icon in the menu bar |
+| Give the video the whole window | the full-screen button of YouTube's player or Netflix's, or F on YouTube; the same again, or Esc, to go back |
 | Move the window | drag the bar |
 | Resize it | drag an edge or a corner |
 | Go back or forward | the arrows on the bar, ⌘[ and ⌘], or a two-finger swipe |
@@ -106,26 +107,35 @@ pointer rests on the video or leaves.
 | Install a newer version | Install and Relaunch, in the window that tells you of it |
 | Add the Extension to your browser | Install Browser Extension…, under the icon in the menu bar |
 
-The mouse in the menu bar is Pipsqueak's icon. Under it, About Pipsqueak gives the version and, in
-brackets, the commit it was built from: quote both in a bug report. Check for Updates… is under
-[Updates](#updates), and Install Browser Extension… under [Add the Extension](#add-the-extension).
-Settings…, or ⌘,, has one setting: whether Pipsqueak checks for updates when it opens. Quit
-Pipsqueak quits, from whichever app you are in. While About, Settings, the update window or the
-Extension's window is the window in front, ⌘W closes it alone.
+Pipsqueak opens on YouTube. To choose a service, click the mouse in the menu bar, Pipsqueak's icon,
+and then YouTube or Netflix: a tick marks the one on show. Pipsqueak comes forward on that service's
+home page, in browser mode, with the keyboard in the page, from whichever app you are in. The page
+takes the place of whatever was showing, without asking, and the back arrow, or ⌘[, returns to it.
+Choosing the service already on show goes to its home page. Netflix takes an account of your own:
+sign in to it once, in Pipsqueak.
+
+Under the same icon, About Pipsqueak gives the version and, in brackets, the commit it was built
+from: quote both in a bug report. Check for Updates… is under [Updates](#updates), and Install
+Browser Extension… under [Add the Extension](#add-the-extension). Settings…, or ⌘,, has one setting:
+whether Pipsqueak checks for updates when it opens. Quit Pipsqueak quits, from whichever app you are
+in. While About, Settings, the update window or the Extension's window is the window in front, ⌘W
+closes it alone.
 
 Where the keyboard layout types [ and ] only with Option held, macOS gives ⌘[ and ⌘] to other
 keys. On Canadian – CSA they are ⌘^ and ⌘ç, the two keys to the right of P.
 
-The shortcuts, and YouTube's own keys such as Space, act while the player is the window you last
-clicked. Links that leave YouTube open in your default browser.
+The shortcuts, and the service's own keys such as Space, act while the player is the window you last
+clicked, or once you have chosen a service. A link that leaves the service on show opens in your
+default browser. One from YouTube to Netflix does too, so a click never puts another service in the
+place of your video.
 
 Full screen is the window, not the display: the video fills the window where it is, at the size it
 is, in either mode. While it does, the control bar shows and fades as in the mini player.
 
 ## Move to Pipsqueak
 
-The Extension, for Chrome, Brave or Edge, takes the video playing in a tab into Pipsqueak. It needs
-Pipsqueak 0.4.0 or later.
+The Extension, for Chrome, Brave or Edge, takes the YouTube video playing in a tab into Pipsqueak.
+It needs Pipsqueak 0.4.0 or later, and works with YouTube only.
 
 On a YouTube page where a video plays, click Move to Pipsqueak, the mouse in the browser's toolbar,
 or press ⌥⇧P. The video pauses in the tab and carries on in the mini player from the same second,
@@ -219,8 +229,8 @@ over http or https, on `youtube.com`, `www.youtube.com`, `m.youtube.com` or `you
 
 The rest of the address goes along as it is, YouTube's `t=` for where to start and `list=` for a
 playlist among it. Pipsqueak ignores every other link, and it changes nothing: YouTube's pages that
-are not a video, such as its home page, a channel, a search or a playlist, YouTube Music, other
-sites, and a link with anything in it besides the address. A link that Pipsqueak plays now means
+are not a video, such as its home page, a channel, a search or a playlist, YouTube Music, Netflix and
+other sites, and a link with anything in it besides the address. A link that Pipsqueak plays now means
 the same in every later version.
 
 From Terminal, this plays Big Buck Bunny from 1:30:
@@ -243,7 +253,7 @@ offers Install and Relaunch, Release Notes and Later. Nothing is downloaded unti
 and Relaunch. To stop the check when Pipsqueak opens, clear its box in Settings… (⌘,).
 
 Install and Relaunch downloads the new version, checks it, puts it in place of yours and opens it,
-at YouTube's home page, with your sign-in and window positions as you left them. Closing the window
+at YouTube's home page, with your sign-ins and window positions as you left them. Closing the window
 calls the update off: you are left with one whole Pipsqueak, never part of two. An update that
 fails says why, and offers the release's page. Where you added the Extension, the new version
 brings its Extension up to date too, as under [Add the Extension](#add-the-extension).
@@ -268,9 +278,12 @@ address, as any site does. The download goes over the same connection and carrie
 
 ## How the mini player works
 
-Pipsqueak shows the real YouTube watch page. For the mini player it puts a class on the page's root
-element, and a stylesheet it adds to YouTube's pages then hides everything but the video player and
+Pipsqueak shows the real YouTube watch page. For the mini player it marks the page's root element, and
+a stylesheet that applies to YouTube's pages alone then hides everything but the video player and
 pins the player to the window.
+
+Netflix's player fills its page by itself, so there the mini player is the page as Netflix made it:
+Pipsqueak hides and restyles nothing on it.
 
 Everything Pipsqueak knows about YouTube's markup is in
 [`Sources/Pipsqueak/YouTube.swift`](Sources/Pipsqueak/YouTube.swift), with the addresses that are
@@ -291,14 +304,19 @@ a stand-in for the standard Fullscreen API: the element a page puts in full scre
 the page is told that the screen is the size of the window, and the window gives the page all of its
 room.
 
-The stand-in knows nothing of YouTube's markup, but it goes only as far as YouTube's player uses the
-API. If the player's full-screen button stops working, the live check above says so.
+The stand-in knows nothing of YouTube's markup or of Netflix's, but it goes only as far as YouTube's
+player uses the API, which is far enough for Netflix's. If YouTube's full-screen button stops working,
+the live check above says so. No check watches Netflix's, as that takes an account.
 
 ## Limits
 
-- It is a browser of its own, apart from the one you use: it has its own YouTube sign-in and blocks
-  no ads.
-- The mini player fills the window on watch pages. Shorts and every other page show as they are.
+- It is a browser of its own, apart from the one you use: you sign in to YouTube and to Netflix in it
+  separately, and it blocks no ads.
+- The mini player fills the window on YouTube's watch pages, and on Netflix while a title plays. Shorts
+  and every other page show as they are.
+- [Move to Pipsqueak](#move-to-pipsqueak), Open link in Pipsqueak and
+  [Pipsqueak links](#pipsqueak-links) are for YouTube only.
+- Protected video, such as Netflix's, shows black in screenshots and recordings.
 - Full screen never covers the display. For that, make the window as large as the display.
 - A mode's window position is saved when you switch modes and when you quit, so a force-quit loses
   the last move.
@@ -313,5 +331,5 @@ without notice, so the fix that helps most is often a few lines in one file.
 
 Pipsqueak is released under the [MIT License](LICENSE).
 
-It is an independent project, not affiliated with or endorsed by YouTube or Google. YouTube is a
-trademark of Google LLC.
+It is an independent project, not affiliated with or endorsed by YouTube, Google or Netflix. YouTube
+is a trademark of Google LLC, and Netflix is a trademark of Netflix, Inc.

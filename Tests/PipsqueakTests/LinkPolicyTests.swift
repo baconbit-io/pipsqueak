@@ -22,11 +22,39 @@ struct LinkPolicyTests {
         "https://notyoutube.com/watch?v=jNQXAC9IVRw",
         "https://youtube.com.example.net/",
         "https://support.google.com/youtube",
+        "https://www.netflix.com/",
+        "https://netflix.com/title/80057281",
         "mailto:someone@example.com",
     ])
     func everythingElseOpensInTheDefaultBrowser(_ link: String) throws {
         let url = try #require(URL(string: link))
         #expect(LinkPolicy.destination(for: url, on: .youTube) == .defaultBrowser)
+    }
+
+    @Test(arguments: [
+        "https://www.netflix.com/",
+        "https://netflix.com/title/80057281",
+        "https://www.netflix.com/watch/80057281?trackId=14170286",
+        "https://www.netflix.com/login",
+        "https://help.netflix.com/en/node/412",
+    ])
+    func netflixStaysInThePlayerWhileItIsOnShow(_ link: String) throws {
+        let url = try #require(URL(string: link))
+        #expect(LinkPolicy.destination(for: url, on: .netflix) == .player)
+    }
+
+    @Test(arguments: [
+        "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        "https://youtu.be/jNQXAC9IVRw",
+        "https://accounts.google.com/ServiceLogin?service=youtube",
+        "https://notnetflix.com/watch/80057281",
+        "https://netflix.com.example.net/",
+        "https://example.com/netflix.com",
+        "mailto:someone@example.com",
+    ])
+    func everythingElseOpensInTheDefaultBrowserWhileNetflixIsOnShow(_ link: String) throws {
+        let url = try #require(URL(string: link))
+        #expect(LinkPolicy.destination(for: url, on: .netflix) == .defaultBrowser)
     }
 
     /// A Service may sign in on a site that has other uses, so its sign-in pages go by path too.

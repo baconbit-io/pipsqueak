@@ -36,14 +36,18 @@ enum MainMenu {
         return menu
     }
 
-    /// The commands of the app itself, which the menu under the icon in the menu bar offers too.
-    /// Each use needs items of its own, as an item goes in one menu only.
-    static func appItems() -> [NSMenuItem] {
+    /// The commands of the app itself, which the menu under the icon in the menu bar offers too. Each use
+    /// needs items of its own, as an item goes in one menu only.
+    ///
+    /// That menu also has `services`, the items that choose a Service, in a group above Settings…. They
+    /// have no shortcuts, so the main menu, which nobody sees, does without them.
+    static func appItems(services: [NSMenuItem] = []) -> [NSMenuItem] {
         [
             item("About Pipsqueak", #selector(AppDelegate.showAbout(_:)), ""),
             item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:)), ""),
             item("Install Browser Extension…", #selector(AppDelegate.installBrowserExtension(_:)), ""),
             .separator(),
+        ] + (services.isEmpty ? [] : services + [.separator()]) + [
             item("Settings…", #selector(AppDelegate.showSettings(_:)), ","),
             .separator(),
             item("Quit Pipsqueak", #selector(NSApplication.terminate(_:)), "q"),

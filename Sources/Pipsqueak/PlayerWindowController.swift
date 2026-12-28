@@ -22,6 +22,8 @@ final class PlayerWindowController: NSWindowController {
     @Published private(set) var serviceOnShow: Service
     /// Opens a link that leaves the Player in the Default browser.
     var openInDefaultBrowser: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    /// Brings the window forward, with the keyboard, once a Service is chosen.
+    var bringForward: (NSWindow) -> Void = { $0.bringForward() }
     let webView: PlayerWebView
     private let bar = ControlBar()
     private let content: PlayerContentView
@@ -118,6 +120,41 @@ final class PlayerWindowController: NSWindowController {
         webView.load(URLRequest(url: address))
     }
 
+    // MARK: Choosing a Service
+
+    /// Goes to the home page of `service`, one of the Player's own, in Browser mode whichever mode the
+    /// Player was in, since a home page is for finding a video. It replaces whatever was showing without
+    /// asking, as a video that arrives does, and in the same page history, so that Back returns to it.
+    ///
+    /// It brings Pipsqueak forward, even from another app, with the keyboard in the page, to search or to
+    /// sign in at once.
+    func choose(_ service: Service) {
+        if mode == .mini { toggleMiniPlayer(nil) }
+        webView.load(URLRequest(url: service.home))
+        guard let window else { return }
+        window.makeFirstResponder(webView)
+        bringForward(window)
+    }
+
+    /// An item for each Service, in the order of the list, for a menu to choose one from. The one on show
+    /// has a tick. Each use needs items of its own, as an item goes in one menu only.
+    ///
+    /// They send their command to the Player itself: a menu that is used from another app finds nobody
+    /// to answer but the app and its delegate.
+    func serviceItems() -> [NSMenuItem] {
+        services.map { service in
+            let item = NSMenuItem(title: service.name, action: #selector(chooseService(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = service
+            return item
+        }
+    }
+
+    @objc private func chooseService(_ item: NSMenuItem) {
+        guard let service = item.representedObject as? Service else { return }
+        choose(service)
+    }
+
     // MARK: Modes
 
     private func applyModeToWindow() {
@@ -203,6 +240,16 @@ final class PlayerWindowController: NSWindowController {
     private func concealBar() {
         guard barFloats else { return }
         bar.animator().alphaValue = 0
+    }
+}
+
+extension PlayerWindowController: NSMenuItemValidation {
+    /// Asked of each command the Player answers as its menu opens, which is when a tick is needed.
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if let service = menuItem.representedObject as? Service {
+            menuItem.state = service.name == serviceOnShow.name ? .on : .off
+        }
+        return true
     }
 }
 

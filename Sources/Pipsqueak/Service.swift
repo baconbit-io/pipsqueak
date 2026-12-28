@@ -5,7 +5,7 @@ import Foundation
 struct Service: Sendable {
     /// The name the user knows it by.
     var name: String
-    /// The page the Player opens on.
+    /// The page the Player opens on, and goes to when the Service is chosen.
     var home: URL
     /// The domains whose pages are the Service's own, on their subdomains as well.
     var domains: [String]
@@ -27,7 +27,7 @@ struct Service: Sendable {
     var video: @Sendable (URL) -> URL? = { _ in nil }
 
     /// Every Service, in the order they are to be shown.
-    static let all: [Service] = [.youTube]
+    static let all: [Service] = [.youTube, .netflix]
 
     /// Pages on another site that belong to a Service's sign-in.
     struct SignInPage: Sendable {

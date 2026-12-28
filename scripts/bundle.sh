@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds Pipsqueak and wraps the executable in build/Pipsqueak.app.
 # The app has to run from a bundle: Info.plist makes it an agent app and gives it the
-# identifier under which WebKit keeps the YouTube sign-in.
+# identifier under which WebKit keeps the sign-ins.
 #
 #     scripts/bundle.sh          the app to use
 #     scripts/bundle.sh debug    the same, open to Safari's Web Inspector

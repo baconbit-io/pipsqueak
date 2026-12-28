@@ -121,6 +121,53 @@ struct ServiceOnShowTests {
         }
     }
 
+    // MARK: Choosing a Service
+
+    @Test func choosingAServiceGoesToItsHomePageAndBackReturnsToThePageThatWasShowing() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            let menu = MenuBarItem.menu(for: controller)
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+
+            // The other Service, and the one already on show.
+            for service in ["Shows", "Videos"] {
+                menu.choose(service)
+                let home = try sites.address("\(service.lowercased()).localhost", "/home")
+                try await eventually("the home page of \(service) shows") { try await page.shows(home) }
+                #expect(controller.serviceOnShow.name == service)
+
+                page.goBack()
+                let video = try sites.address("videos.localhost", "/watch/1")
+                try await eventually("the video shows again") { try await page.shows(video) }
+                #expect(controller.serviceOnShow.name == "Videos")
+            }
+        }
+    }
+
+    @Test func theTickInTheMenuFollowsTheServiceOnShow() async throws {
+        try await withPlayer { controller, sites in
+            let page = controller.webView
+            let menu = MenuBarItem.menu(for: controller)
+            try await sites.show("videos.localhost", "/watch/1", in: page)
+            #expect(menu.titlesWithATick() == ["Videos"])
+
+            menu.choose("Shows")
+            let home = try sites.address("shows.localhost", "/home")
+            try await eventually("the home page of Shows shows") { try await page.shows(home) }
+            #expect(menu.titlesWithATick() == ["Shows"])
+
+            page.goBack()
+            let video = try sites.address("videos.localhost", "/watch/1")
+            try await eventually("the video shows again") { try await page.shows(video) }
+            #expect(menu.titlesWithATick() == ["Videos"])
+
+            let arriving = try sites.address("shows.localhost", "/watch/2")
+            controller.show(arrivingVideo: arriving)
+            try await eventually("the video that arrived shows") { try await page.shows(arriving) }
+            #expect(menu.titlesWithATick() == ["Shows"])
+        }
+    }
+
     // MARK: The Mini player
 
     @Test func inTheMiniPlayerEachServicesPageIsFilledByItsOwnCSSAndNotTheOthers() async throws {
@@ -187,6 +234,8 @@ struct ServiceOnShowTests {
         }
     }
 
+    /// Opens the Player on `services`, with the home page of each on the first of its domains, runs
+    /// `body`, and cleans up.
     private func withPlayer(
         of services: [Service] = [.videos, .shows], startingOn video: (host: String, path: String)? = nil,
         _ body: @MainActor (PlayerWindowController, LocalSites) async throws -> Void
@@ -195,9 +244,23 @@ struct ServiceOnShowTests {
         defer { forgetSavedFrames() }
         let sites = try await LocalSites()
         defer { sites.close() }
+        var services = services
+        for index in services.indices {
+            services[index].home = try sites.address(services[index].domains[0], "/home")
+        }
         let arrivingVideo = try video.map { try sites.address($0.host, $0.path) }
         let controller = PlayerWindowController(services: services, arrivingVideo: arrivingVideo)
         defer { controller.close() }
+        // The window would take the keyboard from whoever is at the Mac.
+        controller.bringForward = { _ in }
         try await body(controller, sites)
+    }
+}
+
+private extension NSMenu {
+    /// The items that show a tick once the menu opens.
+    func titlesWithATick() -> [String] {
+        update()
+        return items.filter { $0.state == .on }.map(\.title)
     }
 }

@@ -45,7 +45,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make()
-        menuBarItem = MenuBarItem()
         // The one place the updater is handed the real world: GitHub, the app's defaults, the
         // clock, the browser, the screen, and the app's own bundle, with the quit that an install
         // ends in.
@@ -56,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         player.window?.delegate = self
         player.showWindow(nil)
         self.player = player
+        menuBarItem = MenuBarItem(player: player)
         NSApp.activate()
         // After the player is shown, and in a task of its own, which starts once this method has
         // returned: the player waits for nothing of the check, however slow GitHub is.
