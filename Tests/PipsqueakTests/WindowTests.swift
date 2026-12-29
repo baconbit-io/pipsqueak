@@ -39,8 +39,34 @@ struct WindowTests {
         #expect(NSPoint(x: window.frame.minX, y: window.frame.maxY) == topLeft)
     }
 
+    /// As large as the display is how to have a video cover it, and partly off a side is a way to have
+    /// it out of the way. AppKit asks this of a window as it is shown.
+    @Test func playerStaysAsLargeAsTheDisplayAndPartlyOffItsSidesAndBottom() throws {
+        let screen = try #require(NSScreen.main)
+        let display = screen.frame
+        let size = NSSize(width: 480, height: 270)
+        for frame in [
+            display,
+            NSRect(origin: NSPoint(x: display.maxX - 60, y: display.midY), size: size),
+            NSRect(origin: NSPoint(x: display.minX - 400, y: display.midY), size: size),
+            NSRect(origin: NSPoint(x: display.midX, y: display.minY - 200), size: size),
+        ] {
+            #expect(PlayerWindow().constrainFrameRect(frame, to: screen) == frame)
+        }
+    }
+
+    /// The control bar is at the top, and is what the player is moved by.
+    @Test func playerPutAboveTheScreenComesDownWithItsBarBelowTheMenuBar() throws {
+        let screen = try #require(NSScreen.main)
+        let above = NSRect(x: screen.frame.midX, y: screen.frame.maxY - 100, width: 480, height: 270)
+
+        let frame = PlayerWindow().constrainFrameRect(above, to: screen)
+
+        #expect(frame == NSRect(x: above.minX, y: screen.visibleFrame.maxY - 270, width: 480, height: 270))
+    }
+
     /// AppKit answers ⌘W by pressing the close button of the window that has the keyboard, and
-    /// switches the shortcut off for a window without one, as the player's is, being borderless.
+    /// switches the shortcut off for a window without one to press, as the player's is.
     @Test(arguments: [true, false])
     func commandWClosesTheWindowThatHasTheKeyboard(player: Bool) throws {
         _ = NSApplication.shared

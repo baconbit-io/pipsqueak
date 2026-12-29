@@ -10,12 +10,6 @@ final class PlayerContentView: NSView {
         pageBelowBar = page.topAnchor.constraint(equalTo: bar.bottomAnchor)
         super.init(frame: .zero)
 
-        wantsLayer = true
-        layer?.backgroundColor = NSColor.black.cgColor
-        layer?.cornerRadius = 10
-        layer?.cornerCurve = .continuous
-        layer?.masksToBounds = true
-
         // The bar goes in last so that it floats over the page when the page is not pushed below it.
         for subview in [page, bar] {
             subview.translatesAutoresizingMaskIntoConstraints = false

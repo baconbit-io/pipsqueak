@@ -58,17 +58,18 @@ the name on the bar, the ticks in both lists, the way back to what was showing, 
 fails to load too, what the bar shows over a video and when narrow, the two modes and their window
 frames, a video arriving in the mini player, the mini player filled by a Service's CSS on the
 Service's own pages and on no others, the keyboard shortcuts, which of them Pipsqueak gets before
-the page and which after it, dragging the window by the bar, full screen, the menu bar icon with
-what About shows, the checkbox in Settings, and which Service Pipsqueak opens on. They cover the
-Extension's folder too: what Install Browser Extension… puts there and what its window says, and
-when a newer Pipsqueak puts its own Extension in place of the one there, all on folders of the
-test's own, and never on yours. They cover the updater as well: how versions compare, what the check
-makes of each answer GitHub can give or fail to give, what the update window then says and offers,
-when Pipsqueak checks by itself as it opens, what marks a release build, and how the session that
-asks GitHub is set up. And they cover the install: where Pipsqueak can replace itself and where it
-cannot, each of its six steps and each way a download is refused, a swap that fails with the disk in
-each state macOS can leave it in, what the window says while an install is under way and when one
-fails, calling one off, what the shell that opens the new copy is handed, and a debug build's feed.
+the page and which after it, dragging the window by the bar, the room there is to grab its edges and
+corners by, where on the screen it may stay, full screen, the menu bar icon with what About shows,
+the checkbox in Settings, and which Service Pipsqueak opens on. They cover the Extension's folder
+too: what Install Browser Extension… puts there and what its window says, and when a newer Pipsqueak
+puts its own Extension in place of the one there, all on folders of the test's own, and never on
+yours. They cover the updater as well: how versions compare, what the check makes of each answer
+GitHub can give or fail to give, what the update window then says and offers, when Pipsqueak checks
+by itself as it opens, what marks a release build, and how the session that asks GitHub is set up.
+And they cover the install: where Pipsqueak can replace itself and where it cannot, each of its six
+steps and each way a download is refused, a swap that fails with the disk in each state macOS can
+leave it in, what the window says while an install is under way and when one fails, calling one off,
+what the shell that opens the new copy is handed, and a debug build's feed.
 
 A test's window never has the keyboard, so a test of who gets a key first, in `ShortcutTests.swift`,
 does what `NSApplication` would: it offers the key to the window, then to the menu, with the menu's
@@ -180,7 +181,7 @@ The app is all in `Sources/Pipsqueak`.
 | File | What is in it |
 | --- | --- |
 | `PipsqueakApp.swift`, `AppDelegate.swift` | Starting up, opening About and Settings, having the updater check once the player is on screen and when Check for Updates… is chosen, putting the Extension in its folder when Install Browser Extension… is chosen and bringing it up to date as a newer Pipsqueak opens, receiving Pipsqueak links, whether Pipsqueak is running or a link starts it, and quitting. A link that is ignored leaves a line in the log, under the category `links` |
-| `PlayerWindow.swift` | The borderless window that floats above the others |
+| `PlayerWindow.swift` | The window that floats above the others, with its title bar hidden, which it has for the wider edges that AppKit then gives it to resize by |
 | `PlayerWindowController.swift` | The two modes, the window frame each one keeps, showing a video that arrives in a Pipsqueak link, giving a page that fails to load its place in the history, choosing a Service, which is one command, `choose(_:)`, with the items that a menu offers it by, giving a page in full screen the whole window, showing and fading the bar, and working out from each page which Service is on show, which `$serviceOnShow` tells the rest of the app, to keep links on it |
 | `PlayerDefaults.swift` | What the Player keeps in the app's defaults: the Service last on show, for Pipsqueak to open on. It is under `LastService`, as `youtube` or `netflix`, and anything else there means the first Service in the list, YouTube. The key and the names are fixed once a version ships with them |
 | `PlayerMode.swift` | The modes themselves and where each first appears |
