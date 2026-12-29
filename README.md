@@ -96,6 +96,7 @@ pointer rests on the video or leaves.
 | --- | --- |
 | Switch modes | the button at the right end of the bar, or ⇧⌘M |
 | Choose YouTube or Netflix | the name on the bar in browser mode, or its name under the icon in the menu bar |
+| Go to the service's home page | the house on the bar, or ⇧⌘H |
 | Give the video the whole window | the full-screen button of YouTube's player or Netflix's, or F on YouTube; the same again, or Esc, to go back |
 | Move the window | drag the bar |
 | Resize it | drag an edge or a corner |
@@ -114,8 +115,8 @@ To choose a service, click the mouse in the menu bar, Pipsqueak's icon,
 and then YouTube or Netflix: a tick marks the one on show. Pipsqueak comes forward on that service's
 home page, in browser mode, with the keyboard in the page, from whichever app you are in. The page
 takes the place of whatever was showing, without asking, and the back arrow, or ⌘[, returns to it.
-Choosing the service already on show goes to its home page. Netflix takes an account of your own:
-sign in to it once, in Pipsqueak.
+Choosing the service already on show goes to its home page, and so does the house on the bar, in
+either mode. Netflix takes an account of your own: sign in to it once, in Pipsqueak.
 
 In browser mode the control bar offers the same choice. Between the arrows and the page's title it
 has the name of the service on show, with a small down arrow: click it, and choose from the list. The
@@ -166,7 +167,8 @@ If Pipsqueak is not running, the click opens it on the video, with no home page 
 service it last showed. If it is, the video takes the place of whatever was showing, without asking,
 and the back arrow, or ⌘[, returns to it. In browser mode Pipsqueak switches to the mini player, and
 each mode keeps its own size and place. macOS brings Pipsqueak forward, and a browser in full screen
-stays where it is, with the mini player over it.
+stays where it is, with the mini player over it. To find something else to watch from there, click the
+house on the bar: it goes to the service's home page, in browser mode.
 
 Right-click a link to a YouTube video or a Netflix title, on any site, and choose Open link in
 Pipsqueak to play it in the mini player, from the time the link gives. Where it gives none, a YouTube

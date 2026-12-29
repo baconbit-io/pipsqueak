@@ -98,6 +98,7 @@ final class PlayerWindowController: NSWindowController {
         connect(bar.modeButton, to: self, #selector(toggleMiniPlayer(_:)))
         connect(bar.backButton, to: webView, #selector(WKWebView.goBack(_:)))
         connect(bar.forwardButton, to: webView, #selector(WKWebView.goForward(_:)))
+        connect(bar.homeButton, to: self, #selector(goHome(_:)))
         bar.listServices(serviceItems())
 
         webView.publisher(for: \.title)
@@ -159,6 +160,12 @@ final class PlayerWindowController: NSWindowController {
         guard let window else { return }
         window.makeFirstResponder(webView)
         bringForward(window)
+    }
+
+    /// Goes to the home page of the Service on show, just as choosing that Service does. From a video that
+    /// started Pipsqueak, it is the way on to another: there is nothing yet for Back to go to.
+    @objc func goHome(_ sender: Any?) {
+        choose(serviceOnShow)
     }
 
     /// An item for each Service, in the order of the list, for a menu to choose one from. The one on show

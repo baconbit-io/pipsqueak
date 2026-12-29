@@ -8,6 +8,7 @@ struct MainMenuTests {
         (KeyPress(key: "m", shift: true), "toggleMiniPlayer(_:)"),
         (KeyPress(key: "["), "goBack(_:)"),
         (KeyPress(key: "]"), "goForward(_:)"),
+        (KeyPress(key: "h", shift: true), "goHome(_:)"),
         (KeyPress(key: "r"), "reload(_:)"),
         (KeyPress(key: "w"), "performClose(_:)"),
         (KeyPress(key: ","), "showSettings(_:)"),
@@ -141,6 +142,7 @@ final class ActionRecorder: NSObject {
     @objc func showSettings(_ sender: Any?) { actions.append(#function) }
     @objc func goBack(_ sender: Any?) { actions.append(#function) }
     @objc func goForward(_ sender: Any?) { actions.append(#function) }
+    @objc func goHome(_ sender: Any?) { actions.append(#function) }
     @objc func reload(_ sender: Any?) { actions.append(#function) }
     @objc func terminate(_ sender: Any?) { actions.append(#function) }
     @objc func undo(_ sender: Any?) { actions.append(#function) }

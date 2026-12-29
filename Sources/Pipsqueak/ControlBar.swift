@@ -7,6 +7,7 @@ final class ControlBar: NSVisualEffectView {
     let closeButton = ControlBar.makeButton()
     let backButton = ControlBar.makeButton()
     let forwardButton = ControlBar.makeButton()
+    let homeButton = ControlBar.makeButton()
     /// Has the name of the Service on show, and lists the Services to choose from.
     let serviceButton = ControlBar.makeServiceButton()
     let modeButton = ControlBar.makeButton()
@@ -45,6 +46,7 @@ final class ControlBar: NSVisualEffectView {
         closeButton.show(symbol: "xmark", label: "Close")
         backButton.show(symbol: "chevron.backward", label: "Back")
         forwardButton.show(symbol: "chevron.forward", label: "Forward")
+        homeButton.show(symbol: "house", label: "Home")
 
         titleLabel.font = .systemFont(ofSize: 11, weight: .medium)
         titleLabel.textColor = .secondaryLabelColor
@@ -54,7 +56,9 @@ final class ControlBar: NSVisualEffectView {
         titleLabel.setContentHuggingPriority(.init(1), for: .horizontal)
         titleLabel.setContentCompressionResistancePriority(.init(1), for: .horizontal)
 
-        let stack = NSStackView(views: [closeButton, backButton, forwardButton, serviceButton, titleLabel, modeButton])
+        let stack = NSStackView(views: [
+            closeButton, backButton, forwardButton, homeButton, serviceButton, titleLabel, modeButton,
+        ])
         stack.spacing = 12
         stack.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
         stack.translatesAutoresizingMaskIntoConstraints = false

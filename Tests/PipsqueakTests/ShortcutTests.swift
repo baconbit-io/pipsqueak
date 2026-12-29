@@ -37,6 +37,7 @@ struct ShortcutTests {
     @Test(arguments: [
         (KeyPress(key: "["), "goBack(_:)"),
         (KeyPress(key: "]"), "goForward(_:)"),
+        (KeyPress(key: "h", shift: true), "goHome(_:)"),
         (KeyPress(key: "r"), "reload(_:)"),
         (KeyPress(key: "w"), "performClose(_:)"),
         (KeyPress(key: ","), "showSettings(_:)"),

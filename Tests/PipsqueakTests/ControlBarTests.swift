@@ -72,7 +72,9 @@ struct ControlBarTests {
             buttonWidths.append(bar.serviceButton.frame.width)
 
             // From left to right, each clear of the one before it, and all of them on the bar.
-            let shown = [bar.closeButton, bar.backButton, bar.forwardButton, bar.serviceButton, title, bar.modeButton]
+            let shown = [
+                bar.closeButton, bar.backButton, bar.forwardButton, bar.homeButton, bar.serviceButton, title, bar.modeButton,
+            ]
             let frames = shown.map { $0.convert($0.bounds, to: bar) }
             #expect(frames.allSatisfy { bar.bounds.contains($0) }, "\(width) wide: \(frames)")
             #expect(zip(frames, frames.dropFirst()).allSatisfy { $0.maxX <= $1.minX }, "\(width) wide: \(frames)")

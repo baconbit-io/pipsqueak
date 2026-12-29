@@ -205,6 +205,28 @@ struct ServiceOnShowTests {
         }
     }
 
+    /// A Move can start Pipsqueak on a video of either Service, whichever it would have opened on. Back has
+    /// nowhere to go then, and the bar over the video does not name the Service.
+    @Test(arguments: ["Videos", "Shows"])
+    func homeLeadsFromAVideoThatStartedThePlayerToTheHomePageOfItsService(service: String) async throws {
+        let host = "\(service.lowercased()).localhost"
+        try await withPlayer(startingOn: (host, "/watch/1")) { controller, sites in
+            let page = controller.webView
+            let video = try sites.address(host, "/watch/1")
+            try await eventually("the video shows") { try await page.shows(video) }
+            #expect(controller.mode == .mini && !page.canGoBack)
+
+            try controller.controlBar.homeButton.performClick(nil)
+            let home = try sites.address(host, "/home")
+            try await eventually("the home page of \(service) shows") { try await page.shows(home) }
+            #expect(controller.mode == .browser)
+            #expect(controller.serviceOnShow.name == service)
+
+            page.goBack()
+            try await eventually("the video shows again") { try await page.shows(video) }
+        }
+    }
+
     @Test func theNameOnTheBarAndTheTickInBothListsFollowTheServiceOnShow() async throws {
         try await withPlayer { controller, sites in
             let page = controller.webView
