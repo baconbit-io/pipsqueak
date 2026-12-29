@@ -28,6 +28,7 @@ enum MainMenu {
             // ⌘^ and ⌘ç.
             item("Back", #selector(WKWebView.goBack(_:)), "["),
             item("Forward", #selector(WKWebView.goForward(_:)), "]"),
+            item("Home", #selector(PlayerWindowController.goHome(_:)), "H"),
             item("Reload", #selector(WKWebView.reload(_:)), "r"),
             .separator(),
             // Whichever window has the keyboard: the player, or one of those that open beside it.

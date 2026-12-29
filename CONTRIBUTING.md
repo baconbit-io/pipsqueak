@@ -54,22 +54,23 @@ copy: see [Trying the Extension](#trying-the-extension).
 runs the tests that need no network: where links go, which Pipsqueak links let a video through and
 the address each comes out as, what holds for every Service in the list, which of two Services is on
 show and what follows it, choosing one from the menu under the menu bar icon or on the control bar,
-the name on the bar, the ticks in both lists, the way back to what was showing, from a page that
-fails to load too, what the bar shows over a video and when narrow, the two modes and their window
-frames, a video arriving in the mini player, the mini player filled by a Service's CSS on the
-Service's own pages and on no others, the keyboard shortcuts, which of them Pipsqueak gets before
-the page and which after it, dragging the window by the bar, the room there is to grab its edges and
-corners by, where on the screen it may stay, full screen, the menu bar icon with what About shows,
-the checkbox in Settings, and which Service Pipsqueak opens on. They cover the Extension's folder
-too: what Install Browser Extension… puts there and what its window says, and when a newer Pipsqueak
-puts its own Extension in place of the one there, all on folders of the test's own, and never on
-yours. They cover the updater as well: how versions compare, what the check makes of each answer
-GitHub can give or fail to give, what the update window then says and offers, when Pipsqueak checks
-by itself as it opens, what marks a release build, and how the session that asks GitHub is set up.
-And they cover the install: where Pipsqueak can replace itself and where it cannot, each of its six
-steps and each way a download is refused, a swap that fails with the disk in each state macOS can
-leave it in, what the window says while an install is under way and when one fails, calling one off,
-what the shell that opens the new copy is handed, and a debug build's feed.
+the way to its home page from a video that started Pipsqueak, the name on the bar, the ticks in both
+lists, the way back to what was showing, from a page that fails to load too, what the bar shows over
+a video and when narrow, the two modes and their window frames, a video arriving in the mini player,
+the mini player filled by a Service's CSS on the Service's own pages and on no others, the keyboard
+shortcuts, which of them Pipsqueak gets before the page and which after it, dragging the window by
+the bar, the room there is to grab its edges and corners by, where on the screen it may stay, full
+screen, the menu bar icon with what About shows, the checkbox in Settings, and which Service
+Pipsqueak opens on. They cover the Extension's folder too: what Install Browser Extension… puts
+there and what its window says, and when a newer Pipsqueak puts its own Extension in place of the
+one there, all on folders of the test's own, and never on yours. They cover the updater as well: how
+versions compare, what the check makes of each answer GitHub can give or fail to give, what the
+update window then says and offers, when Pipsqueak checks by itself as it opens, what marks a
+release build, and how the session that asks GitHub is set up. And they cover the install: where
+Pipsqueak can replace itself and where it cannot, each of its six steps and each way a download is
+refused, a swap that fails with the disk in each state macOS can leave it in, what the window says
+while an install is under way and when one fails, calling one off, what the shell that opens the new
+copy is handed, and a debug build's feed.
 
 A test's window never has the keyboard, so a test of who gets a key first, in `ShortcutTests.swift`,
 does what `NSApplication` would: it offers the key to the window, then to the menu, with the menu's

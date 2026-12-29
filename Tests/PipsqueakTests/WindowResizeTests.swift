@@ -37,7 +37,9 @@ struct WindowResizeTests {
     @Test func pressUnderTheHiddenTitleBarIsTheContents() throws {
         let docked = try player(barFloats: false)
         let bar = docked.bar
-        for button in [bar.closeButton, bar.backButton, bar.forwardButton, bar.serviceButton, bar.modeButton] {
+        for button in [
+            bar.closeButton, bar.backButton, bar.forwardButton, bar.homeButton, bar.serviceButton, bar.modeButton,
+        ] {
             let frame = button.convert(button.bounds, to: nil)
             for x in [frame.minX + 1, frame.midX, frame.maxX - 1] {
                 #expect(docked.frame.hitTest(NSPoint(x: x, y: frame.midY)) === button, "\(frame)")
