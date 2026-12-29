@@ -22,6 +22,14 @@ final class PlayerWindow: NSWindow {
         backgroundColor = .black
     }
 
+    // AppKit keeps a window with a title bar whole on the screen as it is shown: it would shorten a player
+    // as large as the display to leave the menu bar clear, and bring back one put partly off a side. This
+    // one stays as it was left, and is only ever moved down, for its control bar to be within reach.
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        let constrained = super.constrainFrameRect(frameRect, to: screen)
+        return NSRect(origin: NSPoint(x: frameRect.minX, y: min(frameRect.minY, constrained.minY)), size: frameRect.size)
+    }
+
     // ⌘W and the bar's ✕ are `performClose`, which presses a window's close button. This window's is
     // hidden and switched off, so AppKit would switch ⌘W off for it, and beep at the ✕.
     override func performClose(_ sender: Any?) {
