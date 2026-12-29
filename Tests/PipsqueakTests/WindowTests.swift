@@ -40,7 +40,7 @@ struct WindowTests {
     }
 
     /// AppKit answers ⌘W by pressing the close button of the window that has the keyboard, and
-    /// switches the shortcut off for a window without one, as the player's is, being borderless.
+    /// switches the shortcut off for a window without one to press, as the player's is.
     @Test(arguments: [true, false])
     func commandWClosesTheWindowThatHasTheKeyboard(player: Bool) throws {
         _ = NSApplication.shared

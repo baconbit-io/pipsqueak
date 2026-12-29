@@ -82,9 +82,11 @@ final class ControlBar: NSVisualEffectView {
 
     // MARK: Dragging
 
-    // The bar moves the window itself. AppKit would do it for a window that moves by its background,
-    // but only while the bar is docked: it starts no drag over a view that refuses one, and where the
-    // bar floats, the page beneath it is such a view.
+    // The bar moves the window itself. AppKit would do it only while the bar is docked, in the place of
+    // the window's hidden title bar: it starts no drag over a view that refuses one, and where the bar
+    // floats, the page beneath it is such a view. The bar refuses too, so that both places work alike.
+    override var mouseDownCanMoveWindow: Bool { false }
+
     override func mouseDown(with event: NSEvent) {
         window?.performDrag(with: event)
     }
